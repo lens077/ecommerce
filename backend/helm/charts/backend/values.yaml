@@ -1,9 +1,10 @@
-# charts/backend/values.yaml
+enabled: true
+
 replicaCount: 1
 
 image:
-  repository: "ccr.ccs.tencentyun.com/sumery/server"
-  tag: "dev"
+  repository: "harbor.apikv.com:5443/sumery/connect-example-backend"
+  tag: "v1.1.4"
   pullPolicy: IfNotPresent
 
 service:
