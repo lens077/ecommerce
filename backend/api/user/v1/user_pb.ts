@@ -4,13 +4,15 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { User } from "../../casdoor/v1/user_pb";
+import { file_api_casdoor_v1_user } from "../../casdoor/v1/user_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file api/user/v1/user.proto.
  */
 export const file_api_user_v1_user: GenFile = /*@__PURE__*/
-  fileDesc("ChZhcGkvdXNlci92MS91c2VyLnByb3RvEgd1c2VyLnYxIiwKDVNpZ25JblJlcXVlc3QSDAoEY29kZRgBIAEoCRINCgVzdGF0ZRgCIAEoCSItCg5TaWduSW5SZXNwb25zZRINCgVzdGF0ZRgBIAEoCRIMCgRkYXRhGAIgASgJMkoKC1VzZXJTZXJ2aWNlEjsKBlNpZ25JbhIWLnVzZXIudjEuU2lnbkluUmVxdWVzdBoXLnVzZXIudjEuU2lnbkluUmVzcG9uc2UiAEKOAQoLY29tLnVzZXIudjFCCVVzZXJQcm90b1ABWjdnaXRodWIuY29tL3N1bm1lcnkvZWNvbW1lcmNlL2JhY2tlbmQvYXBpL3VzZXIvdjE7dXNlcnYxogIDVVhYqgIHVXNlci5WMcoCB1VzZXJcVjHiAhNVc2VyXFYxXEdQQk1ldGFkYXRh6gIIVXNlcjo6VjFiBnByb3RvMw");
+  fileDesc("ChZhcGkvdXNlci92MS91c2VyLnByb3RvEgd1c2VyLnYxIiwKDVNpZ25JblJlcXVlc3QSDAoEY29kZRgBIAEoCRINCgVzdGF0ZRgCIAEoCSItCg5TaWduSW5SZXNwb25zZRINCgVzdGF0ZRgBIAEoCRIMCgRkYXRhGAIgASgJIhQKElVzZXJQcm9maWxlUmVxdWVzdCI1ChNVc2VyUHJvZmlsZVJlc3BvbnNlEh4KBHVzZXIYASABKAsyEC5jYXNkb29yLnYxLlVzZXIylgEKC1VzZXJTZXJ2aWNlEjsKBlNpZ25JbhIWLnVzZXIudjEuU2lnbkluUmVxdWVzdBoXLnVzZXIudjEuU2lnbkluUmVzcG9uc2UiABJKCgtVc2VyUHJvZmlsZRIbLnVzZXIudjEuVXNlclByb2ZpbGVSZXF1ZXN0GhwudXNlci52MS5Vc2VyUHJvZmlsZVJlc3BvbnNlIgBCjgEKC2NvbS51c2VyLnYxQglVc2VyUHJvdG9QAVo3Z2l0aHViLmNvbS9zdW5tZXJ5L2Vjb21tZXJjZS9iYWNrZW5kL2FwaS91c2VyL3YxO3VzZXJ2MaICA1VYWKoCB1VzZXIuVjHKAgdVc2VyXFYx4gITVXNlclxWMVxHUEJNZXRhZGF0YeoCCFVzZXI6OlYxYgZwcm90bzM", [file_api_casdoor_v1_user]);
 
 /**
  * @generated from message user.v1.SignInRequest
@@ -57,6 +59,36 @@ export const SignInResponseSchema: GenMessage<SignInResponse> = /*@__PURE__*/
   messageDesc(file_api_user_v1_user, 1);
 
 /**
+ * @generated from message user.v1.UserProfileRequest
+ */
+export type UserProfileRequest = Message<"user.v1.UserProfileRequest"> & {
+};
+
+/**
+ * Describes the message user.v1.UserProfileRequest.
+ * Use `create(UserProfileRequestSchema)` to create a new message.
+ */
+export const UserProfileRequestSchema: GenMessage<UserProfileRequest> = /*@__PURE__*/
+  messageDesc(file_api_user_v1_user, 2);
+
+/**
+ * @generated from message user.v1.UserProfileResponse
+ */
+export type UserProfileResponse = Message<"user.v1.UserProfileResponse"> & {
+  /**
+   * @generated from field: casdoor.v1.User user = 1;
+   */
+  user?: User;
+};
+
+/**
+ * Describes the message user.v1.UserProfileResponse.
+ * Use `create(UserProfileResponseSchema)` to create a new message.
+ */
+export const UserProfileResponseSchema: GenMessage<UserProfileResponse> = /*@__PURE__*/
+  messageDesc(file_api_user_v1_user, 3);
+
+/**
  * @generated from service user.v1.UserService
  */
 export const UserService: GenService<{
@@ -67,6 +99,14 @@ export const UserService: GenService<{
     methodKind: "unary";
     input: typeof SignInRequestSchema;
     output: typeof SignInResponseSchema;
+  },
+  /**
+   * @generated from rpc user.v1.UserService.UserProfile
+   */
+  userProfile: {
+    methodKind: "unary";
+    input: typeof UserProfileRequestSchema;
+    output: typeof UserProfileResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_api_user_v1_user, 0);
