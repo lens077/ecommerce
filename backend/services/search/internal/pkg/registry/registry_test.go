@@ -1,119 +1,77 @@
 package registry
 
 import (
+	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
+	"go.uber.org/zap"
 )
-
-// MockConsulClient 是 Consul 客户端的模拟实现
-type MockConsulClient struct {
-	mock.Mock
-}
-
-func (m *MockConsulClient) Register(service interface{}) error {
-	args := m.Called(service)
-	return args.Error(0)
-}
-
-func (m *MockConsulClient) Deregister(serviceID string) error {
-	args := m.Called(serviceID)
-	return args.Error(0)
-}
-
-func (m *MockConsulClient) HealthCheck(serviceID string) error {
-	args := m.Called(serviceID)
-	return args.Error(0)
-}
 
 // RegistryTestSuite 是 Registry 的测试套件
 type RegistryTestSuite struct {
 	suite.Suite
-	mockClient *MockConsulClient
-	registry   *ConsulRegistry
+	testLogger *zap.Logger
 }
 
 func (suite *RegistryTestSuite) SetupTest() {
-	suite.mockClient = new(MockConsulClient)
-	// 由于 ConsulRegistry 使用 *api.Client 而不是 MockConsulClient，跳过相关测试
-	suite.registry = nil
+	// 创建测试用的 logger
+	var err error
+	suite.testLogger, err = zap.NewDevelopment()
+	assert.NoError(suite.T(), err)
+
+	// 清理环境变量
+	os.Clearenv()
 }
 
-func (suite *RegistryTestSuite) TestNewRegistry_WithValidConfig() {
-	// NewRegistry 函数不存在，跳过此测试
-	suite.T().Skip("NewRegistry 函数不存在，跳过此测试")
+func (suite *RegistryTestSuite) TestNewConsulRegistry_WithValidAddr() {
+	// 测试 NewConsulRegistry 函数
+	reg, err := NewConsulRegistry("localhost:8500", "test-id", "test-service", WithLogger(suite.testLogger))
+	assert.NoError(suite.T(), err)
+	assert.NotNil(suite.T(), reg)
+	assert.Equal(suite.T(), "test-id", reg.ID)
+	assert.Equal(suite.T(), "test-service", reg.Name)
+	assert.Equal(suite.T(), "localhost:8500", reg.Addr)
 }
 
-func (suite *RegistryTestSuite) TestNewRegistry_WithNilConfig() {
-	// NewRegistry 函数不存在，跳过此测试
-	suite.T().Skip("NewRegistry 函数不存在，跳过此测试")
+func (suite *RegistryTestSuite) TestNewConsulRegistry_WithInvalidAddr() {
+	// 测试无效地址的情况
+	reg, err := NewConsulRegistry("invalid-addr", "test-id", "test-service", WithLogger(suite.testLogger))
+	// 这里应该不会在创建时就出错，而是在实际使用时出错
+	assert.NoError(suite.T(), err)
+	assert.NotNil(suite.T(), reg)
 }
 
-func (suite *RegistryTestSuite) TestNewRegistry_WithoutRegistryConfig() {
-	// NewRegistry 函数不存在，跳过此测试
-	suite.T().Skip("NewRegistry 函数不存在，跳过此测试")
+func (suite *RegistryTestSuite) TestNewConsulRegistry_WithTLS() {
+	// 测试带 TLS 配置的情况
+	reg, err := NewConsulRegistry("localhost:8500", "test-id", "test-service", WithLogger(suite.testLogger), WithTLS(true, ""))
+	assert.NoError(suite.T(), err)
+	assert.NotNil(suite.T(), reg)
 }
 
-func (suite *RegistryTestSuite) TestRegister_Success() {
-	// Registry 类型和 Register 方法不存在，跳过此测试
-	suite.T().Skip("Registry 类型和 Register 方法不存在，跳过此测试")
+func (suite *RegistryTestSuite) TestWithLogger() {
+	// 测试 WithLogger 选项
+	opt := WithLogger(suite.testLogger)
+	o := &options{}
+	opt(o)
+	assert.Equal(suite.T(), suite.testLogger, o.logger)
 }
 
-func (suite *RegistryTestSuite) TestRegister_Failure() {
-	// Registry 类型和 Register 方法不存在，跳过此测试
-	suite.T().Skip("Registry 类型和 Register 方法不存在，跳过此测试")
-}
-
-func (suite *RegistryTestSuite) TestDeregister_Success() {
-	// Registry 类型和 Deregister 方法不存在，跳过此测试
-	suite.T().Skip("Registry 类型和 Deregister 方法不存在，跳过此测试")
-}
-
-func (suite *RegistryTestSuite) TestDeregister_Failure() {
-	// Registry 类型和 Deregister 方法不存在，跳过此测试
-	suite.T().Skip("Registry 类型和 Deregister 方法不存在，跳过此测试")
-}
-
-func (suite *RegistryTestSuite) TestStartHealthCheck_Success() {
-	// Registry 类型和 StartHealthCheck 方法不存在，跳过此测试
-	suite.T().Skip("Registry 类型和 StartHealthCheck 方法不存在，跳过此测试")
-}
-
-func (suite *RegistryTestSuite) TestStartHealthCheck_Failure() {
-	// Registry 类型和 StartHealthCheck 方法不存在，跳过此测试
-	suite.T().Skip("Registry 类型和 StartHealthCheck 方法不存在，跳过此测试")
-}
-
-func (suite *RegistryTestSuite) TestStartHealthCheck_WithCanceledContext() {
-	// Registry 类型和 StartHealthCheck 方法不存在，跳过此测试
-	suite.T().Skip("Registry 类型和 StartHealthCheck 方法不存在，跳过此测试")
+func (suite *RegistryTestSuite) TestWithTLS() {
+	// 测试 WithTLS 选项
+	opt := WithTLS(true, "test-ca-pem")
+	o := &options{}
+	opt(o)
+	assert.NotNil(suite.T(), o.tlsConf)
+	assert.True(suite.T(), o.tlsConf.InsecureSkipVerify)
 }
 
 func (suite *RegistryTestSuite) TestModuleCreation() {
 	// 测试模块创建
 	module := Module
-
 	assert.NotNil(suite.T(), module)
-
-	// 验证模块名称
 	assert.Contains(suite.T(), module.String(), "registry")
-}
-
-func (suite *RegistryTestSuite) TestNoopRegistry_Register() {
-	// noopRegistry 类型不存在，跳过此测试
-	suite.T().Skip("noopRegistry 类型不存在，跳过此测试")
-}
-
-func (suite *RegistryTestSuite) TestNoopRegistry_Deregister() {
-	// noopRegistry 类型不存在，跳过此测试
-	suite.T().Skip("noopRegistry 类型不存在，跳过此测试")
-}
-
-func (suite *RegistryTestSuite) TestNoopRegistry_HealthCheck() {
-	// noopRegistry 类型不存在，跳过此测试
-	suite.T().Skip("noopRegistry 类型不存在，跳过此测试")
 }
 
 // 运行测试套件
@@ -121,13 +79,9 @@ func TestRegistryTestSuite(t *testing.T) {
 	suite.Run(t, new(RegistryTestSuite))
 }
 
-// 单元测试函数
-func TestNewNoopRegistry(t *testing.T) {
-	// newNoopRegistry 函数不存在，跳过此测试
-	t.Skip("newNoopRegistry 函数不存在，跳过此测试")
-}
-
-func TestRegistryInterface(t *testing.T) {
-	// RegistryInterface 接口不存在，跳过此测试
-	t.Skip("RegistryInterface 接口不存在，跳过此测试")
+func TestNewConsulRegistry_PanicRecovery(t *testing.T) {
+	// 测试 panic 恢复
+	assert.NotPanics(t, func() {
+		_, _ = NewConsulRegistry("localhost:8500", "test-id", "test-name")
+	})
 }

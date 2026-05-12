@@ -9,8 +9,8 @@ type AppInfo struct {
 	ID          string
 	Name        string
 	Host        string
-	Version     string
 	Environment string
+	Version     string
 }
 
 // GetOutboundIP returns the non-loopback local IP of the machine.
