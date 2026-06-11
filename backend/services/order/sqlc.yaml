@@ -4,7 +4,7 @@ sql:
     queries: "internal/data/queries"
     engine: "postgresql"
     database:
-      uri: postgresql://postgres:***REMOVED-PASSWORD***@192.168.3.106:5432/ecommerce?sslmode=verify-ca&sslrootcert=./pg_ca_pem.crt&timezone=Asia/Shanghai
+      uri: ${DB_URI}
     gen:
       go:
         package: "models"
