@@ -3,9 +3,9 @@ VERSION ?= dev
 
 # 动态变量
 SERVICE = $(shell basename $$PWD)
-DOCKER_IMAGE=connect/$(SERVICE):$(VERSION)
-REPOSITORY = ecommerce/frontend
-REGISTER = harbor.apikv.com:5443
+DOCKER_IMAGE=ecommerce/$(SERVICE):$(VERSION)
+REPOSITORY = sumery/frontend
+REGISTER = ccr.ccs.tencentyun.com
 ARM64=linux/arm64
 AMD64=linux/amd64
 
