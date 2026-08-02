@@ -26,6 +26,10 @@ var Module = fx.Module("data",
 		NewPostgresPool,
 		NewRedisClient,
 		NewProductRepo,
+		NewGorseClient,
+		NewItemSyncConfig,
+		NewCatalogRepo,
+		NewItemSyncRepo,
 	),
 )
 
