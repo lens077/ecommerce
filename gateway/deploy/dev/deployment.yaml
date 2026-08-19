@@ -44,10 +44,25 @@ spec:
             - name: config-source
               mountPath: /etc/ecommerce/config-source
               readOnly: true
+            # RBAC 角色缓存用的 Redis CA。集群内 Redis 是原生 TLS，不给 CA 连不上。
+            # ⚠️ 用**独立目录**而不是往 /etc/ssl/certs 里挂 —— 整卷挂载会遮蔽系统 CA 包，
+            #    容器内所有公网 HTTPS（含调 Casdoor）都会 x509 失败。本仓踩过两次。
+            - name: redis-tls
+              mountPath: /etc/redis-tls
+              readOnly: true
       volumes:
         - name: config-source
           secret:
             secretName: ecommerce-config-source-dev
             defaultMode: 0400
+        - name: redis-tls
+          secret:
+            # 集群内 Redis 的 CA（cert-manager 的 global-ca-issuer 签），
+            # 需先把 redis 命名空间的 redis-tls 的 ca.crt 复制到本命名空间：
+            #   kubectl -n redis get secret redis-tls -o jsonpath='{.data.ca\.crt}' | base64 -d > /tmp/ca.crt
+            #   kubectl -n <ns> create secret generic redis-tls-ca --from-file=ca.crt=/tmp/ca.crt
+            secretName: redis-tls-ca
+            defaultMode: 0444
+            optional: true   # 缺了只是退化成仅进程内缓存，不该让网关起不来
       restartPolicy: Always
       
