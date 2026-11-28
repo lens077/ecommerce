@@ -40,22 +40,24 @@
 **查服务拓扑不要现搜**：服务注册名、网关前缀、依赖关系、外部依赖、Config Center 键一律查
 **[.service-matrix.yaml](.service-matrix.yaml)**；其中 `depends_on` 是已接线，`depends_on_planned` 是设计要求但未接线，别混。
 
-## 反直觉约定（读代码不易发现的）
+**查基础设施与网络拓扑**（节点/入口/Pangolin·Newt/公网云/环境隔离）查
+**[.network-topology.yaml](.network-topology.yaml)**，纪律、证据等级与禁设规则在文件头。两条最容易错：
+`cloud node3` 是 Pangolin 宿主机、**不是** K8s 节点 `k3`；Pangolin/Newt 与 Cilium Gateway API 是两层，无明确确认不得合并。
 
-> 技术栈、目录结构、服务拓扑不在这里复述——读代码与 `.service-matrix.yaml` 自明。
+## 反直觉约定（读代码不易发现的）
 
 - 工程化：前端用 vite-plus（`vp`）一个包覆盖 dev/build/test/lint/fmt/任务运行/git 钩子，没有 husky/biome/eslint/prettier；commitlint 也由 frontend workspace 承载（根目录无 Node workspace）
 - 进度真相源：`TODO.md`（**唯一**，理由见 `context/decisions/`）；架构真相源：`docs/design/`（按微服务分目录，入口 `docs/design/README.md`）
 - **环境按需查询，文档只留契约与查法**：目标、代码、运行观测分开；故障证据不能当稳态基线。原日期门禁已删除，生成区与 Git 文档责任如何强制见 [context/team/live-facts.md](context/team/live-facts.md)
-- **网关和配置中心都不在本仓**：由同级仓 **control-tower**（`services/gateway` + `services/config`）承载，设计在 `../control-tower/docs/design/`；集群里 `config-center` ns/Deployment 名是遗留标签，镜像实为 `control-tower-config`。`backend/structcheck` import `github.com/lens077/control-tower/routes` 核对路由，**改路由模板必须同 PR 升级本仓对 control-tower 的依赖版本**（无自动校验，靠评审：structcheck 只比对已安装的 routes 模板，版本没升它也绿）。迁移历史见 [context/project/ecommerce/gateway/INDEX.md](context/project/ecommerce/gateway/INDEX.md)
+- **网关和配置中心都不在本仓**：由同级仓 **control-tower**（`services/gateway` + `services/config`）承载，设计在 `../control-tower/docs/design/`；集群里 `config-center` ns/Deployment 名是遗留标签，镜像实为 `control-tower-config`。`backend/structcheck` import `github.com/lens077/control-tower/routes` 核对路由，**改路由模板必须同 PR 升级本仓对 control-tower 的依赖版本**（无自动校验，靠评审：structcheck 只比对已安装的 routes 模板，版本没升它也绿）。迁移历史见 [gateway/INDEX.md](context/project/ecommerce/gateway/INDEX.md)
 - **区分门禁与发布**：push/MR 有轻量/代码门禁，发布镜像才由裸 semver tag `X.Y.Z` 推到 `github` 触发；旧「全部 CI 只由 tag 触发」说法已漂移。职责与手顺见 [context/team/git-commit.md](context/team/git-commit.md)
 - **部署清单两份真相源必须逐字段等价**：`helm/`（`values.yaml`=pre 基线 + `values-prod.yaml`）与 kustomize 裸 manifest（`backend/services/*/deploy/{base,overlays/prod}` 与 `frontend/apps/*/deploy/`）渲染同一套对象，`scripts/verify-deploy-parity.sh` 强制；改一边必改另一边。见 [deploy-parity.md](context/team/deploy-parity.md)。两份都写 **KYAML**（值一律双引号、结构靠 `{}` `[]` 不靠缩进），`scripts/verify-kyaml.sh` 阻断，`helm/files/zero-trust.yaml` 永久豁免——见 [kyaml-manifests.md](context/team/kyaml-manifests.md)
 - **`okteto up` 前现查 ArgoCD 归属**：纳管时先关自动同步，否则开发容器被干掉；按 [local-env.md](context/team/local-env.md) 的 GitOps 分区查询，再走 [okteto-inner-loop.md](context/team/okteto-inner-loop.md)。TODO 只记接管缺口，不替代操作前验证。
 
 ## 中文文案约定
 
-写中文文档、界面文案和注释时走 `tech-doc-style-chinese` skill（保持上游默认，不做本地改动）。本项目固化两条（**无自动校验，靠评审**）：
-中文引号用直角引号 `「」`；**允许第二人称「你」**（skill 默认不直接称呼读者，本项目覆盖——读者是你自己和协作的 agent）。
+写中文文档/界面文案/注释走 `tech-doc-style-chinese` skill（保持上游默认）。本项目固化两条（**无自动校验，靠评审**）：
+直角引号 `「」`；**允许第二人称「你」**（skill 默认不称呼读者；读者是你和 agent）。
 
 ## Agent skills
 
@@ -91,9 +93,8 @@ E3 出处（arXiv:2607.13034）、路由表、护栏 hook 验证方法与消费�
 
 ## 命令与验收锚点（动手前最后核对）
 
-> **[context/team/runbook.md](context/team/runbook.md)** 是可执行入口:§0.1 是**按改动类型的
-> 必读路由**（动 Redis / 定时任务 / proto / 指标告警 / CI-CD 前各该先读哪份）。以下是提交前必跑的锚点；
-> 工具用法查 [`docs/GO-TOOLCHAIN.md`](docs/GO-TOOLCHAIN.md)。
+> **[context/team/runbook.md](context/team/runbook.md)** §0.1 是**按改动类型的必读路由**；下列是提交前必跑锚点，
+> 工具用法见 [`docs/GO-TOOLCHAIN.md`](docs/GO-TOOLCHAIN.md)。
 
 ```bash
 scripts/verify-quick.sh                          # 默认入口:后端链+前端并行,绿只打一行、红只打失败段

@@ -44,6 +44,7 @@ description: 给所有 AI 编码工具(尤其 Codex)的可执行命令与验收�
 | 你要动的是 | 先读 | 不读会怎样 |
 |---|---|---|
 | 服务拓扑/注册名/网关前缀/配置键 | [`.service-matrix.yaml`](../../.service-matrix.yaml) | 现搜猜错,把 `depends_on_planned` 当已接线 |
+| **基础设施/网络拓扑**:节点由谁承载、入口经过哪层、公网云与隧道、环境是否隔离 | [`.network-topology.yaml`](../../.network-topology.yaml)(证据等级与禁设规则在文件头) | 把公网云 `node3` 当成 K8s `k3`;把内网 LoadBalancer 地址当公网 IP;把 Pangolin 当成 Cilium Gateway;拿旧 note 的节点编号排障 |
 | proto / API 契约 | [proto-design.md](proto-design.md) | 字段裸奔、破坏兼容性、炸前后端生成代码 |
 | Redis(缓存/锁/去重/计数) | [go-redis.md](go-redis.md) | 抓到已 Close 的旧客户端;`redis.Nil` 被当故障;非幂等命令被默认重试执行多次 |
 | Kafka / NATS / outbox / Inbox / 领域事件 | [events/INDEX.md](../project/ecommerce/events/INDEX.md) + [生产目标与 Kafka 路线](../../docs/design/platform/production-scale-goal.md) | 事务内双写 broker、把 EOS 当端到端 exactly-once、双栈消费者重复产生副作用 |

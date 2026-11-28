@@ -56,6 +56,11 @@ matrix 与 `backend/services/`、网关实际接线的一致性,以及各服务 
 副本的同构性,由 `backend/structcheck/` 的结构性测试在 CI(`go test ./...`)里强制。
 存量漂移记录在 `backend/structcheck/homogeneity_baseline.txt`,只许收敛不许新增。
 
+**基础设施与网络拓扑**（K8s 节点、Gateway API、LoadBalancer、NetworkPolicy、Pangolin·Newt、
+公网云主机、环境是否隔离）是第二张事实表：[`.network-topology.yaml`](../.network-topology.yaml)。
+证据等级、禁设规则与两张表的边界写在它文件头；应用服务拓扑仍只看 `.service-matrix.yaml`。
+门禁同样是 structcheck（`netcheck_test.go`：严格解码 + 枚举 + 交叉引用 + 地址必须私有）。
+
 ## 工程体系文档 · 不在 `context/` 里的真相源
 
 这些是**目标态设计与方法论**，按就近原则留在原位（与它们描述的产物同目录），

@@ -6,6 +6,7 @@
 > - **技术架构、技术选型与基础设施的定稿 → [`docs/TECH.md`](docs/TECH.md)**（2026-08-28 起为最高真相源，与本文件冲突处以它为准）
 > - 版本锁定、分层规则、编码约束与「现状边界」→ **本文件**
 > - 服务拓扑事实（注册名/前缀/依赖/Config Center 键/端口）→ [`.service-matrix.yaml`](.service-matrix.yaml)
+> - 基础设施/网络拓扑事实（节点、Gateway API、Pangolin·Newt、公网云、环境隔离）→ [`.network-topology.yaml`](.network-topology.yaml)
 > - 业务架构与「为什么」→ [`docs/design/`](docs/design/README.md)；网关/配置面设计 → 同级仓 `../control-tower/docs/design/`
 > - 实现进度 → [`TODO.md`](TODO.md)
 > - AI 协作行为基线 → [`AGENTS.md`](AGENTS.md) + [`context/`](context/INDEX.md)

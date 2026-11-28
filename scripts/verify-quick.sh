@@ -13,7 +13,7 @@
 #   scripts/verify-quick.sh frontend   # 只跑前端
 #
 # 注意:这是「最便宜的适用验证」入口,不替代按需锚点——
-#   改了 .service-matrix.yaml 仍要单独跑 backend/structcheck(已含在 -short 全量里),
+#   改了 .service-matrix.yaml 或 .network-topology.yaml 仍要跑 backend/structcheck(已含在 -short 全量里),
 #   改了 context/ 或 AGENTS.md 要跑 scripts/verify-context.sh。
 # 部署清单 parity(helm/ 与裸 manifest 渲染同一套对象)与晋级脚本回归也在这里并行跑:缺 helm/yq 直接红,不跳过。
 # 敏感数据扫描与前后端并行执行，只打印 path:line:kind，不把疑似值带进日志。

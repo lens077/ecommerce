@@ -1,0 +1,331 @@
+# .network-topology.yaml — 基础设施与网络拓扑事实表
+#
+# 作用：让 AI 和脚本不再靠 kubectl 现查一遍，也不再从旧 note 推断物理机身份与入口层。
+# 判据：凡是「AI 每次都要现查一遍」的基础设施结构事实都进本表。
+#       应用服务拓扑（依赖/网关前缀/鉴权路径）仍在 .service-matrix.yaml，不在这里重复。
+#
+# ⚠️ 纪律：
+#   1. 只记**事实与证据等级**；不记设计理由（docs/design/）、不记进度（TODO.md）、
+#      不记凭据（主机名与端口可以写，token/私钥/隧道密钥不行）。
+#   2. 每条事实带 status，取值只有七个：
+#        confirmed_snapshot  命令输出里直接可见
+#        user_confirmed      基础设施所有者明确说过
+#        reported_unverified 所有者描述，未经独立核对
+#        needs_confirmation  证据不足或互相矛盾
+#        historical_conflict 旧记录与当前快照冲突（保留冲突，不静默改写）
+#        not_established     两个身份之间**不存在**已确认关系
+#        resolved            冲突已用新证据裁决
+#      引用时必须照抄等级，**不许靠推断升级**。
+#   3. **cloud `node3` ≠ Kubernetes `k3`**：node3 是 Pangolin 宿主机（公网云 4c4g/5Mbps），
+#      k3 是内网 10.10.21.163 的 K8s 节点。无所有者明确确认，永不合并这两个身份。
+#      触发事故（2026-11-28）：交接材料把 K8s 节点写成 node101/102/103，而
+#      .service-matrix.yaml 的 minio note 也还留着那套编号；两套编号混用会让排障
+#      敲到公网云主机上。同日 `kubectl get nodes -o wide` 裁决为 k1/k2/k3 = 10.10.21.161-163。
+#   4. **Pangolin/Newt 与 Cilium Gateway API 是两个层**：前者是公网入口与隧道，后者是
+#      集群内 Gateway/Route/LoadBalancer。不要把 Pangolin 描述成 Cilium Gateway，
+#      也不要假设每个 Pangolin 资源打同一个 Gateway、用同一种 Route。
+#   5. **私有地址 ≠ 公网可达**：本表的 Gateway / LoadBalancer 地址都是内网；
+#      Programmed=True 只说明控制器接受了配置，**不证明**公网客户端能端到端到达；
+#      Node 的 EXTERNAL-IP=<none> 与物理机是否有公网 IP 是两个不同字段。
+#   6. **资源存在 ≠ 覆盖完整**：有 NetworkPolicy 不证明全集群 default-deny。
+#   7. 不记会漂移的实时计数（route 条数、Pod 数、PVC 数），只记**结构形状**；
+#      实时状态用 discovery.read_only_commands 现查。2026-11-28 教训：交接快照只抄了
+#      2 个 LoadBalancer Service，实测 6 个——静态表抄实时清单必然缺项。
+#   8. 旧记录与当前快照冲突时保留冲突项；用新证据裁决后把 status 改 resolved 并写
+#      resolution，不要直接删掉历史说法。
+#   9. 刷新后改 snapshot.as_of。
+#
+# 门禁：backend/structcheck/netcheck_test.go —— 严格解码（未知键报错）、status 枚举、
+# 唯一性、gateway ↔ LoadBalancer 地址双向核对、pangolin host_ref 悬挂引用、
+# 地址必须是私有网段（防公网 IP 入库）。加删节点 / 网关 / 云主机后跑
+# `cd backend && go test -count=1 ./structcheck/...`。
+
+schema_version: 1
+
+snapshot:
+  as_of: "2026-11-28"
+  evidence:
+    - "kubectl version / get nodes -o wide / get gatewayclass / get gateway -A / get httproute,tlsroute,tcproute -A / get ciliumnetworkpolicies,ciliumclusterwidenetworkpolicies,networkpolicies -A / get svc -A -o wide / get cm cilium-config -n kube-system / helm list -A（2026-11-28 本机实测）"
+    - "基础设施所有者口述：公网云规模、Pangolin 宿主、Newt 安装范围、测试即生产"
+    - ".service-matrix.yaml 仅作交叉引用与冲突检测，不是本表事实来源"
+  freshness: "时间点快照；做运维变更前用 discovery.read_only_commands 现查。"
+
+scope:
+  includes:
+    - "Kubernetes 节点与网络控制面（CNI / Gateway API / LoadBalancer / NetworkPolicy）"
+    - "与 Pangolin / Newt 入口相关的公网云主机"
+    - "公网 → Kubernetes 与公网 → 云主机的访问关系"
+  excludes:
+    - "应用服务依赖图（在 .service-matrix.yaml）"
+    - "凭据与密钥材料"
+    - "设计理由与路线图"
+    - "未经核实的云厂商控制台配置"
+
+environment:
+  isolation:
+    mode: "shared_cluster"
+    status: user_confirmed
+    note: "所有者称「测试即生产」：本快照里不存在独立的 production / test Kubernetes 集群。"
+
+kubernetes:
+  cluster:
+    count: 1
+    name: "default"
+    version: "v1.37.2"
+    control_plane_count: 1
+    physical_hosts: 3
+    physical_hosts_have_public_ips: true
+    status: confirmed_snapshot
+    note: "一个集群跑在三台同机房物理机上。物理机有公网 IP 是所有者确认；Node 对象的 EXTERNAL-IP 为空是另一个字段。不声明存在第二个集群。"
+
+  nodes:
+    - name: "k1"
+      status: "Ready"
+      roles: [control-plane]
+      internal_ip: "10.10.21.161"
+      external_ip: null
+      os: "Ubuntu 26.04.1 LTS"
+      kernel: "7.0.0-44-generic"
+      runtime: "containerd://2.3.4"
+      version: "v1.37.2"
+      control_plane: true
+      taints: []
+      evidence_status: confirmed_snapshot
+      note: "唯一 control-plane，同时跑工作负载（所有者确认）。taints 为空，可调度。"
+    - name: "k2"
+      status: "Ready"
+      roles: []
+      internal_ip: "10.10.21.162"
+      external_ip: null
+      os: "Ubuntu 26.04.1 LTS"
+      kernel: "7.0.0-44-generic"
+      runtime: "containerd://2.3.4"
+      version: "v1.37.2"
+      control_plane: false
+      taints: []
+      evidence_status: confirmed_snapshot
+      note: "无 role label，但 taints 为空 → 可调度。不要把「无 role label」当成不可调度。"
+    - name: "k3"
+      status: "Ready"
+      roles: []
+      internal_ip: "10.10.21.163"
+      external_ip: null
+      os: "Ubuntu 26.04.1 LTS"
+      kernel: "7.0.0-38-generic"
+      runtime: "containerd://2.3.4"
+      version: "v1.37.2"
+      control_plane: false
+      taints: []
+      evidence_status: confirmed_snapshot
+      note: "内核比 k1/k2 低一个补丁版本；无 taint。此 k3 与公网云 node3 无关，见 identities。"
+
+  cni:
+    implementation: "Cilium"
+    chart_version: "1.20.5"
+    datapath_mode: "netkit"
+    ipam_mode: "kubernetes"
+    ipv4: true
+    ipv6: false
+    gateway_api: true
+    network_policy: "default"
+    lb_ipam: true
+    l2_announcements: true
+    evidence_status: confirmed_snapshot
+    note: "版本取自 Helm release（cilium-1.20.5）；本机 shell 没有 cilium CLI，其余字段取自 kube-system/cilium-config。"
+
+  gateway_api:
+    class:
+      name: "cilium"
+      controller: "io.cilium/gateway-controller"
+      accepted: true
+    gateways:
+      - namespace: "default"
+        name: "cilium-gateway"
+        address: "10.10.31.240"
+        programmed: true
+      - namespace: "postgresql"
+        name: "pg-passthrough-gateway"
+        address: "10.10.31.241"
+        programmed: true
+      - namespace: "dragonfly"
+        name: "dragonfly-gateway"
+        address: "10.10.31.242"
+        programmed: true
+      - namespace: "kafka"
+        name: "kafka-external-gateway"
+        address: "10.10.31.243"
+        programmed: true
+      - namespace: "lyrapass-cloud"
+        name: "lyrapass-internal"
+        address: "10.10.31.244"
+        programmed: true
+      - namespace: "argocd"
+        name: "argo-passthrough-gateway"
+        address: "10.10.31.245"
+        programmed: true
+    route_kinds:
+      present: [HTTPRoute, TLSRoute, TCPRoute]
+      crd_installed_unused: [GRPCRoute, UDPRoute]
+    http_routes_parent: "default/cilium-gateway"
+    evidence_status: confirmed_snapshot
+    note: "形状是「1 个 HTTP 网关 + 5 个 L4/透传网关」：全部 HTTPRoute 的 parentRef 都是 default/cilium-gateway；TLSRoute 落在 postgresql / argocd / lyrapass-cloud，TCPRoute 落在 dragonfly / kafka。地址全是内网 10.10.31.0/24。"
+
+  load_balancer_services:
+    items:
+      - namespace: "default"
+        name: "cilium-gateway-cilium-gateway"
+        address: "10.10.31.240"
+        ports: ["80:31440/TCP", "443:31204/TCP"]
+      - namespace: "postgresql"
+        name: "cilium-gateway-pg-passthrough-gateway"
+        address: "10.10.31.241"
+        ports: ["5432:30176/TCP"]
+      - namespace: "dragonfly"
+        name: "cilium-gateway-dragonfly-gateway"
+        address: "10.10.31.242"
+        ports: ["6379:30546/TCP"]
+      - namespace: "kafka"
+        name: "cilium-gateway-kafka-external-gateway"
+        address: "10.10.31.243"
+        ports: ["9094:31413/TCP"]
+      - namespace: "lyrapass-cloud"
+        name: "cilium-gateway-lyrapass-internal"
+        address: "10.10.31.244"
+        ports: ["443:32296/TCP"]
+      - namespace: "argocd"
+        name: "cilium-gateway-argo-passthrough-gateway"
+        address: "10.10.31.245"
+        ports: ["443:31055/TCP"]
+    evidence_status: confirmed_snapshot
+
+  network_policies:
+    cilium_network_policies:
+      - namespace: "ecommerce"
+        name: "ecommerce-api-default-deny"
+        valid: true
+      - namespace: "palcommerce"
+        name: "pal-shop"
+        valid: true
+      - namespace: "todo"
+        name: "todo-sync"
+        valid: true
+      - namespace: "virgo"
+        name: "sponsor-api"
+        valid: true
+      - namespace: "virgo"
+        name: "virgo"
+        valid: true
+      - namespace: "virgo"
+        name: "virgo-auth"
+        valid: true
+    cilium_clusterwide_count: 0
+    kubernetes_network_policy_namespaces: [argocd, blog, cs2-four, ecommerce, kafka, logging, lyrapass-cloud]
+    default_deny_scope: needs_confirmation
+    evidence_status: confirmed_snapshot
+    note: "策略存在不等于覆盖完整；不得声称全集群 default-deny。"
+
+public_cloud:
+  server_count: 6
+  size_range: "2c2g – 4c4g"
+  utilization: "generally below 50%"
+  status: user_confirmed
+  details:
+    - id: "pangolin-host"
+      role: "Pangolin 控制面"
+      size: "4c4g"
+      bandwidth: "5 Mbps"
+      reported_alias: "node3"
+      status: user_confirmed
+      note: "所有者确认它就是此前被叫作 node3 的那台公网云主机；**不**代表它是 K8s 节点 k3。六台之一。"
+    - id: "other-servers"
+      role: "其余公网云主机"
+      count: 4
+      status: needs_confirmation
+      note: "单机名称、厂商、地域、私网/公网 IP、承载工作负载均未逐一核实。"
+    - id: "overseas-server"
+      role: "海外主机"
+      count: 1
+      size: "2c2g"
+      status: user_confirmed
+      note: "计入六台总数；确切身份与地域未记录。"
+  pangolin:
+    host_ref: "pangolin-host"
+    role: "Kubernetes 服务的主要公网入口与控制点"
+    domain_root: "apikv.com"
+    status: user_confirmed
+    access:
+      kubernetes_services: "主要经 Pangolin 映射的 host/port（可选 path）暴露"
+      public_cloud_services: "部分云上工作负载有自己的独立映射域名，Pangolin 不是它们唯一入口"
+      tls_termination: needs_confirmation
+      dns_model: needs_confirmation
+      resource_ids_and_upstreams: needs_confirmation
+  newt:
+    installation_scope: "所有者称每台公网云主机与每个 K8s 节点都装了 Newt agent"
+    status: user_confirmed
+    connection_targets: needs_confirmation
+    transport_ports: needs_confirmation
+    per_agent_identity: needs_confirmation
+
+connectivity:
+  public_to_kubernetes:
+    summary: "客户端 → apikv.com 域名 → Pangolin → Newt 隧道 → 集群内目标；具体服务再经 Cilium Gateway API 的 Route"
+    status: reported_unverified
+    caveats:
+      - "这是所有者给的高层逻辑路径，未经抓包或端到端核对。"
+      - "不要假设每个 K8s 服务都过同一个 Gateway、同一种 Route 或同一个 listener。"
+      - "Pangolin 与 Cilium Gateway API 是分开的两层，必须分开建模。"
+  public_to_public_cloud:
+    summary: "部分云上工作负载有独立映射域名，可绕过 Pangolin 访问；Pangolin 也承载其中一部分路由"
+    status: user_confirmed
+    caveats:
+      - "逐主机路由与直接公网暴露清单尚未建立。"
+  kubernetes_internal:
+    summary: "服务网络由 Cilium 提供；Gateway API 通过内网 LoadBalancer 地址暴露选定服务"
+    status: confirmed_snapshot
+    caveats:
+      - "不是每个 ClusterIP 服务都能从外部访问。"
+      - "内网 LoadBalancer 地址不自动等于公网可路由。"
+
+identities:
+  aliases:
+    - alias: "node3"
+      identity: "Pangolin 控制面公网云主机（4c4g / 5 Mbps）"
+      status: user_confirmed
+    - alias: "k3"
+      identity: "内部 IP 10.10.21.163 的 Kubernetes 节点"
+      status: confirmed_snapshot
+  merges_forbidden:
+    - a: "node3"
+      b: "k3"
+      status: not_established
+      reason: "所有者只确认 node3 是 Pangolin 宿主机，从未确认它与集群三台物理机有物理或虚拟关系。没有明确确认不得合并。"
+  historical_conflicts:
+    - source: ".service-matrix.yaml externals.minio.note"
+      older_claim: "K8s 节点是 node101/102/103 = 192.168.3.101-103"
+      current: "K8s 节点是 k1/k2/k3 = 10.10.21.161-163"
+      status: resolved
+      resolution: "2026-11-28 用 `kubectl get nodes -o wide` 裁决为 k1/k2/k3；同日修正 .service-matrix.yaml 该 note。冲突记录保留在此，供查「为什么有这条门禁」。"
+    - source: ".service-matrix.yaml externals.gorse.note"
+      older_claim: "Gorse 依赖 node1 的 Redis 与 PostgreSQL"
+      current: "gorse 已迁入集群，Redis 走集群内 Dragonfly db0；旧条目留有退役说明"
+      status: historical_conflict
+      resolution: "未重新核对；不要用旧 note 断言当前网络依赖，以 Gorse Pod 所在 ns 与 Config Center 为准。"
+  unverified:
+    - "六台公网云主机的名称、厂商、地域、逐主机 IP 映射"
+    - "Pangolin 宿主机与三台同机房 K8s 物理机是否存在物理/虚拟关系"
+    - "Pangolin 的 DNS 记录、resource id、upstream、listener 与 TLS 终止点"
+    - "Newt agent 与主机的对应关系、控制面地址、协议与端口"
+    - "物理交换机 / VLAN / 子网 / 路由器拓扑与防火墙规则"
+
+discovery:
+  read_only_commands:
+    - "kubectl version"
+    - "kubectl get nodes -o wide"
+    - "kubectl get gatewayclass"
+    - "kubectl get gateway -A"
+    - "kubectl get httproute,tlsroute,tcproute -A"
+    - "kubectl get ciliumnetworkpolicies.cilium.io -A"
+    - "kubectl get ciliumclusterwidenetworkpolicies.cilium.io"
+    - "kubectl get networkpolicies.networking.k8s.io -A"
+    - "kubectl get svc -A -o wide"
+    - "kubectl -n kube-system get cm cilium-config -o yaml"

@@ -159,10 +159,12 @@ backend-gate:
     - cd "$CI_PROJECT_DIR" && CHECKERS="revive-exported staticcheck deadcode" bash scripts/lint-baseline.sh check
   rules:
     # structcheck 会比对 helm values 顶层键与 .service-matrix.yaml,所以 helm/ 也算后端输入。
+    # .network-topology.yaml 同理:netcheck_test.go 严格解码它,改了必须让后端链重跑。
     - changes:
         - backend/**/*
         - helm/**/*
         - .service-matrix.yaml
+        - .network-topology.yaml
         - .gitlab-ci.yml
 
 # 前端门禁 = 本地锚点 `pnpm ready`(fmt + lint + test + build)原样搬进 CI。
