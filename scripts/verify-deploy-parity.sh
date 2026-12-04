@@ -72,7 +72,9 @@ render_env() { # render_env <env>  → ${workdir}/<env>/{helm,raw}.yaml
     done
     if [[ "${env}" == "prod" ]]; then
       printf -- '---\n'
-      cat application-vpa.yml
+      # 2026-12-04: prod frontend 也切到 Rollout；VPA target 兼容性未验证，
+      # 与 pre 侧一致排除 ecommerce-frontend-vpa（helm 侧 rollouts.vpaEnabled=false）。
+      yq eval-all 'select(.metadata.name != "ecommerce-frontend-vpa")' application-vpa.yml
       for app in consumer consumer-next; do
         printf -- '\n---\n'
         kubectl kustomize "frontend/apps/${app}/deploy/overlays/prod"

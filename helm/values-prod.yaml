@@ -72,10 +72,12 @@
     },
   },
   frontend: {
+    # 2026-12-04: prod 切到 Argo Rollouts Blue-Green（与 pre 同构）。
+    # 手动晋级、VPA 保持 Off（Rollout target 兼容性未验证，跟 pre 一致）。
     rollouts: {
-      enabled: false,
+      enabled: true,
       autoPromotionEnabled: false,
-      vpaEnabled: true,
+      vpaEnabled: false,
     },
     replicaCount: 1,
     image: {

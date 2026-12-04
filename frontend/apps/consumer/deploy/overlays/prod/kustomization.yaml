@@ -4,7 +4,10 @@
   kind: "Kustomization",
   resources: [
     "../../base",
-    "deployment.yaml",
+    # 2026-12-04: prod 切 Argo Rollouts Blue-Green（与 pre 同构）；
+    # 原 deployment.yaml 保留备查，不再纳入渲染。
+    "rollout.yaml",
+    "preview-service.yaml",
   ],
   images: [{
     name: "ccr.ccs.tencentyun.com/sumery/ecommerce-frontend",
