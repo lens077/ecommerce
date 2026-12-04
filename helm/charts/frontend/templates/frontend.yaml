@@ -85,6 +85,10 @@
               name: "ecommerce-frontend-config",
             },
           }],
+          resources: {
+            requests: { cpu: "10m", memory: "64Mi" },
+            limits: { cpu: "100m", memory: "256Mi" },
+          },
         }],
         restartPolicy: "Always",
         imagePullSecrets: [{
@@ -164,6 +168,10 @@
               name: "ecommerce-frontend-config",
             },
           }],
+          resources: {
+            requests: { cpu: "10m", memory: "64Mi" },
+            limits: { cpu: "100m", memory: "256Mi" },
+          },
         }],
         restartPolicy: "Always",
         imagePullSecrets: [{
