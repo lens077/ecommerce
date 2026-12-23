@@ -16,7 +16,7 @@
 #   [EVIDENCE]     experience 的「证据」段每条带来源标签
 #   [SKILL-REF]    入口文档不得要求执行登记为不可用的 skill
 #   [DECISION]     决策记录：路径即状态，小节齐备，「考虑过的替代方案」非空
-#   [BUDGET]       AGENTS.md ≤ 13000 字节；plan/TODO.md ≤ 160000 字节
+#   [BUDGET]       入口曾逼近 13000 字节，专项规则按需读；具体预算见 harness.config.sh
 #   [PROGRESS-SRC] 复选框只允许长在 TODO 体系；基线按计数冻结
 #   [EMBED]        受管代码块与源码一致（scripts/doc-embed.py --check）
 #   [AFFECTS]      frontmatter affects 每项真实存在、不含 glob

@@ -51,7 +51,7 @@ Architecture highlights (the source of truth for technical architecture / techno
 |---|---|
 | `backend/` | 10 microservices (user / product / cart / order / payment / inventory / search / address / merchant / behavior); `api/` holds proto contracts, `structcheck/` is the structural CI gate |
 | `frontend/` | pnpm monorepo: 4 apps (consumer / merchant / admin / desktop) + 9 shared packages, see [`frontend/README.md`](frontend/README.md) |
-| `context/` | Three-layer AI/team knowledge base (team / framework / service level), entry point [`context/INDEX.md`](context/INDEX.md) |
+| `context/` | [Rules, workflow, lessons and decisions](context/INDEX.md) · [Engineering documentation](docs/README.md) |
 | `helm/`, `argocd-*.yml` | Helm/GitOps descriptions pending repair; the actual deployment state is defined by each service's `deploy/` |
 | `docs/` | Technical source of truth (`docs/TECH.md`), architecture and domain design (`docs/design/`, one directory per microservice), observability methodology and dashboard scripts (`docs/observability/`), agent configuration (`docs/agents/`). TODO details live in [Task center](plan/TODO.md); obsolete process archives are not maintained here |
 | `scripts/` | Acceptance anchors and gate scripts (verify-quick / verify-context + canary / lint-baseline / harness-scars / gen-third-party-notices) |

@@ -10,7 +10,8 @@ HARNESS_LAYERS="team harness-framework decisions project"
 HARNESS_NESTED_LAYER="project"
 
 # ── 预算 ─────────────────────────────────────────────────────────
-HARNESS_BUDGETS="AGENTS.md:13000 plan/TODO.md:160000"
+# 旧入口曾达 12998 字节，只剩 2 字节余量；改为按任务加载，防止专项手册回流。
+HARNESS_BUDGETS="AGENTS.md:8000 plan/TODO.md:160000"
 
 # ── 进度源 ───────────────────────────────────────────────────────
 HARNESS_PROGRESS_FILE="plan/TODO.md"
