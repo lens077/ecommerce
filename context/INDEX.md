@@ -75,9 +75,7 @@ matrix 与 `backend/services/`、网关实际接线的一致性,以及各服务 
 | [`docs/GO-TOOLCHAIN.md`](../docs/GO-TOOLCHAIN.md) | Go 工具链 2026 速查：三种装工具方式、gopls 与 MCP、质量工具分层、依赖/测试/构建/剖析命令，附本仓现状查法 | 忘了某条命令、给 CI 加检查、给 AI 助手配 MCP 时 |
 | control-tower `docs/design/` | 网关与配置中心的架构、鉴权、砍掉清单、切流手顺 —— 在**同级仓** `../control-tower/`，不在本仓 | 动网关或配置面之前 |
 
-⚠️ 以上都是**目标态**，状态是「等待实现」。当前实况以 `TODO.md` 为准，
-待办明细按 `docs/TECH.md` 体系分类在 [`TODO.md`「四、分类明细」](../TODO.md#四分类明细)；
-可观测性的已确认缺陷见 [`统一可观测性体系.md`](../TODO.md#统一可观测性体系)。
+以上为目标设计，工程进度只查[任务中心](../plan/TODO.md)，任务边界见[使用契约](../plan/README.md)。
 例外：`docs/GO-TOOLCHAIN.md` 是已交付的命令速查，不是待实现的目标态；它最后一章「本仓现状怎么查」是自查命令，不代替 CI 事实。
 
 ## 检索约定
@@ -85,7 +83,7 @@ matrix 与 `backend/services/`、网关实际接线的一致性,以及各服务 
 - **不要全仓 grep 找规范**。先看本文件 → 进对应层的 `INDEX.md` → 再进具体文件。
 - **不要全仓 grep 找服务拓扑**。查 `.service-matrix.yaml`。
 - 找模块知识时路径是 `context/project/ecommerce/{module}/`，`{module}` 用**代码目录名**（`gateway` / `behavior` / `consumer`），不是服务的中文名。
-- 找不到对应知识 ≠ 没有约束。先读 `docs/design/`（入口 `docs/design/README.md`）/ `TODO.md`，读完把结论沉淀回来（见 self-refinement）。
+- 找不到对应知识 ≠ 没有约束。先读 `docs/design/`（入口 `docs/design/README.md`）/ [任务中心](../plan/TODO.md)，读完把结论沉淀回来（见 self-refinement）。
 - **INDEX 行只写「管什么、何时读」，不写结论**：根 INDEX 单元格 ≤ 120 字、各层 INDEX ≤ 200 字
   （`[INDEX-LINE]`）。结论压不进去就搬进文件的 `description` 或正文——第一跳贵了，渐进式披露就失效。
 - 本目录自身的结构由门禁守着：链接可达性、INDEX 覆盖（不许有孤儿文件）、INDEX 单元格长度、frontmatter、

@@ -46,6 +46,9 @@ build_template() { # build_template <dir>
   sb="$1"
   mkdir -p "$sb/scripts"
   cp AGENTS.md TODO.md README.md STACK.md "$sb/"
+  # 根表冻结后，沙箱也必须独立复制新入口，否则预算探针误测旧表。
+  mkdir -p "$sb/plan"
+  cp plan/{TODO.md,README.md,legacy-id-map.tsv} "$sb/plan/"
   cp -R context "$sb/context"
   cp -R docs "$sb/docs"   # 2026-08-31 死链门禁两轮扩围后覆盖 docs 全树,沙箱整树同步
   cp scripts/verify-context.sh "$sb/scripts/"
@@ -176,7 +179,7 @@ mut_dead_link_docs() { # docs 顶层死链——2026-08-31 晚二次扩围探针
     > "$1/docs/tmp-canary-docs.md"
 }
 mut_dead_link_todo() { # TODO.md 死链——唯一进度真相源的分类索引链接断裂必须被拦
-  printf '\n[canary TODO 死链](no-such-todo-target.md)\n' >> "$1/TODO.md"
+  printf '\n[canary TODO 死链](no-such-todo-target.md)\n' >> "$1/plan/TODO.md"
 }
 mut_orphan() { # 合规 frontmatter 但没登记进层 INDEX
   cat > "$1/context/team/tmp-canary-orphan.md" <<'EOF'
@@ -337,12 +340,12 @@ mut_budget_agents() {
 }
 mut_budget_todo() { # 精确推过门槛。阈值从 harness.config.sh 读,别写死——
                     # 2026-09-17 写死的 96001 在阈值调到 160000 后让本探针静默失效(canary 抓到)。
-  budget=$(bash -c '. ./harness.config.sh; for e in $HARNESS_BUDGETS; do case "$e" in TODO.md:*) echo "${e#TODO.md:}";; esac; done' | head -1)
+  budget=$(bash -c '. ./harness.config.sh; for e in $HARNESS_BUDGETS; do case "$e" in plan/TODO.md:*) echo "${e#plan/TODO.md:}";; esac; done' | head -1)
   : "${budget:=160000}"
-  current=$(wc -c < "$1/TODO.md" | tr -d ' ')
+  current=$(wc -c < "$1/plan/TODO.md" | tr -d ' ')
   grow=$((budget + 1 - current))
   [ "$grow" -gt 0 ] || grow=1
-  head -c "$grow" /dev/zero | tr '\0' 'x' >> "$1/TODO.md"
+  head -c "$grow" /dev/zero | tr '\0' 'x' >> "$1/plan/TODO.md"
 }
 mut_index_root_long() { # 根 INDEX 的「一句话」长成一段话 → 第一跳变内容层(链接指向真实文件,避免误触 DEAD-LINK)
   printf '\n| [runbook.md](team/runbook.md) | %s |\n' "$(printf '长%.0s' $(seq 1 130))" >> "$1/context/INDEX.md"

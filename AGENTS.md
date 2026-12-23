@@ -2,15 +2,14 @@
 
 > 所有 AI 编码工具（Claude Code / Codex / Cursor …）的**共同行为基线**。规范本体在 `context/`，
 > 本文件只做索引和硬规则——改规范请改 `context/`，不要改这里的副本。
-> 这里只写**结构事实与规则**；缺口看 `TODO.md`，运行态按 `context/team/local-env.md` 现查（旧状态表曾把非空命名空间写成空，2026-09-26 复核）。
+> 约束看 `context/`，进度只写 [任务](plan/TODO.md)；运行态按 `context/team/local-env.md` 现查。
 
 ## 硬规则（不可跳过）
 
 1. **以真相源为准**：规范看 `context/`（入口 `context/INDEX.md`），服务拓扑看 `.service-matrix.yaml`。
-   现搜、推测、记忆与之冲突时以真相源为准；**找不到对应知识 ≠ 没有约束**，先读 `docs/design/`（入口 `docs/design/README.md`）与 `TODO.md`，结论沉淀回 `context/`。
+   现搜、推测、记忆与之冲突时以真相源为准；**找不到对应知识 ≠ 没有约束**，先读 `docs/design/`（入口 `docs/design/README.md`）与 [任务](plan/TODO.md)，结论沉淀回 `context/`。
 2. **写/改 proto 前必须先读设计文档**，并为每个字段推断出校验约束。见 `context/team/proto-design.md`。
-3. **提交前先问：这次改动涉及哪个 TODO 项？** 涉及就先更新 `TODO.md`（完成/部分完成/改目标/删除），不涉及就不动它——
-   它只记 TODO 项与状态；已完成项的过程记录直接删掉，不另设归档目录。提交信息走 Conventional Commits
+3. **提交前先问：这次改动涉及哪个 TODO 项？** 涉及才同步 [任务](plan/TODO.md) 的 STATUS、勾选和下一步，退出按任务中心约定。提交信息走 Conventional Commits
    `<type>(<scope>): [:emoji:] <subject>`，commitlint 钩子强制校验（type 限十一类，emoji 须与 type 相符，subject 末尾不加标点）。见 `context/team/git-commit.md`。
 4. **不要把凭据写进仓库**。密码/密钥只存在 Config Center 和本地环境（K8s 里经 Secret 挂载），仓库里只写主机名和端口。
    Consul KV 已退役不再存配置，Consul 只做注册发现（见 `context/project/ecommerce/config/experience/consul-kv-retired.md`）。
@@ -47,7 +46,7 @@
 ## 反直觉约定（读代码不易发现的）
 
 - 工程化：前端用 vite-plus（`vp`）一个包覆盖 dev/build/test/lint/fmt/任务运行/git 钩子，没有 husky/biome/eslint/prettier；commitlint 也由 frontend workspace 承载（根目录无 Node workspace）
-- 进度真相源：`TODO.md`（**唯一**，理由见 `context/decisions/`）；架构真相源：`docs/design/`（按微服务分目录，入口 `docs/design/README.md`）
+- 进度真相源：[任务](plan/TODO.md)（**唯一**，理由见 `context/decisions/`）；架构真相源：`docs/design/`（按微服务分目录，入口 `docs/design/README.md`）
 - **环境按需查询，文档只留契约与查法**：目标、代码、运行观测分开；故障证据不能当稳态基线。原日期门禁已删除，生成区与 Git 文档责任如何强制见 [context/team/live-facts.md](context/team/live-facts.md)
 - **网关和配置中心都不在本仓**：由同级仓 **control-tower**（`services/gateway` + `services/config`）承载，设计在 `../control-tower/docs/design/`；集群里 `config-center` ns/Deployment 名是遗留标签，镜像实为 `control-tower-config`。`backend/structcheck` import `github.com/lens077/control-tower/routes` 核对路由，**改路由模板必须同 PR 升级本仓对 control-tower 的依赖版本**（无自动校验，靠评审：structcheck 只比对已安装的 routes 模板，版本没升它也绿）。迁移历史见 [gateway/INDEX.md](context/project/ecommerce/gateway/INDEX.md)
 - **区分门禁与发布**：push/MR 有轻量/代码门禁，发布镜像才由裸 semver tag `X.Y.Z` 推到 `github` 触发；旧「全部 CI 只由 tag 触发」说法已漂移。职责与手顺见 [context/team/git-commit.md](context/team/git-commit.md)
@@ -64,8 +63,8 @@
 > 配置全部在 `docs/agents/`，改那里，不改这里的索引。
 > **本项目采用哪些 skill、怎么查是否就绪**见 [docs/agents/skills.md](docs/agents/skills.md)（唯一位置）。
 > 供 mattpocock 系列 skill（`/to-tickets` `/triage` `/to-spec` `/wayfinder` 等）读取的三份：
-> [issue-tracker.md](docs/agents/issue-tracker.md)（issue/spec 存 `.scratch/<feature-slug>/`，入库，不走 GitHub/GitLab）、
-> [triage-labels.md](docs/agents/triage-labels.md)（五个标准角色由 issue 的 `Status:` 行承载）、
+> [issue-tracker.md](docs/agents/issue-tracker.md)、[triage-labels.md](docs/agents/triage-labels.md)。旧工单只读；状态只按[任务契约](plan/README.md)更新。
+>
 > [domain.md](docs/agents/domain.md)（multi-context，**不新建 `CONTEXT-MAP.md` / `CONTEXT.md` / `docs/adr/`**，复用 `context/` 与 `.service-matrix.yaml`）。
 
 ## 执行策略：E3（先估计 → 最小执行 → 失败才扩张）

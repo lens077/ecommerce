@@ -5,7 +5,7 @@ alwaysApply: true
 
 # 知识路由
 
-规范真相源是 `context/`（入口 `context/INDEX.md`），拓扑真相源是 `.service-matrix.yaml`，进度真相源是 `TODO.md`，架构真相源是 `docs/design/`。现搜、推测或记忆与它们冲突时，以真相源为准。找不到对应知识 ≠ 没有约束：先读设计文档 / `TODO.md`，读完按 `context/harness-framework/self-refinement.md` 沉淀回来。
+规范真相源是 `context/`（入口 `context/INDEX.md`），拓扑真相源是 `.service-matrix.yaml`，进度真相源是 `plan/TODO.md`，架构真相源是 `docs/design/`。现搜、推测或记忆与它们冲突时，以真相源为准。找不到对应知识 ≠ 没有约束：先读设计文档 / `plan/TODO.md`，读完按 `context/harness-framework/self-refinement.md` 沉淀回来。
 
 硬规则全文在 `AGENTS.md`。可执行命令与按改动类型的必读路由在 `context/team/runbook.md` §0.1。
 

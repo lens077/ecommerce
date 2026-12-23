@@ -53,9 +53,9 @@ Architecture highlights (the source of truth for technical architecture / techno
 | `frontend/` | pnpm monorepo: 4 apps (consumer / merchant / admin / desktop) + 9 shared packages, see [`frontend/README.md`](frontend/README.md) |
 | `context/` | Three-layer AI/team knowledge base (team / framework / service level), entry point [`context/INDEX.md`](context/INDEX.md) |
 | `helm/`, `argocd-*.yml` | Helm/GitOps descriptions pending repair; the actual deployment state is defined by each service's `deploy/` |
-| `docs/` | Technical source of truth (`docs/TECH.md`), architecture and domain design (`docs/design/`, one directory per microservice), observability methodology and dashboard scripts (`docs/observability/`), agent configuration (`docs/agents/`). TODO details live in `TODO.md`; obsolete process archives are not maintained here |
+| `docs/` | Technical source of truth (`docs/TECH.md`), architecture and domain design (`docs/design/`, one directory per microservice), observability methodology and dashboard scripts (`docs/observability/`), agent configuration (`docs/agents/`). TODO details live in [Task center](plan/TODO.md); obsolete process archives are not maintained here |
 | `scripts/` | Acceptance anchors and gate scripts (verify-quick / verify-context + canary / lint-baseline / harness-scars / gen-third-party-notices) |
-| `.scratch/` | In-progress specs / issues (local markdown workflow) |
+| `.scratch/` | Temporary research only; legacy issues are read-only. |
 
 > The gateway and config center are both hosted by the sibling repo control-tower: this repo's old `gateway/` directory was deleted on 2026-08-24
 > (history preserved at tag `backup/pre-control-tower-20260823`), and the former `backend/services/config/` directory has been removed.
@@ -72,7 +72,7 @@ Architecture highlights (the source of truth for technical architecture / techno
 | [`production-scale-goal.md`](docs/design/platform/production-scale-goal.md) | Million/ten-million-scale production goals, current stack boundaries, evidence gates, phased roadmap, and definition of done |
 | [`STACK.md`](STACK.md) | Engineering constraints and current boundaries: version pinning, layering rules, proto/sqlc rules; `docs/TECH.md` wins on technology-choice conflicts |
 | [`.service-matrix.yaml`](.service-matrix.yaml) | Service topology fact table: registration names, gateway prefixes, dependencies, Config Center keys (enforced by CI) |
-| [`TODO.md`](TODO.md) | **The single source of truth for progress and TODOs**: global priority view + categorized index; every TODO change must land here |
+| [Task center](plan/TODO.md) | Only engineering status source. [Contract](plan/README.md). |
 | [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | **Domain glossary**: 189 B2B2C e-commerce and platform terms (SPU/SKU/product snapshot/order splitting/fulfillment/OrderGroup/Saga Manager/PaymentIntent/StockLedger…). Look here first when you meet an unfamiliar business term while reading design docs or writing proto |
 | [`docs/TECH-RADAR.md`](docs/TECH-RADAR.md) | CNCF Landscape evaluation; any new infrastructure must be triggered by quantified requirements, capacity, or failure evidence |
 | [`PRODUCT.md`](PRODUCT.md) / [`DESIGN.md`](DESIGN.md) | Product definition and the "Lantern Market" visual design system (color/typography/spacing tokens), the source of truth for the frontend design workflow (impeccable) — same name as the old, since-split architecture DESIGN.md, but a different document |
@@ -193,7 +193,7 @@ commit messages are validated by commitlint in the frontend workspace, configure
 ## Development workflow
 
 - **Commit convention**: Conventional Commits + optional gitmoji, enforced by commitlint + vite-plus hooks;
-  before committing, update the source of truth that matches the change type (progress → `TODO.md`). See `context/team/git-commit.md`
+  before committing, update the source of truth that matches the change type (progress → [Task center](plan/TODO.md)). See `context/team/git-commit.md`
 - **Pre-commit acceptance anchors** (details in [`AGENTS.md`](AGENTS.md)): run `scripts/verify-quick.sh` first by default; if the service matrix changed, also run `cd backend && go test -count=1 ./structcheck/...`; if context, the design index, or STACK changed, also run `scripts/verify-context.sh`
 - **Cross-repo changes**: gateway/config code is committed separately in `../control-tower`; route templates and this repo's structcheck contract must be upgraded in the same version
 
@@ -205,7 +205,7 @@ Issues and pull requests are welcome.
 - **Change flow**: fork → branch → change → run the acceptance anchors from `AGENTS.md` that match your change type → open a PR; the default entry point is `scripts/verify-quick.sh`.
 - **Check the source of truth before changing, don't rely on memory**: tech stack and layering constraints in [`STACK.md`](STACK.md), service topology in
   [`.service-matrix.yaml`](.service-matrix.yaml), architecture design in [`docs/design/`](docs/design/README.md);
-  update the matching source of truth for your change type (progress → `TODO.md`, topology → matrix, design → `docs/design/`).
+  update the matching source of truth for your change type (progress → [Task center](plan/TODO.md), topology → matrix, design → `docs/design/`).
 - **Commit messages**: follow Conventional Commits; gitmoji is optional but, when present, must match the type,
   enforced by commitlint (details in `context/team/git-commit.md`).
 - **Docs and gate changes**: after modifying `context/`, `docs/design/README.md`, `STACK.md`, or the gate scripts, run `scripts/verify-context.sh`; if you changed the gate itself, also run the canary.

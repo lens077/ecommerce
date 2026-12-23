@@ -16,7 +16,7 @@
 #   [EVIDENCE]     experience 的「证据」段每条带来源标签
 #   [SKILL-REF]    入口文档不得要求执行登记为不可用的 skill
 #   [DECISION]     决策记录：路径即状态，小节齐备，「考虑过的替代方案」非空
-#   [BUDGET]       AGENTS.md ≤ 13000 字节；TODO.md ≤ 160000 字节
+#   [BUDGET]       AGENTS.md ≤ 13000 字节；plan/TODO.md ≤ 160000 字节
 #   [PROGRESS-SRC] 复选框只允许长在 TODO 体系；基线按计数冻结
 #   [EMBED]        受管代码块与源码一致（scripts/doc-embed.py --check）
 #   [AFFECTS]      frontmatter affects 每项真实存在、不含 glob
@@ -51,5 +51,13 @@ export HARNESS_CONFIG="$root/harness.config.sh"
 h_detect_roots
 h_load_config
 h_config_validate
+
+# 旧表保留时会被进度扫描误判；仅允许迁移前的精确字节，禁止它成为第二个写入入口。
+python3 -B - "$root/TODO.md" <<'PY'
+import hashlib, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+if p.is_symlink() or not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != '34a618952c48ab2dfded236a6202dde2d301f40399324eb18627fd2a1aedadb2':
+    sys.exit('[PROGRESS-SRC] 根 TODO.md 必须保持冻结；只更新 plan/TODO.md')
+PY
 
 h_run_checks

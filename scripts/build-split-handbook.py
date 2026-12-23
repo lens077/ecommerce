@@ -23,7 +23,7 @@ HTML = ROOT / "ecommerce-software-engineering-split-demo.html"
 EMBEDDED_DOCS = [
     "AGENTS.md",
     "STACK.md",
-    "TODO.md",
+    "plan/TODO.md",
     "README.md",
     "docs/TECH.md",
     "docs/SCAFFOLD.md",

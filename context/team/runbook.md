@@ -8,7 +8,7 @@ description: 给所有 AI 编码工具(尤其 Codex)的可执行命令与验收�
 
 > 本文件是**规则与限制的命令化汇总**,供 Codex / Claude Code / 任何 CLI 直接读取与执行。
 > **它不是新的真相源**:规范本体在 `context/`,拓扑真相源是 `.service-matrix.yaml`,
-> 进度真相源是 `TODO.md`。三者与本文件冲突时,**以真相源为准**(AGENTS.md 硬规则 #1)。
+> 进度真相源是 [任务中心](../../plan/TODO.md)。三者与本文件冲突时,**以真相源为准**(AGENTS.md 硬规则 #1)。
 > 硬规则全文见 [AGENTS.md](../../AGENTS.md);本文件只把「该跑哪些命令」讲清楚。
 
 ---
@@ -70,7 +70,7 @@ description: 给所有 AI 编码工具(尤其 Codex)的可执行命令与验收�
 | 写 spec / 拆实现单 / 关单 | [`docs/agents/issue-tracker.md`](../../docs/agents/issue-tracker.md)「验收标准」「完成自检」 | 验收写成「保证安全」没法验;标 `done` 没证据被 `[SELFCHECK]` 拦 |
 
 ⚠️ **目标态**文档（`DEVOPS.md` / `OBSERVABILITY.md` / `design/platform/production-scale-goal.md`）描述的是尚未实现的体系,
-读它们是为了不把新代码写歪,**不要据此认为对应能力已经存在**——现状一律以 `TODO.md` 为准。
+读它们是为了不把新代码写歪,**不要据此认为对应能力已经存在**——现状一律以 [任务中心](../../plan/TODO.md) 为准。
 
 ---
 
@@ -171,12 +171,11 @@ pnpm hygiene          # knip(未用依赖/导出/重复导出/catalog 条目)+ p
 
 顺序不能乱:
 
-1. **先判断改动是否涉及 TODO 项**:涉及才更新 `TODO.md`(完成/部分完成/改目标/删除),不涉及不动它;
+1. 仅涉及任务时同步 [任务中心](../../plan/TODO.md) 的 STATUS、勾选与下一步；退出条件见[任务中心](../../plan/README.md)。
    它只记 TODO 项与状态；做了什么与实测证据写进提交信息与对应 `context/` 经验文档，不另设按日期增长的归档目录。
    声称「已完成」前**先回扫代码**——返回假成功或 panic 的方法按**未实现**计。
    本次改动若动了 `context/` 或 `docs/design/` 的约束,跑 `scripts/spec-impact.sh` 看登记的实现点;
-   若对应 `.scratch/<feature>/issues/` 里有实现单,关单前填「完成自检」再标 `done`
-   (格式见 [`docs/agents/issue-tracker.md`](../../docs/agents/issue-tracker.md))。
+   旧工单仅作历史证据，验收写在对应 Plan 或测试中，不再写第二套状态。
 2. **分组提交**:前端 / 后端 / 文档**分开**,不要 `git add -A` 混提。若拆分会产出编译不过的
    中间提交,才合并成一个并在 body 写明为什么不拆。
 3. **提交信息** Conventional Commits:`<type>(<scope>): <subject>`,
@@ -210,4 +209,4 @@ frontend 依赖未装(`cd frontend && pnpm install`),是环境问题不是消息
 
 **不在这里重复**——完整的分层导航与真相源清单见 [`context/INDEX.md`](../INDEX.md)。
 本文开头已给出冲突时的裁决顺序:规范看 `context/`,拓扑看 `.service-matrix.yaml`,
-进度看 `TODO.md`,提交校验规则看 `frontend/commitlint.config.mjs`。
+进度看 [任务中心](../../plan/TODO.md),提交校验规则看 `frontend/commitlint.config.mjs`。
