@@ -1,80 +1,130 @@
-// Exercise the storefront without sending requests to a gateway or reading a user session.
+// Verify the active read-only PalCommerce home without any gateway or user session.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 
-const base = "http://127.0.0.1:3004";
+const local = new URL(process.env.STOREFRONT_TEST_ORIGIN ?? "http://127.0.0.1:3004");
+assert.equal(local.protocol, "http:");
+assert.equal(local.hostname, "127.0.0.1");
+assert.equal(local.href, local.origin + "/");
+const { origin } = local;
+const readCatalog = (file) =>
+  readFile(new URL("../public/pal-catalog/" + file, import.meta.url), "utf8").then(JSON.parse);
+const [shop, library] = await Promise.all([readCatalog("store.json"), readCatalog("library.json")]);
+const items = shop.products.filter(({ category }) => !["pal", "pal_special"].includes(category));
+const byPoints = [...items].sort((a, b) => a.priceCents - b.priceCents);
+const [cheapest] = byPoints;
+const mostExpensive = [...items].sort((a, b) => b.priceCents - a.priceCents)[0];
+const selectable = items.find(({ code, description }) => code && description);
+assert.ok(selectable && cheapest.priceCents < mostExpensive.priceCents && items.length > 24);
+assert.ok(library.items.length > 24 && library.pals.length > 24);
+
 const browser = await chromium.launch();
 try {
-  for (const [lang, width] of [
-    ["zh", 1440],
-    ["zh", 390],
-    ["en", 375],
+  for (const [lang, width, failFirst] of [
+    ["zh", 1440, false],
+    ["zh", 390, true],
+    ["en", 375, false],
   ]) {
+    const en = lang === "en";
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
-    const queries = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.route("**/*", async (route) => {
-      const request = route.request();
-      const url = new URL(request.url());
-      if (url.origin !== base) return route.abort();
-      if (!url.pathname.startsWith("/api/")) return route.continue();
-      if (url.pathname !== "/api/search.v1.SearchService/Search")
-        return route.fulfill({ status: 401, json: {} });
-      const { name } = request.postDataJSON();
-      queries.push(name);
-      if (name === "offline") return route.fulfill({ status: 502, json: {} });
-      if (name === "empty") return route.fulfill({ json: {} });
-      if (name === "slow") await new Promise((resolve) => setTimeout(resolve, 600));
-      const products = [25, 12].map((price, i) => ({
-        id: i + 1,
-        name: `${name}-${i}`,
-        price,
-        spuCode: `LAMP-${i}`,
-        status: "online",
-        mainMediaUrl: "https://invalid.example/image.png",
-      }));
-      return route.fulfill({ json: { products } });
+    const gateway = [];
+    let storeReads = 0;
+    let libraryReads = 0;
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin) return route.abort();
+      if (url.pathname.startsWith("/api/")) {
+        gateway.push(url.pathname);
+        return route.abort();
+      }
+      if (url.pathname === "/pal-catalog/store.json" && ++storeReads === 1 && failFirst) {
+        return route.fulfill({ status: 503, body: "intentional fixture outage" });
+      }
+      if (url.pathname === "/pal-catalog/library.json") libraryReads += 1;
+      return route.continue();
     });
-    const response = await page.goto(`${base}/${lang}`, { waitUntil: "networkidle" });
+
+    const response = await page.goto(`${origin}/${lang}`);
     assert.equal(response.status(), 200);
-    const input = page.getByRole("searchbox");
-    await expect(input).toHaveCount(1);
-    assert.deepEqual(queries, []);
-    const submit = async (term) => {
-      await input.fill(term);
-      await input.press("Enter");
-    };
-    await page.getByRole("button", { name: lang === "zh" ? "台灯" : "Desk lamps" }).click();
-    const cards = page.locator("main article");
-    await expect(cards).toHaveCount(2);
-    assert.equal(queries[0], lang === "zh" ? "台灯" : "Desk lamps");
-    await page.getByRole("combobox").selectOption("asc");
-    await expect(cards.first().getByRole("link")).toHaveAttribute(
-      "href",
-      `/${lang}/product/LAMP-1`,
+    assert.equal(new URL(page.url()).pathname, `/${lang}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      en ? "Ready for the next adventure." : "下一次冒险，从这里出发。",
     );
-    await expect(cards.first()).toContainText("12.00");
-    await expect(cards.first().locator("img")).toHaveCount(0);
-    await submit("offline");
-    await expect(page.locator("main [role=alert]")).toBeVisible();
-    await page.getByRole("button", { name: lang === "zh" ? "重新搜索" : "Retry" }).click();
-    await expect.poll(() => queries.filter((q) => q === "offline").length).toBe(2);
-    await submit("empty");
-    await expect(page.locator("main [role=status]")).toContainText("empty");
+    await expect(page.getByRole("link", { name: en ? "简体中文" : "English" })).toHaveAttribute(
+      "href",
+      en ? "/zh" : "/en",
+    );
+    const catalog = page.getByRole("region", { name: en ? "Catalog" : "目录" });
+    const status = catalog.getByRole("status");
+    const cards = catalog.getByRole("article");
+    if (failFirst) {
+      await expect(catalog.getByRole("alert")).toContainText("目录加载失败。");
+      await expect(cards).toHaveCount(0);
+      await page.getByRole("button", { name: "重试" }).click();
+      await expect(catalog.getByRole("alert")).toHaveCount(0);
+    }
+    await expect(cards).toHaveCount(24);
+    await expect(status).toContainText(String(items.length));
+    assert.equal(libraryReads, 0);
+    await page.getByRole("button", { name: en ? "Show more" : "加载更多" }).click();
+    await expect(cards).toHaveCount(Math.min(48, items.length));
+
+    const sort = page.getByRole("combobox", { name: en ? "Sort" : "排序" });
+    await sort.selectOption("asc");
+    await expect(cards.first().getByRole("heading")).toHaveText(cheapest.name);
+    await sort.selectOption("desc");
+    await expect(cards.first().getByRole("heading")).toHaveText(mostExpensive.name);
+    const priced = byPoints.find((row) => !row.displayOnly);
+    const search = page.getByRole("searchbox");
+    await search.fill(priced.name);
+    const pricedCard = cards
+      .filter({ has: page.getByRole("heading", { name: priced.name, exact: true }) })
+      .first();
+    await expect(pricedCard).toContainText(
+      `${new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 }).format(priced.priceCents)} ${en ? "points" : "积分"}`,
+    );
+
+    await search.fill(selectable.code);
+    const selectedCard = cards
+      .filter({ has: page.getByRole("heading", { name: selectable.name, exact: true }) })
+      .first();
+    const details = selectedCard.getByRole("button", { name: en ? /^Details：/ : /^查看详情：/ });
+    await expect(details).toHaveAttribute("aria-expanded", "false");
+    await details.click();
+    await expect(details).toHaveAttribute("aria-expanded", "true");
+    await expect(selectedCard).toContainText(selectable.description);
+    await expect(selectedCard).toContainText(selectable.code);
+    await details.click();
+    await expect(details).toHaveAttribute("aria-expanded", "false");
+    await search.fill("__no_matching_palcommerce_entry__");
     await expect(cards).toHaveCount(0);
-    await submit("slow");
-    await expect.poll(() => queries.includes("slow")).toBeTruthy();
-    await submit("newer");
-    await expect(cards.first()).toContainText("newer");
-    await page.waitForTimeout(700);
-    await expect(cards.first()).toContainText("newer");
+    await expect(status).toContainText(en ? "0 matches" : "0 条匹配");
+    await expect(page.getByText(en ? /^No matches\./ : /^未找到匹配条目/)).toBeVisible();
+    await search.fill("");
+    await expect(cards).toHaveCount(24);
+
+    await page.getByRole("button", { name: en ? "Game library" : "游戏资料库" }).click();
+    await expect(sort).toHaveCount(0);
+    await expect(status).toContainText(String(library.items.length));
+    const pals = page.getByRole("button", { name: en ? "Pals" : "帕鲁", exact: true });
+    await pals.click();
+    await expect(pals).toHaveAttribute("aria-pressed", "true");
+    await expect(status).toContainText(String(library.pals.length));
+    await expect(cards.first().getByRole("heading")).toHaveText(library.pals[0].name);
+    await page.getByRole("button", { name: en ? "Shop catalog" : "商城目录" }).click();
+    await expect(cards).toHaveCount(24);
+    await expect(sort).toBeVisible();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    await page.getByRole("button", { name: lang === "zh" ? "返回浏览" : "Back to browse" }).click();
-    await expect(input).toBeFocused();
-    await expect(cards).toHaveCount(0);
+    assert.equal(storeReads, failFirst ? 2 : 1);
+    assert.equal(libraryReads, 1);
+    assert.deepEqual(gateway, []);
     assert.deepEqual(errors, []);
-    console.log(`${lang} ${width}: pass (${queries.length} intercepted searches)`);
+    console.log(
+      `${lang} ${width}: PASS (store reads=${storeReads}; library reads=${libraryReads}; API calls=0)`,
+    );
     await page.close();
   }
 } finally {

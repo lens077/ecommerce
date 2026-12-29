@@ -6,9 +6,11 @@ description: 顶栏搜索下拉暂缓换 Popover API——等 CSS Anchor Positio
 ---
 # 决策：HeaderSearch 换 Popover API——暂缓
 
+> 历史提案：原顶栏搜索已被只读游戏目录取代，本提案不对当前目录发起改造，也不提供当前排期。若未来恢复此类搜索，再为实际组件重新审查。
+
 ## 问题
 
-consumer-next 顶栏搜索下拉（`frontend/apps/consumer-next/src/home/HeaderSearch.tsx`）用约 8 行 `pointerdown` 监听做外点关闭 + `position: absolute` 相对 `.header-search` 定位。modern-web-guidance 的 declarative-dialog-popover-control 指南把 Popover API（+ Invoker Commands）列为推荐路径：浏览器自带 light-dismiss、Esc 关闭、top-layer 层级。2026-11-13 评估是否改造。
+旧版 consumer-next 顶栏搜索下拉（`frontend/apps/consumer-next/src/home/HeaderSearch.tsx` 已退役，见提交 `87a48336`）用约 8 行 `pointerdown` 监听做外点关闭 + `position: absolute` 相对 `.header-search` 定位。modern-web-guidance 的 declarative-dialog-popover-control 指南把 Popover API（+ Invoker Commands）列为推荐路径：浏览器自带 light-dismiss、Esc 关闭、top-layer 层级。2026-11-13 评估是否改造。
 
 ## 提案
 

@@ -1,18 +1,18 @@
 # 多商家退役清单（用户审查稿）
 
-调查与文档修订：2026-12-30。基线 `0a0190a6`、独立分支 `feat/ecommerce-self-operated-b2c`。这份附录是首批修改前的基线清单，不是现存文件计数。首批候选已撤下前端独立应用、后台商家路由和桌面配置；本次保留后端服务/API/部署配置、历史迁移及已发布制品。不删除数据库行或集群资源。目标与决策见 [自营迁移入口](self-operated-b2c.md)。本清单是范围审查证据，不是第二份工程状态源。
+调查与文档修订：2026-12-30。基线 `0a0190a6`、独立分支 `feat/ecommerce-self-operated-b2c`。这份附录是首批修改前的基线清单，不是现存文件计数。首批候选已撤下前端独立应用、后台商家路由和桌面配置；本次保留后端服务/API/部署配置、历史数据库迁移及已发布制品。不删除数据库行或集群资源。目标与决策见 [自营迁移入口](self-operated-b2c.md)。本清单是范围审查证据，不是第二份工程状态源。
 
-## 1. 第一批：独立第三方商家功能（整体退役候选）
+## 1. 第一批：独立第三方商家功能（前端已退役，后端待审）
 
 | 范围 | 真实文件数 | 处理 |
 |---|---:|---|
 | `backend/services/merchant/` | 73 | 退役商家微服务（API 实现、入驻审核/激活、schema、容器、配置、测试、生成器）；不是立即删库，先确认运行调用/数据留存与回退 |
 | `backend/api/merchant/` | 5 | 退役 7 个 RPC（GetMerchantAgreement、CreateMerchant、SubmitApplication、ApproveApplication、RejectApplication、GetApplication、ActivateMerchant）及 protobuf/Connect/OpenAPI/TS 生成物；先移除调用方与路由 |
-| `frontend/apps/merchant/` | 27 | 独立商家 Web（入驻、后台样板、登录、设置、订单/报表）整体退役 |
+| `frontend/apps/merchant/` | 27 | 已退役独立商家 Web（入驻、后台样板、登录、设置、订单/报表） |
 | `helm/charts/merchant/` | 5 | 退役 Chart；同步 umbrella 子 chart 引用、VPA、网络策略；部署以前备份及审核，不直接执行 uninstall |
 | `backend/constants/merchant.go` | 1 | 确认引用消失才删除商家专有常量 |
-| `frontend/apps/admin/src/routes/merchants/index.tsx` | 1 | 删除第三方商家管理入口；保留平台管理端与其他路由 |
-| `frontend/apps/desktop/src-tauri/tauri.merchant.conf.json` | 1 | 删除商家专属 Tauri 配置与构建脚本；不删 consumer Tauri |
+| `frontend/apps/admin/src/routes/merchants/index.tsx` | 1 | 已退役第三方商家管理入口；保留平台管理端与其他路由 |
+| `frontend/apps/desktop/src-tauri/tauri.merchant.conf.json` | 1 | 已退役商家专属 Tauri 配置与构建脚本；保留 consumer Tauri |
 
 直接目录候选 110 个文件（73+5+27+5）；额外三个独立文件，共 113 个。包含第三方 vendored proto、生成物、测试、部署清单等，因此**不是 113 个独立业务实现**，也不等于要马上物理删除 113 个文件。具体路径附录 A。
 
@@ -46,7 +46,7 @@ Ecommerce 锁定的 Control Tower v0.4.2 内嵌 dev/pre 路由均包含 merchant
 - `frontend/package.json` 的 merchant dev/build、`frontend/apps/desktop/package.json`/README、pnpm lock、workspace、生成路由/类型和 CI 过滤。共享 9+ packages 不整体删除，仅实际 merchant 专用接口/文案/枚举，生成物由源生成。
 - `control-tower/routes/dev.yaml`、`routes/pre.yaml` 实际存在匹配 merchant 路由；生产当前配置由 Config Center / 实际路由权威，需只读核实是否有其他调用，且不得修改共享 gateway 的 Pal 或其他项目配置。商家角色、政策、RBAC、观察告警、引用该服务的 Secret、Config Center key、Argo、registry/CI artifact 都列为待核实，不凭源码出现值声称线上已退役。
 - 数据库中 `merchants.merchant_application/merchant/agreement` 为独立 schema，先只读行数、归属/引用、合同或个人信息留存需求；若确认为 Mock 且无业务依赖，备份及复核后单独删除。**不要直接改 `00001` 等已应用 migration**。旧产品、cart、inventory、order 及 sales 数据字段需新迁移逐步兼容；读流量迁移（expand-contract）、保存映射、验证失败回退、不破坏数据归属/支付账务。真实 Pal 源数据库只读不改，其他项目同样不碰。
-- 已有 `docs/design/merchant/*`、`docs/MERCHANT_AGREEMENT.md` 和学习/知识材料是历史课件；本轮加冻结说明，不物理清理历史。源码中的 `merchant_id` 不是一律可删：必须区分卖方/付款商户号（支付提供商真实语义）、权限、第三方 SDK 和历史快照。
+- `docs/design/merchant/*`、`docs/MERCHANT_AGREEMENT.md` 与学习手册条目 `docs/learning/markdown/05-merchant.md` 已退役，可从基线提交查看；本轮不改写已应用的历史数据库迁移。源码中的 `merchant_id` 不是一律可删：必须区分卖方/付款商户号（支付提供商真实语义）、权限、第三方 SDK 和历史快照。
 
 ## 4. 完整性与验收条件
 
@@ -59,7 +59,9 @@ Ecommerce 锁定的 Control Tower v0.4.2 内嵌 dev/pre 路由均包含 merchant
 
 附录由 `git ls-files` 与 `git grep -Il` 在基线生成后按路径分类；只读，不包括真实凭据文本。强匹配是审查范围，不等价所有文件都应该修改或删除。不同分类内可重叠，不能把计数相加当删除文件总数。外仓只核对上述 routes/dev.yaml、pre.yaml，尚未完成全依赖图和运行回读。
 
-### A · 纯商家路径退役候选（113 个）
+### A · 纯商家路径基线（113 个，29 个已退役）
+
+未标「已退役」的路径保留在本次提交中，不代表已批准删库或卸载。
 
 - `backend/api/merchant/v1/merchant.openapi.json`
 - `backend/api/merchant/v1/merchant.pb.go`
@@ -140,35 +142,35 @@ Ecommerce 锁定的 Control Tower v0.4.2 内嵌 dev/pre 路由均包含 merchant
 - `backend/services/merchant/third_party/google/protobuf/wrappers.proto`
 - `backend/services/merchant/third_party/validate/validate.proto`
 - `backend/services/merchant/third_party/validate/validate_pb.ts`
-- `frontend/apps/admin/src/routes/merchants/index.tsx`
-- `frontend/apps/desktop/src-tauri/tauri.merchant.conf.json`
-- `frontend/apps/merchant/.env.dev`
-- `frontend/apps/merchant/.env.production`
-- `frontend/apps/merchant/index.html`
-- `frontend/apps/merchant/package.json`
-- `frontend/apps/merchant/src/a11y/pages.a11y.test.tsx`
-- `frontend/apps/merchant/src/bootstrap.tsx`
-- `frontend/apps/merchant/src/components/ECharts.tsx`
-- `frontend/apps/merchant/src/components/LazyECharts.tsx`
-- `frontend/apps/merchant/src/components/MerchantHeader.tsx`
-- `frontend/apps/merchant/src/components/MerchantSidebar.tsx`
-- `frontend/apps/merchant/src/copilot/CopilotActions.tsx`
-- `frontend/apps/merchant/src/copilot/actions.ts`
-- `frontend/apps/merchant/src/locales/en/merchant.json`
-- `frontend/apps/merchant/src/locales/zh-CN/merchant.json`
-- `frontend/apps/merchant/src/main.tsx`
-- `frontend/apps/merchant/src/routeTree.gen.ts`
-- `frontend/apps/merchant/src/routes/__root.tsx`
-- `frontend/apps/merchant/src/routes/index.tsx`
-- `frontend/apps/merchant/src/routes/orders/index.tsx`
-- `frontend/apps/merchant/src/routes/products/index.tsx`
-- `frontend/apps/merchant/src/routes/reports/index.tsx`
-- `frontend/apps/merchant/src/routes/settings/index.tsx`
-- `frontend/apps/merchant/src/styles/theme.ts`
-- `frontend/apps/merchant/src/styles/tokens.ts`
-- `frontend/apps/merchant/src/types/i18next.d.ts`
-- `frontend/apps/merchant/tsconfig.json`
-- `frontend/apps/merchant/vite.config.ts`
+- `frontend/apps/admin/src/routes/merchants/index.tsx`（已退役）
+- `frontend/apps/desktop/src-tauri/tauri.merchant.conf.json`（已退役）
+- `frontend/apps/merchant/.env.dev`（已退役）
+- `frontend/apps/merchant/.env.production`（已退役）
+- `frontend/apps/merchant/index.html`（已退役）
+- `frontend/apps/merchant/package.json`（已退役）
+- `frontend/apps/merchant/src/a11y/pages.a11y.test.tsx`（已退役）
+- `frontend/apps/merchant/src/bootstrap.tsx`（已退役）
+- `frontend/apps/merchant/src/components/ECharts.tsx`（已退役）
+- `frontend/apps/merchant/src/components/LazyECharts.tsx`（已退役）
+- `frontend/apps/merchant/src/components/MerchantHeader.tsx`（已退役）
+- `frontend/apps/merchant/src/components/MerchantSidebar.tsx`（已退役）
+- `frontend/apps/merchant/src/copilot/CopilotActions.tsx`（已退役）
+- `frontend/apps/merchant/src/copilot/actions.ts`（已退役）
+- `frontend/apps/merchant/src/locales/en/merchant.json`（已退役）
+- `frontend/apps/merchant/src/locales/zh-CN/merchant.json`（已退役）
+- `frontend/apps/merchant/src/main.tsx`（已退役）
+- `frontend/apps/merchant/src/routeTree.gen.ts`（已退役）
+- `frontend/apps/merchant/src/routes/__root.tsx`（已退役）
+- `frontend/apps/merchant/src/routes/index.tsx`（已退役）
+- `frontend/apps/merchant/src/routes/orders/index.tsx`（已退役）
+- `frontend/apps/merchant/src/routes/products/index.tsx`（已退役）
+- `frontend/apps/merchant/src/routes/reports/index.tsx`（已退役）
+- `frontend/apps/merchant/src/routes/settings/index.tsx`（已退役）
+- `frontend/apps/merchant/src/styles/theme.ts`（已退役）
+- `frontend/apps/merchant/src/styles/tokens.ts`（已退役）
+- `frontend/apps/merchant/src/types/i18next.d.ts`（已退役）
+- `frontend/apps/merchant/tsconfig.json`（已退役）
+- `frontend/apps/merchant/vite.config.ts`（已退役）
 - `helm/charts/merchant/Chart.yaml`
 - `helm/charts/merchant/templates/deployment.yaml`
 - `helm/charts/merchant/templates/service.yaml`

@@ -1,10 +1,12 @@
 # WEB-201 实践手册｜从一次空搜索到真实商品目录
 
-你已经有一个能发请求、呈现结果和错误的 Next 首页。下一步由你解释数据链路、设计契约、写测试和后端代码。AI 可以讲解、追问、审查你的差异、协助运行验证和实现你确认的 UI。**不要让 AI 先给出完整接口定义、查询实现或替你作架构裁决。**
+当前 Next 首页是只读游戏目录，使用静态快照而不调用搜索 RPC。先做[目录加练](#目录加练验证旧快照与当前目录的差别)可查看现有实现；第一、二课保留此前联网搜索的学习材料。下一步由你解释数据链路、设计契约、写测试和后端代码。AI 可以讲解、追问、审查你的差异、协助运行验证和实现你确认的 UI。**不要让 AI 先给出完整接口定义、查询实现或替你作架构裁决。**
 
 只在 `ecommerce-palcommerce-migration` 工作树操作。先看[任务契约](../../plan/README.md)、[WEB-201 方案](../../plan/active/WEB-201/plan.md)和[前端运行说明](../../frontend/apps/consumer-next/README.md)。本文记录学习路径，进度只写[任务中心](../../plan/TODO.md)。下文的现场现象只代表本次迁移调试，复现时请记录自己的结果。
 
 ## 第一次练习｜先用 20 分钟解释一条请求
+
+**复现条件**　这一课用已退役的旧灯市首页（提交 `87a48336`）。要复现其真实请求，用该提交的隔离预览，保留当前工作树；如果只打开现有 `/zh`，应看到静态目录请求，而非下文的搜索 RPC。
 
 **现象**　PalCommerce 本地页面曾显示 704 件物品，首批加载 48 件。它调用自己的 `shop.v1.shopService/ListProducts`。灯市查询「手机」时曾收到 HTTP 200 和 `{}`，页面显示没有匹配结果。另一次预览返回 502，当时本机无法解析默认网关。三个观察来自不同的数据源或运行条件。不要导入 PalCommerce 账号、订单、服务凭据或积分来填空。
 
@@ -18,7 +20,7 @@
 | 输入关键词 | | | | | | |
 | 清空或返回浏览 | | | | | | |
 
-4. **沿调用链读代码**。在 [StorefrontCatalog.tsx](../../frontend/apps/consumer-next/src/home/StorefrontCatalog.tsx) 找 `search`、`reset` 和 `result.phase`。再看 [search-client.ts](../../frontend/apps/consumer-next/src/home/search-client.ts) 的 `client.search` 与 `response.products ?? []`，最后看 [Next 代理](../../frontend/apps/consumer-next/app/api/[...path]/route.ts) 的上游选择和错误分支。画出各层的输入、输出和失败位置。
+4. **沿调用链读代码**。在提交 `87a48336` 查看已退役的 `frontend/apps/consumer-next/src/home/StorefrontCatalog.tsx` 和 `frontend/apps/consumer-next/src/home/search-client.ts`，顺着 `search`、`reset`、`result.phase`、`client.search` 与 `response.products ?? []` 读，最后看 [Next 代理](../../frontend/apps/consumer-next/app/api/[...path]/route.ts) 的上游选择和错误分支。画出各层的输入、输出和失败位置。
 5. **做对照**。请用已获准的开发数据找到一个确实在线、已进入同一索引的 SPU，再用一个确定不存在的词查询。没有可确认的正例就写「数据未验证」。不能用 HTTP 200 推断商品一定存在，也不能据 `{}` 断言整库为空。
 6. **验收并停下**。能指出是谁把没有返回的列表投影成空数组、哪个步骤可以产生 502、还缺什么证据才能判断数据是否存在。先把表和你的解释发给 AI，不需要改代码。
 
@@ -26,7 +28,7 @@
 
 ## 第二课｜定位空关键词在哪一层被拦住
 
-**卡点**　首页没有全量商品网格。现有 UI 只发送非空关键词，当前对外请求也要求 `name` 长度为 1–128。内部索引客户端有空词分支。内部能力并不能证明公开接口允许调用。
+**旧版卡点**　退役的灯市首页只发送非空关键词，现有搜索 RPC 仍要求 `name` 长度为 1–128。内部索引客户端有空词分支。内部能力并不能证明公开接口允许调用。
 
 1. 从 [Search Proto](../../backend/api/search/v1/search.proto) 找到请求字段、校验注解和返回列表。用自己的话解释 `index` 为什么不能让浏览器决定。
 2. 依次看 [service](../../backend/services/search/internal/service/search.go)、[biz](../../backend/services/search/internal/biz/search.go)、[data](../../backend/services/search/internal/data/search.go)、[catalog](../../backend/services/search/internal/data/catalog.go)、[索引客户端](../../backend/pkg/searchindex/client.go)。标记关键词在哪里被校验、传递、拼入查询。对照[搜索设计](../design/search/search.md)区分目标和实现。
