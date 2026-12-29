@@ -7,7 +7,15 @@ import { HeaderSearch } from "./HeaderSearch";
  * 站点顶栏(服务端渲染)。购物车、个人中心仍在 SPA,这里是整页跳转的普通链接;
  * 搜索与登录态是两个小岛,首屏 HTML 先出,水合后才有行为。
  */
-export function SiteHeader({ lang, copy }: { lang: Language; copy: HomeCopy }) {
+export function SiteHeader({
+  lang,
+  copy,
+  showSearch = true,
+}: {
+  lang: Language;
+  copy: HomeCopy;
+  showSearch?: boolean;
+}) {
   return (
     <header className="site-header">
       <div className="container">
@@ -17,13 +25,15 @@ export function SiteHeader({ lang, copy }: { lang: Language; copy: HomeCopy }) {
           </span>
           <span className="brand-name">{copy.brand}</span>
         </a>
-        <HeaderSearch
-          lang={lang}
-          placeholder={copy.nav.searchPlaceholder}
-          label={copy.nav.searchLabel}
-          emptyText={copy.nav.searchEmpty}
-          errorText={copy.nav.searchError}
-        />
+        {showSearch && (
+          <HeaderSearch
+            lang={lang}
+            placeholder={copy.nav.searchPlaceholder}
+            label={copy.nav.searchLabel}
+            emptyText={copy.nav.searchEmpty}
+            errorText={copy.nav.searchError}
+          />
+        )}
         <nav className="header-actions" aria-label={copy.brand}>
           <a
             className="header-link"

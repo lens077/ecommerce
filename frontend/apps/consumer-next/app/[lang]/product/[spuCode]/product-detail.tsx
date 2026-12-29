@@ -11,22 +11,20 @@ type Language = "zh" | "en";
 
 const COPY = {
   zh: {
-    eyebrow: "Next.js 垂直切片",
+    eyebrow: "商品详情",
     price: "价格",
-    stock: "锁定库存",
-    sku: "SKU",
+    sku: "商品规格",
     loading: "正在加载商品…",
-    missing: "商品响应缺少详情。",
-    error: "浏览器查询失败",
+    missing: "暂时没有商品详情。",
+    error: "商品详情暂不可用，请稍后重试。",
   },
   en: {
-    eyebrow: "Next.js vertical slice",
+    eyebrow: "Product details",
     price: "Price",
-    stock: "Locked stock",
-    sku: "SKU",
+    sku: "Product option",
     loading: "Loading product…",
-    missing: "The product response has no detail.",
-    error: "Browser query failed",
+    missing: "Product details are currently unavailable.",
+    error: "Product details are temporarily unavailable. Please try again later.",
   },
 } satisfies Record<Language, Record<string, string>>;
 
@@ -54,7 +52,7 @@ export function ProductDetail({ lang, spuCode }: { lang: Language; spuCode: stri
   if (query.error) {
     return (
       <p className="status statusError" role="alert">
-        {copy.error}: {query.error.message}
+        {copy.error}
       </p>
     );
   }
@@ -86,10 +84,6 @@ export function ProductDetail({ lang, spuCode }: { lang: Language; spuCode: stri
                 <div>
                   <dt>{copy.price}</dt>
                   <dd>{formatMoney(sku.price)}</dd>
-                </div>
-                <div>
-                  <dt>{copy.stock}</dt>
-                  <dd>{sku.stockLocked.toString()}</dd>
                 </div>
               </dl>
             </article>

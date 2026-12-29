@@ -19,12 +19,12 @@ export function PersonalizedPanel({ lang, spuCode }: { lang: Language; spuCode: 
 
   return (
     <aside className="personalized" data-personalized-state={query.status}>
-      <p className="skuLabel">{lang === "zh" ? "客户端个性化层" : "Client personalization"}</p>
+      <p className="skuLabel">{lang === "zh" ? "账户相关信息" : "Account information"}</p>
       <p>
         {query.isPending
           ? lang === "zh"
-            ? "等待浏览器携带会话 Cookie 拉取…"
-            : "Waiting for the browser session query…"
+            ? "正在加载账户相关信息…"
+            : "Loading account information…"
           : query.error
             ? lang === "zh"
               ? "个性化数据暂不可用。"

@@ -83,8 +83,8 @@ export default async function ProductPage({ params }: { params: Promise<PagePara
         <h1>{lang === "zh" ? "商品暂不可用" : "Product unavailable"}</h1>
         <p role="alert">
           {lang === "zh"
-            ? "匿名服务端 Connect RPC 请求失败；请检查网关地址和商品编码。"
-            : "The anonymous server-side Connect RPC failed; check the gateway URL and product code."}
+            ? "暂时无法获取商品详情，请稍后再试。"
+            : "Product details are temporarily unavailable. Please try again later."}
         </p>
       </main>
     );

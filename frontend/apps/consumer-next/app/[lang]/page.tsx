@@ -1,35 +1,16 @@
 /**
- * 首页 —「灯市」(纸灯工坊世界),服务端渲染版。
- *
- * 2026-09-14 从 consumer SPA 的 routes/index.tsx 迁来:首页首屏不再等 JS。
- * 设计契约(THESIS / OWN-WORLD / STORY / FIRST VIEWPORT)原样保留在 SPA 文件头,
- * 视觉 token 与演示数据共用 @ecommerce/lantern;样式在 src/home/home.css。
- *
- * 渲染策略:demo 数据是构建期常量,页面整页静态(构建时预渲染 /zh 与 /en,
- * 根路径 / 由 next.config 的 rewrite 落到 /zh)。ListProduct 接通后可直接加 `revalidate`:
- * 自 2026-09-15 起线上 `.next/server/app` 整目录是 init 容器拷贝后的可写卷(此前只挂
- * app/zh、app/en 两个子目录,首页产物 app/zh.html 写不进去)。
- *
- * 客户端 JS 只有两个岛:顶栏搜索(RPC 客户端按需加载)、登录态。
- * 灯阵入视点亮原是第三个岛(LitGrid.tsx,IntersectionObserver),已换成 CSS
- * scroll-driven animations(home.css),整块 JS 下线。
+ * Public storefront shell. The interactive catalog uses the Ecommerce SearchService projection.
+ * PalCommerce contributes the visual language; its points and game-fulfilment model stay separate.
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  CategoryIcon,
-  demoCategories,
-  demoProducts,
-  heroProduct,
-  ProductArt,
-  type DemoProduct,
-} from "@ecommerce/lantern";
-import { homeCopy, isLanguage, LANGUAGES, type HomeCopy, type Language } from "@/home/copy";
-import { lanternSerif } from "@/home/fonts";
+import { homeCopy, isLanguage, LANGUAGES } from "@/home/copy";
 import { SiteFooter } from "@/home/SiteFooter";
 import { SiteHeader } from "@/home/SiteHeader";
+import { StorefrontCatalog } from "@/home/StorefrontCatalog";
 import { homeUrl } from "@/home/site";
 import "@/home/home.css";
+import styles from "@/home/storefront-catalog.module.css";
 
 export const dynamic = "force-static";
 
@@ -71,123 +52,13 @@ export default async function HomePage({ params }: { params: Promise<PageParams>
   const copy = homeCopy[lang];
   return (
     <>
-      <div className={`lantern-page ${lanternSerif.variable}`}>
-        <SiteHeader lang={lang} copy={copy} />
-        <main className="container lantern-main">
-          {/* ── 首屏:大标 + 主灯位 ───────────────────────────── */}
-          <section className="hero">
-            <div className="hero-copy">
-              <h1 className="hero-title">{copy.home.slogan}</h1>
-              <p className="hero-sub">{copy.home.sloganSub}</p>
-              <a className="seal-btn seal-btn--lg" href="#lantern-grid">
-                {copy.home.enterMarket}
-              </a>
-            </div>
-            <div className="hero-lamp-slot">
-              <a className="hero-lamp-link" href={productHref(lang, heroProduct)}>
-                <div className="lantern-hero-lamp">
-                  <div className="lamp-ribs" aria-hidden="true">
-                    <svg viewBox="0 0 400 520" preserveAspectRatio="none">
-                      <g fill="none" stroke="#D8B48A" strokeWidth="1.4">
-                        <path d="M26 96 Q200 64 374 96" />
-                        <path d="M10 186 Q200 156 390 186" />
-                        <path d="M2 282 Q200 256 398 282" />
-                        <path d="M6 378 Q200 356 394 378" />
-                        <path d="M14 466 Q200 450 386 466" />
-                      </g>
-                    </svg>
-                  </div>
-                  <span className="lamp-seal">{copy.home.heroToday}</span>
-                  <div className="lamp-art">
-                    <ProductArt kind={heroProduct.art} title={heroProduct.name} />
-                  </div>
-                  <h2 className="lamp-name">{heroProduct.name}</h2>
-                  <p className="lamp-merchant">{heroProduct.merchant}</p>
-                  <PriceInk price={heroProduct.minPrice} size="lg" copy={copy} />
-                </div>
-              </a>
-            </div>
-          </section>
-
-          {/* ── 类目竹架 ─────────────────────────────────────── */}
-          <nav className="lanes" aria-label={copy.home.categoriesTitle}>
-            {demoCategories.map((c) => (
-              <a className="lane" key={c.key} href="/categories">
-                <CategoryIcon kind={c.icon} />
-                <span>{c.name}</span>
-              </a>
-            ))}
-          </nav>
-
-          {/* ── 灯阵:今日亮灯 ───────────────────────────────── */}
-          <section id="lantern-grid" className="grid-section">
-            <div className="grid-head">
-              <h2 className="grid-title">{copy.home.gridTitle}</h2>
-              <span className="grid-badge">{copy.home.demoBadge}</span>
-            </div>
-            <div className="lantern-grid">
-              {demoProducts.map((p) => (
-                <LanternCard key={p.spuId} lang={lang} product={p} copy={copy} />
-              ))}
-            </div>
-            <p className="demo-note">{copy.home.demoNote}</p>
-          </section>
+      <div className={`lantern-page ${styles.page}`}>
+        <SiteHeader lang={lang} copy={copy} showSearch={false} />
+        <main className="container">
+          <StorefrontCatalog lang={lang} />
         </main>
         <SiteFooter copy={copy} />
       </div>
     </>
-  );
-}
-
-function productHref(lang: Language, product: DemoProduct): string {
-  return `/${lang}/product/${encodeURIComponent(product.spuCode)}`;
-}
-
-/** 墨字价格:「¥ 199 起」,数字宋体大字 + tabular */
-function PriceInk({
-  price,
-  size = "md",
-  copy,
-}: {
-  price: number;
-  size?: "md" | "lg";
-  copy: HomeCopy;
-}) {
-  return (
-    <p className={size === "lg" ? "price-ink price-ink--lg" : "price-ink"}>
-      <span className="yen">¥</span>
-      <span className="num">{price}</span>
-      <span className="from">{copy.home.priceFrom}</span>
-    </p>
-  );
-}
-
-/** 纸灯商品卡:入场点亮见 home.css(scroll-driven animation),hover 透光 */
-function LanternCard({
-  lang,
-  product,
-  copy,
-}: {
-  lang: Language;
-  product: DemoProduct;
-  copy: HomeCopy;
-}) {
-  return (
-    <a className="lantern-card-link" href={productHref(lang, product)}>
-      <div className="lantern-card">
-        <div className="card-art-frame">
-          <div className="card-art">
-            <ProductArt kind={product.art} title={product.name} />
-          </div>
-        </div>
-        <div className="card-body">
-          <p className="card-name">{product.name}</p>
-          <p className="card-merchant">{product.merchant}</p>
-          <div className="card-price">
-            <PriceInk price={product.minPrice} copy={copy} />
-          </div>
-        </div>
-      </div>
-    </a>
   );
 }

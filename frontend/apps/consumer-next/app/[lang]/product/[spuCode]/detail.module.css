@@ -1,0 +1,141 @@
+.page {
+  min-height: 100vh;
+  background: #f5f6f2;
+  color: #202f29;
+  font-family: system-ui, "PingFang SC", sans-serif;
+  padding: 0 4% 60px;
+  overflow-wrap: anywhere;
+}
+.page nav,
+.page :global(.shell),
+.page :global(.status),
+.page :global(.personalized) {
+  width: min(100%, 1080px);
+  margin-inline: auto;
+}
+.page nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 76px;
+  color: #305f4b;
+  font-weight: 700;
+}
+.page nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  min-height: 44px;
+  font-size: 15px;
+}
+.page nav a:hover {
+  text-decoration: underline;
+}
+.page nav a:focus-visible {
+  outline: 3px solid #b27022;
+  outline-offset: 4px;
+}
+.page :global(.shell) {
+  padding: 0;
+  display: block;
+}
+.page :global(.hero) {
+  display: block;
+  padding: clamp(24px, 5vw, 52px);
+  border: 0;
+  border-radius: 24px;
+  background:
+    url("../../../../src/home/market-lantern.svg") right center / auto 100% no-repeat,
+    linear-gradient(110deg, #1d4033, #497259);
+  color: #fff;
+}
+.page :global(.hero) h1 {
+  max-width: 63%;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.25;
+  color: inherit;
+  margin: 12px 0;
+  letter-spacing: -0.03em;
+}
+.page :global(.hero) p {
+  color: #e0ece1;
+  max-width: 65%;
+  margin: 0;
+}
+.page :global(.hero) :global(.code) {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.page :global(.skuGrid) {
+  margin: 22px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.page :global(.skuCard),
+.page :global(.personalized),
+.page :global(.status) {
+  background: white;
+  border: 1px solid #dfe6df;
+  border-radius: 18px;
+  padding: 24px;
+  color: #202f29;
+  box-shadow: none;
+}
+.page :global(.skuCard) h2 {
+  font-size: 21px;
+  margin: 10px 0 20px;
+  color: inherit;
+}
+.page :global(.skuLabel) {
+  color: #516a5e;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+}
+.page :global(.skuCard) dl {
+  display: block;
+  border-top: 1px solid #dfe6df;
+  padding-top: 18px;
+  margin: 0;
+}
+.page :global(.skuCard) dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.page :global(.skuCard) dd {
+  color: #305f4b;
+  font-size: 21px;
+  font-weight: 700;
+}
+.page :global(.status) {
+  margin-top: 18px;
+}
+.page :global(.status) h1 {
+  font-size: 24px;
+  line-height: 1.4;
+}
+.page :global(.personalized) {
+  margin-top: 22px;
+  font-size: 14px;
+}
+@media (max-width: 680px) {
+  .page :global(.hero) {
+    background-size:
+      145px auto,
+      cover;
+    background-position:
+      right -15px center,
+      center;
+  }
+  .page :global(.hero) h1 {
+    font-size: 24px;
+  }
+  .page nav {
+    min-height: 64px;
+  }
+}

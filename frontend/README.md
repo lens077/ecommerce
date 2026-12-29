@@ -1,5 +1,7 @@
 # 前端 monorepo
 
+当前迁移分支的 [consumer-next 首页](apps/consumer-next/README.md)使用森林绿主题和现有关键词搜索。下文如有旧演示首页说明，以应用文档为准；SPA、商家端和管理端未迁移。
+
 pnpm workspace + [vite-plus](https://viteplus.dev)（`vp`）。2026-03-18 从单体前端迁过来，
 迁移提交是 `75f57beb`。
 

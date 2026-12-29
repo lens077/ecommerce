@@ -857,6 +857,8 @@ cfg.GetServiceAddr("inventory-service") // 从 K8s DNS 解析
 
 ### 11.1 当前技术栈（保留）
 
+`consumer-next` 的中英文首页静态生成页面骨架，用户交互后通过既有同源代理查询 Ecommerce 商品索引。首页的建议词仅触发搜索，不是后端类目。详情页沿用服务端商品读取、元数据及现有水合边界，视觉与首页主题对齐。目录参考起价和详情规格价格均不用于前端结算计算。可运行入口及本地回归范围见 [Next 首页和详情](../frontend/apps/consumer-next/README.md)。
+
 - **构建**：vite-plus（`vp`）
 - **API 通信**：Connect Query ES + Connect Web
 - **API 契约**：Protobuf-ES 生成的类型安全客户端
