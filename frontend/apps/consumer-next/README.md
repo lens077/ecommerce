@@ -1,4 +1,10 @@
-# 灯市 Next 公开首页
+# PalCommerce · Next 游戏商城
+
+`/zh`、`/en` 优先展示[新界面](src/home/GameCatalog.tsx)。商城目录是 [PalCommerce 历史快照的前端投影](public/pal-catalog/store.json)，不是当前上架清单；保留原分组和有效分类顺序。游戏资料库单独读取[原始资料目录](public/pal-catalog/library.json)，保留 2,329 条物品与 744 条帕鲁资料。商品快照中的 `priceCents` 按源页面原值展示为积分，不除以 100。页面离线可浏览，不连游戏服务器、积分账本、身份或支付服务。
+
+从 worktree 根目录运行 `python3 -B frontend/apps/consumer-next/scripts/import-palcommerce-catalog.py /path/to/palcommerce` 可重建本地资料。脚本不执行 SQL，只投影目录表与资料字段，不输出交付载荷。原接口 500 时不要拿资料库条目补齐在售目录。API、数据库和兑换仍由用户主写，见[实践手册](../../../docs/learning/WEB-201-storefront-workshop.md)。
+
+## 上一版首页与详情回退参考
 
 这是 PalCommerce 视觉迁移的前端练习。入口为 `/zh` 和 `/en`，使用[森林绿首页主题](../../../DESIGN.md)。[首页](app/[lang]/page.tsx)保留语言、站点头尾和元数据；[浏览组件](src/home/StorefrontCatalog.tsx)负责关键词建议、搜索、结果排序和本页最近搜索，未持久化搜索历史。独立目录接口的设计和后端代码由用户主写，见[逐步实践手册](../../../docs/learning/WEB-201-storefront-workshop.md)。
 

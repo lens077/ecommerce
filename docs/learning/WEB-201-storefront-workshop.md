@@ -66,6 +66,14 @@
 2. 从[详情路由](../../frontend/apps/consumer-next/app/[lang]/product/[spuCode]/page.tsx)找到 `revalidate` 和数据加载分支。画出三条路径：商品存在、确认不存在、网关超时。对每条写下你希望用户看到什么、搜索引擎看到什么、下一次访问是否可以复用结果。
 3. 在隔离环境对同一个 SPU 重复访问，并对比一个不存在的 SPU 和一次上游失败。记录 HTTP 状态、页面文字及是否再次向上游查询。先让 AI 审查你的判断，再由你决定是否改库存契约或缓存策略，并亲手写回归测试。
 
+## 目录加练｜验证旧快照与当前目录的差别
+
+游戏商城预览已使用[离线导入器](../../frontend/apps/consumer-next/scripts/import-palcommerce-catalog.py)投影原目录。源本地 `ListCategories` 和有效的商品列表请求本次均返回 HTTP 500；旧快照的条数不是当前在售条数。全资料库与历史商城分开浏览。不要用快照恢复交易，也不要合并或补回当时决定不展示的商城分类。
+
+1. 在隔离环境用浏览器记录原 `ListCategories`、`ListProducts` 的响应与命中的数据源。只记录分类顺序、公开商品数和匿名响应；不要复制会话或探查真实订单。
+2. 对照 `palcommerce/backend/services/shop/internal/data/queries/catalog.sql`，逐条写出商品可见条件：商品状态、类目状态和生效版本。选 1 个上架商品、1 个下架商品和 1 个归档分类，用你的查询验证预期。
+3. 设计导入对账，分开统计物品资料、帕鲁资料、有效商城分类和可展示商品；用稳定 ID 比对类目、积分单位、缺图和空结果。等你完成数据契约和查询，AI 再接真实目录 UI。
+
 ## 第五课｜完整帕鲁积分商城整合，单独决策
 
 先从参考仓 `palcommerce/shop-web/index.html` 的商品展示和 `palcommerce/backend/api/shop/v1/shop.proto` 的列表契约学习。两个路径都相对于同级项目目录；不复制环境文件、账号、令牌、真实订单或游戏服务器命令。
