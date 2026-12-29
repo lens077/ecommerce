@@ -37,8 +37,7 @@
 
 > **2026-08-26 裁决（消除拓扑口径分叉）**：原第 2–5 项「履约 / 结算 / 营销 / 数据分析」
 > 四个支撑服务**不再作为独立服务规划**——履约并入 order 域（唯一触发事件
-> `OrderReadyForFulfillment`，见 [order/checkout.md](../order/checkout.md) 与
-> [merchant/roadmap.md](../merchant/roadmap.md)，二者口径一致）；结算 / 营销 / 数据分析
+> `OrderReadyForFulfillment`，见 [order/checkout.md](../order/checkout.md) ）；结算 / 营销 / 数据分析
 > 待真实需求成立后按「新增服务须 ADR 论证独立伸缩或故障域」的门槛重新立项。
 > 其详细职责清单已删（历史见 git）。**服务拓扑唯一事实表是
 > [`.service-matrix.yaml`](../../../.service-matrix.yaml)**：实存 10 服务

@@ -1,5 +1,7 @@
 # 统一 Session 与关系授权模型设计
 
+> 多商家角色和关系模型仅描述历史方案及过渡期兼容，不是当前自营 B2C 目标。撤下入口不等于注销角色、修改网关权限或迁移数据；后续按 [自营迁移入口](self-operated-b2c.md) 分批处理。
+
 > 从根 `DESIGN.md` 拆出（2026-08-08），已按 control-tower ADR-0002 更新。
 >
 > **已落地**：control-tower gateway 的 BFF session/legacy JWT、Casbin RPC 级 RBAC、

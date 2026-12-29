@@ -5,7 +5,7 @@
  * MUI Select 的 mousedown、TanStack 路由切换后的锚点等待、蒙层/指针的布局。jsdom 没有布局，
  * 单测只能证明事件派发链路，证明不了用户看到的东西。
  *
- * 三个 dev server 由本配置拉起（已在跑就复用）。后端不需要：网关代理指向一个必然拒绝的端口，
+ * 两个 dev server 由本配置拉起（已在跑就复用）。后端不需要：网关代理指向一个必然拒绝的端口，
  * 业务 RPC 在测试里用 page.route 桩掉；登录态按匿名处理（fetchIdentity 网络失败即匿名）。
  *
  * 用法（frontend/ 目录）：
@@ -40,14 +40,6 @@ export default defineConfig({
     {
       command: "pnpm --filter @ecommerce/consumer dev",
       url: "http://localhost:3000",
-      cwd: root,
-      env,
-      reuseExistingServer: true,
-      timeout: 120_000,
-    },
-    {
-      command: "pnpm --filter @ecommerce/merchant dev",
-      url: "http://localhost:3002",
       cwd: root,
       env,
       reuseExistingServer: true,

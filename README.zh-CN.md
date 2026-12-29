@@ -4,14 +4,14 @@
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue.svg)](LICENSE) ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?logo=typescript&logoColor=white) ![Kubernetes](https://img.shields.io/badge/Kubernetes-Cilium%20Gateway%20API-326CE5?logo=kubernetes&logoColor=white) ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
-Golang + React 的 B2B2C 多商家电商实践项目：10 个后端微服务、control-tower 平台控制面与 pnpm monorepo 前端。消费者端已有部分业务，商家端和管理端仍以骨架为主；当前暂时没有独立物流端或仓储端。
+Go + React 的平台自营 B2C 电商工程学习项目。2026-12-30 用户取消第三方商家入驻；首批退役撤下商家 Web/桌面和后台入口；后端与网关仍保留 10 个服务（含待协调退役的 merchant）。优先完成真实数据库商品目录浏览，不表示交易或游戏商业收费已开放。先读 [产品范围](PRODUCT.md)、[自营迁移入口](docs/design/platform/self-operated-b2c.md)、[任务中心](plan/TODO.md)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/ecommerce-stack-diagram-dark.png">
   <img src="docs/architecture/ecommerce-stack-diagram.png" alt="ecommerce 系统架构图：客户端、control-tower 边缘、10 个 Go ConnectRPC 服务、数据面、平台与外部依赖">
 </picture>
 
-展示的是**现状**而非目标态。由 [stack-diagram](https://github.com/caru-ini/stack-diagram) 生成：[可交互 HTML（离线、明暗双主题）](docs/architecture/ecommerce-stack-diagram.html) · [浅色 PNG](docs/architecture/ecommerce-stack-diagram.png) · [深色 PNG](docs/architecture/ecommerce-stack-diagram-dark.png) · [服务拓扑事实表](.service-matrix.yaml)。
+图为商家客户端退役前的**历史快照**，当前候选源码请对照服务矩阵与工作区。由 [stack-diagram](https://github.com/caru-ini/stack-diagram) 生成：[可交互 HTML（离线、明暗双主题）](docs/architecture/ecommerce-stack-diagram.html) · [浅色 PNG](docs/architecture/ecommerce-stack-diagram.png) · [深色 PNG](docs/architecture/ecommerce-stack-diagram-dark.png) · [服务拓扑事实表](.service-matrix.yaml)。
 
 本项目的组成使用(或部分使用)了本人其他的仓库：
 
@@ -50,7 +50,7 @@ Golang + React 的 B2B2C 多商家电商实践项目：10 个后端微服务、c
 | 目录 | 内容 |
 |---|---|
 | `backend/` | 10 个微服务（user / product / cart / order / payment / inventory / search / address / merchant / behavior），`api/` 放 proto 契约，`structcheck/` 是结构性 CI 门禁 |
-| `frontend/` | pnpm monorepo：4 app（consumer / merchant / admin / desktop）+ 9 共享包，见 [`frontend/README.md`](frontend/README.md) |
+| `frontend/` | pnpm monorepo：4 app（consumer / consumer-next / admin / desktop），见 [`frontend/README.md`](frontend/README.md) |
 | `context/` | [规则、工作流、经验与决策](context/INDEX.md) · [工程文档地图](docs/README.md) |
 | `helm/`、`argocd-*.yml` | 待修复的 Helm/GitOps 描述；当前部署实况以各服务 `deploy/` 为准 |
 | `docs/` | 技术真相源（`docs/TECH.md`）、架构与领域设计（`docs/design/`，按微服务分目录）、可观测性方法论与看板脚本（`docs/observability/`）、agents 配置（`docs/agents/`）。待办明细在 [任务中心](plan/TODO.md)；不再维护过期的过程归档目录 |
@@ -77,7 +77,6 @@ Golang + React 的 B2B2C 多商家电商实践项目：10 个后端微服务、c
 | [`docs/TECH-RADAR.md`](docs/TECH-RADAR.md) | CNCF Landscape 选型评估；新增基础设施必须由量化需求、容量或故障证据触发 |
 | [`PRODUCT.md`](PRODUCT.md) / [`DESIGN.md`](DESIGN.md) | 产品定义与「灯市」视觉设计系统（配色/字体/间距 token），前端设计工作流（impeccable）的真相源——与已拆分的旧架构 DESIGN.md 同名不同物 |
 | [`docs/DEVOPS.md`](docs/DEVOPS.md) / [`docs/observability/OBSERVABILITY.md`](docs/observability/OBSERVABILITY.md) | DevOps 与可观测性的**目标态**设计 |
-| [`docs/design/merchant/store-settings.md`](docs/design/merchant/store-settings.md) | Shopline 商店设置竞品调研；取舍与商家 MVP 路线见同目录 [`roadmap.md`](docs/design/merchant/roadmap.md) |
 | 网关与配置面设计 | 已随代码迁至同级仓 control-tower（`../control-tower/docs/design/`），本仓不再保留副本 |
 | [`docs/SCAFFOLD.md`](docs/SCAFFOLD.md) | 换领域复用本仓工程体系的新项目生成规范 |
 | [`context/harness-framework/graph-engineering.md`](context/harness-framework/graph-engineering.md) | 多闭环 AI 工作流方法论（冻结节点 + 锚点命令） |
@@ -151,9 +150,8 @@ Web 登录经 `/auth/login → Casdoor → /auth/callback` 建立 httpOnly cooki
 | app        | 端口 | 说明                                     | 启动                |
 | ---------- | ---- | ---------------------------------------- | ------------------- |
 | `consumer` | 3000 | 商品/购物车/地址部分可用；下单/支付/库存闭环未完成 | `pnpm dev` |
-| `merchant` | 3002 | 商家端路由与登录壳，业务 API 接线很少 | `pnpm dev:merchant` |
 | `admin` | 3003 | 管理端路由与登录壳，业务 API 接线很少 | `vp run admin#dev` |
-| `desktop` | — | Tauri 2 壳，可套 consumer 或 merchant | `pnpm desktop` / `pnpm desktop:merchant` |
+| `desktop` | — | Tauri 2 消费者端壳 | `pnpm desktop` |
 
 共享包：`api`（Connect 传输层与拦截器）、`configs`、`constants`、`i18n`、
 `perf`（Web Vitals 性能监控）、`tauri`（桌面端胶水）、`tracker`（行为埋点）、`ui`、`utils`。

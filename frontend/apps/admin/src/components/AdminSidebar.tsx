@@ -14,7 +14,6 @@ import {
 import { useNavigate, useLocation } from "@tanstack/react-router";
 import {
   LayoutDashboard,
-  Store,
   ShoppingBag,
   Package,
   Users,
@@ -29,7 +28,6 @@ import { tokens } from "@/styles/tokens";
 // 存 key 而不是译文：菜单是模块级常量，只求值一次，存译文会被第一次渲染时的语言钉死
 const menuItems = [
   { labelKey: "sidebar.nav.dashboard", icon: LayoutDashboard, path: "/" },
-  { labelKey: "sidebar.nav.merchants", icon: Store, path: "/merchants" },
   { labelKey: "sidebar.nav.orders", icon: ShoppingBag, path: "/orders" },
   { labelKey: "sidebar.nav.products", icon: Package, path: "/products" },
   { labelKey: "sidebar.nav.users", icon: Users, path: "/users" },

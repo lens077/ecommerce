@@ -14,7 +14,7 @@ import {
   FormControl,
   InputLabel,
 } from "@mui/material";
-import { TrendingUp, ShoppingBag, Users, DollarSign, Store } from "@ecommerce/icons";
+import { TrendingUp, ShoppingBag, Users, DollarSign } from "@ecommerce/icons";
 import { useFormat, useTranslation } from "@ecommerce/i18n";
 import { AdminLayout } from "@/components/AdminLayout";
 import { tokens } from "@/styles/tokens";
@@ -51,13 +51,6 @@ function ReportsPage() {
       icon: Users,
       color: tokens.colors.accent.yellow,
     },
-    {
-      labelKey: "reports.stats.merchants",
-      value: formatNumber(256),
-      change: "+3",
-      icon: Store,
-      color: tokens.colors.accent.red,
-    },
   ] as const;
 
   return (
@@ -86,7 +79,7 @@ function ReportsPage() {
         {/* 统计卡片 */}
         <Grid container spacing={3} sx={{ mb: 4 }}>
           {stats.map((stat) => (
-            <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={stat.labelKey}>
+            <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={stat.labelKey}>
               <Card sx={{ height: "100%" }}>
                 <CardContent sx={{ p: 3 }}>
                   <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>

@@ -1,6 +1,6 @@
 # 06 商品：数据映射、价格事实与可重建投影
 
-[学习入口](../README.md) · 前置：[商家](05-merchant.md) · 关联：[购物车](02-cart.md)、[搜索](07-search.md)、[推荐](08-behavior.md)、[订单](10-order.md)
+[学习入口](../README.md) · 前置：[平台与 BFF](01-platform.md) · 关联：[购物车](02-cart.md)、[搜索](07-search.md)、[推荐](08-behavior.md)、[订单](10-order.md)
 
 ## 0. Git 证据：先落详情切片，完整目录一直未兑现
 

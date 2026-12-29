@@ -45,7 +45,6 @@ const TABS: readonly ReviewStatus[] = ["pending", "approved", "rejected"];
 
 const COLUMNS = [
   "products.table.info",
-  "products.table.merchant",
   "products.table.category",
   "products.table.price",
   "products.table.stock",
@@ -64,7 +63,6 @@ function ProductsPage() {
     {
       id: "p001",
       name: "iPhone 15 Pro Max 256GB",
-      merchant: "苹果官方旗舰店",
       category: "手机通讯",
       price: 9999,
       stock: 100,
@@ -74,7 +72,6 @@ function ProductsPage() {
     {
       id: "p002",
       name: "MacBook Air M3 13英寸",
-      merchant: "优品数码旗舰店",
       category: "电脑办公",
       price: 8999,
       stock: 50,
@@ -84,7 +81,6 @@ function ProductsPage() {
     {
       id: "p003",
       name: "小米手环 8 Pro",
-      merchant: "小米智能生活馆",
       category: "智能穿戴",
       price: 399,
       stock: 200,
@@ -94,7 +90,6 @@ function ProductsPage() {
     {
       id: "p004",
       name: "华为 Mate 60 Pro",
-      merchant: "华为官方旗舰店",
       category: "手机通讯",
       price: 6999,
       stock: 80,
@@ -104,7 +99,6 @@ function ProductsPage() {
     {
       id: "p005",
       name: "AirPods Pro 2",
-      merchant: "苹果官方旗舰店",
       category: "数码配件",
       price: 1899,
       stock: 150,
@@ -217,11 +211,6 @@ function ProductsPage() {
                             </Typography>
                           </Box>
                         </Box>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                          {product.merchant}
-                        </Typography>
                       </TableCell>
                       <TableCell>
                         <Typography variant="body2" sx={{ color: "text.secondary" }}>

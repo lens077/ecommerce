@@ -1,12 +1,11 @@
 /**
- * 三条演示链路（docs/design/copilot/copilot.md §五）+ 未命中 + Esc 中断。
+ * 两条保留的演示链路（docs/design/copilot/copilot.md §五）+ 未命中 + Esc 中断。
  * 断言的是用户能看到的东西：输入框里的字、筛选器上的文案、URL、卡片数量、面板回复。
  */
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { COPILOT_HEALTH_FIXTURE, stubMonitorHealth } from "./fixtures/monitor";
 
 const CONSUMER = "http://localhost:3000";
-const MERCHANT = "http://localhost:3002";
 const ADMIN = "http://localhost:3003";
 
 const ui = (name: string) => `[data-copilot-ui="${name}"]`;
@@ -26,7 +25,7 @@ async function ask(page: Page, text: string) {
 
 /**
  * 网关不可达：网关请求快速失败成 Connect 错误，页面按空数据/匿名渲染。
- * consumer 走同源 /api 代理；merchant/admin 直连 VITE_API_URL（localhost:8080）。
+ * consumer 走同源 /api 代理；admin 直连 VITE_API_URL（localhost:8080）。
  * ⚠️ 不能用「双星 api 双星」这种 glob：它也会命中 vite 给 `@ecommerce/api` 源码的 URL，把应用本身打挂。
  */
 async function stubGateway(page: Page) {
@@ -112,24 +111,10 @@ test.describe("用户：帮我查某某商品", () => {
     await expect(page.locator(anchor("appbar.search-input"))).toHaveValue("");
     await expect(page.locator(ui("overlay"))).toHaveCount(0);
   });
-});
-
-test.describe("商家：帮我查看没有发货的订单", () => {
-  test("跳到订单页、切换筛选到待发货、报条数", async ({ page }) => {
-    await stubGateway(page);
-    await page.goto(MERCHANT);
-    await ask(page, "帮我查看没有发货的订单");
-
-    await expect(page).toHaveURL(/\/orders\/?$/);
-    await expect(page.locator(anchor("orders.status-filter"))).toHaveText("待发货");
-    await expect(page.locator(anchor("orders.row"))).toHaveCount(2);
-    await expect(lastReply(page)).toContainText("共 2 笔待发货订单");
-  });
-
   test("Esc 能在步骤之间停下", async ({ page }) => {
     await stubGateway(page);
-    await page.goto(MERCHANT);
-    await ask(page, "看看未发货订单");
+    await page.goto(CONSUMER);
+    await ask(page, "帮我查保温杯");
     await expect(page.locator(ui("overlay"))).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(lastReply(page)).toHaveText("已停止。");

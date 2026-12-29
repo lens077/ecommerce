@@ -4,14 +4,14 @@
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue.svg)](LICENSE) ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?logo=typescript&logoColor=white) ![Kubernetes](https://img.shields.io/badge/Kubernetes-Cilium%20Gateway%20API-326CE5?logo=kubernetes&logoColor=white) ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
-A B2B2C multi-vendor e-commerce project built with Go and React: 10 backend microservices, the control-tower platform control plane, and a pnpm monorepo frontend. The consumer app already carries part of the business flow; the merchant and admin apps are still mostly scaffolding. There is no standalone logistics or warehouse app yet, and no validated conclusion about million/ten-million-scale capacity.
+A first-party B2C commerce engineering and learning project built with Go and React. The owner cancelled third-party merchant onboarding on 2026-12-30. The first retirement change removes the merchant Web/desktop clients and their admin entry; the existing 10-service backend and gateway contract still include the legacy merchant service pending a separately coordinated retirement. The current priority is a database-backed catalog, not a production checkout or licensed game-item sales. See [product scope](PRODUCT.md), [migration entry](docs/design/platform/self-operated-b2c.md), and [task center](plan/TODO.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/ecommerce-stack-diagram-dark.png">
   <img src="docs/architecture/ecommerce-stack-diagram.png" alt="ecommerce system architecture: clients, control-tower edge, 10 Go ConnectRPC services, data plane, platform and externals">
 </picture>
 
-Current-state stack view, not the target design. Generated with [stack-diagram](https://github.com/caru-ini/stack-diagram): [interactive HTML (offline, light/dark)](docs/architecture/ecommerce-stack-diagram.html) · [light PNG](docs/architecture/ecommerce-stack-diagram.png) · [dark PNG](docs/architecture/ecommerce-stack-diagram-dark.png) · [topology facts](.service-matrix.yaml).
+Historical stack snapshot, drawn before merchant-client retirement; use the topology matrix and current workspace for the candidate state. Generated with [stack-diagram](https://github.com/caru-ini/stack-diagram): [interactive HTML (offline, light/dark)](docs/architecture/ecommerce-stack-diagram.html) · [light PNG](docs/architecture/ecommerce-stack-diagram.png) · [dark PNG](docs/architecture/ecommerce-stack-diagram-dark.png) · [topology facts](.service-matrix.yaml).
 
 This project uses (in whole or in part) my other repositories:
 
@@ -50,7 +50,7 @@ Architecture highlights (the source of truth for technical architecture / techno
 | Directory | Contents |
 |---|---|
 | `backend/` | 10 microservices (user / product / cart / order / payment / inventory / search / address / merchant / behavior); `api/` holds proto contracts, `structcheck/` is the structural CI gate |
-| `frontend/` | pnpm monorepo: 4 apps (consumer / merchant / admin / desktop) + 9 shared packages, see [`frontend/README.md`](frontend/README.md) |
+| `frontend/` | pnpm monorepo: 4 apps (consumer / consumer-next / admin / desktop), see [`frontend/README.md`](frontend/README.md) |
 | `context/` | [Rules, workflow, lessons and decisions](context/INDEX.md) · [Engineering documentation](docs/README.md) |
 | `helm/`, `argocd-*.yml` | Helm/GitOps descriptions pending repair; the actual deployment state is defined by each service's `deploy/` |
 | `docs/` | Technical source of truth (`docs/TECH.md`), architecture and domain design (`docs/design/`, one directory per microservice), observability methodology and dashboard scripts (`docs/observability/`), agent configuration (`docs/agents/`). TODO details live in [Task center](plan/TODO.md); obsolete process archives are not maintained here |
@@ -77,7 +77,6 @@ Architecture highlights (the source of truth for technical architecture / techno
 | [`docs/TECH-RADAR.md`](docs/TECH-RADAR.md) | CNCF Landscape evaluation; any new infrastructure must be triggered by quantified requirements, capacity, or failure evidence |
 | [`PRODUCT.md`](PRODUCT.md) / [`DESIGN.md`](DESIGN.md) | Product definition and the "Lantern Market" visual design system (color/typography/spacing tokens), the source of truth for the frontend design workflow (impeccable) — same name as the old, since-split architecture DESIGN.md, but a different document |
 | [`docs/DEVOPS.md`](docs/DEVOPS.md) / [`docs/observability/OBSERVABILITY.md`](docs/observability/OBSERVABILITY.md) | **Target-state** design for DevOps and observability |
-| [`docs/design/merchant/store-settings.md`](docs/design/merchant/store-settings.md) | Competitive research on Shopline store settings; trade-offs and the merchant MVP route are in [`roadmap.md`](docs/design/merchant/roadmap.md) in the same directory |
 | Gateway and config-plane design | Moved with the code to the sibling repo control-tower (`../control-tower/docs/design/`); no copy is kept in this repo |
 | [`docs/SCAFFOLD.md`](docs/SCAFFOLD.md) | Spec for generating a new project that reuses this repo's engineering system in a different domain |
 | [`context/harness-framework/graph-engineering.md`](context/harness-framework/graph-engineering.md) | Multi-loop AI workflow methodology (frozen nodes + anchor commands) |
@@ -151,10 +150,9 @@ Structure, package-splitting principles, the app directory responsibilities, and
 | app        | Port | Notes                                     | Start                |
 | ---------- | ---- | ----------------------------------------- | -------------------- |
 | `consumer` | 3000 | Products / cart / address partially usable; the order / payment / inventory loop is not complete | `vp run -F consumer dev` |
-| `merchant` | 3002 | Merchant routes and login shell; very little business API wiring | `vp run -F merchant dev` |
 | `admin` | 3003 | Admin routes and login shell; very little business API wiring | `vp run -F admin dev` |
 | `consumer-next` | 3004 | Next.js consumer app; runtime verification is separate from the Vite consumer app | `vp run -F @ecommerce/consumer-next dev` |
-| `desktop` | — | Tauri 2 shell that can wrap consumer or merchant | `vp run -F @ecommerce/desktop dev:consumer` / `dev:merchant` |
+| `desktop` | — | Tauri 2 shell for consumer | `vp run -F @ecommerce/desktop dev:consumer` |
 
 Shared packages: `api` (Connect transport and interceptors), `configs`, `constants`, `copilot`,
 `i18n`, `icons`, `lantern`, `perf` (Web Vitals performance monitoring), `tauri` (desktop glue),
@@ -164,10 +162,9 @@ Shared packages: `api` (Connect transport and interceptors), `configs`, `constan
 cd frontend
 vp install   # prepare runs vp config to install git hooks (core.hooksPath points to frontend/.vite-hooks/_)
 vp run -F consumer dev                 # consumer, port 3000
-vp run -F merchant dev                 # merchant, port 3002
 vp run -F admin dev                    # admin, port 3003
 vp run -F @ecommerce/consumer-next dev # consumer-next, port 3004
-vp run -r build                        # build admin, consumer, consumer-next, and merchant; desktop is separate
+vp run -r build                        # build admin, consumer, and consumer-next; desktop is separate
 vp run -w ready                        # vp fmt && vp lint && vp run -r test && vp run -r build; run it before opening a PR
 ```
 

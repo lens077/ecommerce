@@ -38,8 +38,6 @@ catalog:
   "@vitejs/plugin-react": ^6.3.0
   "@vitest/browser-playwright": 5.1.1
   conventional-changelog: latest
-  echarts: ^6.1.0
-  echarts-for-react: ^3.1.0
   i18next: ^27.2.2
   jsdom: ^31.0.1
   jsonc-parser: ^3.3.1

@@ -2,7 +2,7 @@
 
 本文记录灯市 TDK（Title、Description、Keywords）的取词原则、实现方式、验证结论和 SSR 对齐边界，供维护公开页面和排查搜索摘要问题时使用。实现基线是提交 `37a94264`；文案以源码为准，任务状态只维护在 [TODO.md](../../TODO.md)。
 
-**已确认方向：公开页面以 consumer-next 的服务端渲染为主，可配合 SSG/ISR 缓存；交易页和商家、管理后台保留 SPA。** 中文商品规范 URL 按 [i18n-routing.md §4.1、§4.4](../design/platform/i18n-routing.md) 使用裸路径，但这项迁移尚未由本次 TDK 改动完成。
+**已确认方向：公开页面以 consumer-next 的服务端渲染为主，可配合 SSG/ISR 缓存；交易页和自营管理后台保留 SPA。** 中文商品规范 URL 按 [i18n-routing.md §4.1、§4.4](../design/platform/i18n-routing.md) 使用裸路径，但这项迁移尚未由本次 TDK 改动完成。
 
 本次交付不是排名效果报告：没有搜索量、关键词难度、收录率或点击率数据；本地构建和 mock 网关验证不能证明线上已部署、被收录或排名提升。
 
@@ -118,7 +118,7 @@ K：云朵静音加湿器,云朵静音加湿器价格
 | 网关错误识别 | [`gateway-error.ts`](../../frontend/apps/consumer-next/src/lib/gateway-error.ts) |
 | 商品页错误分类、canonical、JSON-LD 与水合 | [商品页 `page.tsx`](../../frontend/apps/consumer-next/app/[lang]/product/[spuCode]/page.tsx) |
 | 价格格式化与结构化数据 | [`money.ts`](../../frontend/apps/consumer-next/src/lib/money.ts)、[`product-jsonld.ts`](../../frontend/apps/consumer-next/src/lib/product-jsonld.ts) |
-| SPA 索引指令 | [consumer](../../frontend/apps/consumer/index.html)、[merchant](../../frontend/apps/merchant/index.html)、[admin](../../frontend/apps/admin/index.html) 的 HTML 入口 |
+| SPA 索引指令 | [consumer](../../frontend/apps/consumer/index.html)、[admin](../../frontend/apps/admin/index.html) 的 HTML 入口 |
 
 ## 四、错误、robots 与规范地址
 

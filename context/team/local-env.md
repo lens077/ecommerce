@@ -121,6 +121,8 @@ security find-certificate -c my-global-root-ca -p /Library/Keychains/System.keyc
 
 ### 本机端口与存储查询
 
+- 前端独立商家 App 与桌面配置已撤下，不再启动旧 3002 dev 进程。消费者 Vite、消费者 Next.js 与运营后台的启动入口见 [前端工作区说明](../../frontend/README.md)；这不改变后端待退役服务的端口或运行状态。
+
 - IDE 可能占用 `127.0.0.1:30001/30002/30003`；Go 监听 `*` 不保证 IPv4 回环请求落到 Go。用 `lsof` 定位监听进程，再分别验证 IPv4/IPv6，不把端口冲突写成固定现状。
 - VictoriaMetrics、VictoriaLogs、VictoriaTraces 的字段命名不同。先查实际 label/field 名，再写查询；空结果也可能是口径错误，见 [alerting-signal-hygiene.md](alerting-signal-hygiene.md)。
 - ArgoCD Web 与 CLI 的 hostname/协议可能不同，入口契约只维护在 [ArgoCD 手册](../../infrastructure/argocd/README.md)。不要恢复历史公网明文 CLI 入口。

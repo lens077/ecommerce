@@ -51,7 +51,7 @@ copilot **不跨 app**、**不泛化问法**，每个 app 只注册自己的动�
 ## 三、总体架构
 
 ```
-┌──────────── 浏览器（consumer / merchant / admin，任一 app）────────────┐
+┌──────────── 浏览器（consumer / admin）────────────┐
 │  CopilotPanel（聊天）  ──输入──▶  IntentMatcher（正则表，按角色过滤）        │
 │        ▲                                   │ 动作名 + 参数                  │
 │        │ 步骤卡片 / 结果文本                  ▼                                │
@@ -92,7 +92,7 @@ copilot **不跨 app**、**不泛化问法**，每个 app 只注册自己的动�
 ```ts
 interface CopilotAction {
   name: string;               // ^[a-z][a-z0-9_]{2,40}$，app 内唯一，例如 search_products
-  roles: Role[];              // customer | merchant | admin
+  roles: Role[];              // customer | admin
   patterns: RegExp[];         // 命中即触发；命名捕获组即参数，例如 (?<keyword>.+)
   examples: string[];         // 面板「你可以这样问」展示，也是 vitest 的必命中样例
   sensitive?: boolean;        // true 时执行前插入 confirm 步骤；第一期所有动作为 false
@@ -185,15 +185,9 @@ interface CopilotAction {
 - 结果文本：数 `appbar.search-result-item`、读 `appbar.search-result-name` 的前 5 个，「找到 N 件商品：…」；命中为 0 时说明并建议换词
 - 现状：搜索框是**回车或点放大镜才查**（`handleSearch`），所以要有 `press` 步；没有独立结果页，「列出」发生在下拉与面板两处。若后续做 `/products?q=` 结果页，把最后两步改成 `navigate`
 
-### 5.2 商家：「帮我查看没有发货的订单」
+### 5.2 已退役的第三方商家演示
 
-- 动作 `filter_orders`，`roles: [merchant]`
-- 正则：`/^(?:帮我|请)?(?:查看|查|看看|看|找|筛选)(?:一下|下)?(?<status>没有发货|未发货|待发货|没发的|没发货|已发货|已完成)(?:的)?订单$/`；同义词映射：`没有发货 / 未发货 / 待发货 / 没发的 / 没发货 → pending`，`已发货 → shipped`，`已完成 → completed`
-- `examples`：「帮我查看没有发货的订单」「看看未发货订单」「找待发货的订单」
-- 锚点：`orders.status-filter`（MUI `Select`）、`orders.status-option-<value>`（每个 `MenuItem`）、`orders.table`
-- 步骤：`navigate("/orders")` → `waitFor(orders.status-filter)` → `moveCursor` → `highlight(orders.status-filter, "切换状态筛选")` → `select(orders.status-filter, orders.status-option-pending)` → `highlight(orders.table, "这些是待发货订单")` → `say(summarize)`
-- 结果文本：「共 N 笔待发货订单」，N 取自筛选后表格行数
-- 现状：订单页是 mock 数据，`order.proto` 无状态字段。演示链路在 mock 上可以跑通；接真数据时 `status` 枚举要与 order 域的状态机对齐（[order/checkout.md](../order/checkout.md)），届时改同义词表，本文同步
+订单筛选演示随独立商家应用撤下，不表示通用订单筛选或 Esc 中断需要删除。Esc 中断在消费者搜索场景继续验收。
 
 ### 5.3 管理员：「帮我查看监控」
 
@@ -251,10 +245,10 @@ interface WriteAction extends CopilotAction {
 
 | 动作 | 角色 | 风险 | 确认内容 |
 |---|---|---|---|
-| `ship_order` | merchant | external_side_effect | 订单号、收件信息摘要、发货后不可撤销提示 |
-| `cancel_order` | customer / merchant | irreversible | 订单号、退款/库存影响、输入「确认取消」 |
-| `change_product_price` | merchant | financial | 商品、旧价、新价、影响渠道 |
-| `toggle_product_online` | merchant | external_side_effect | 商品、当前状态、目标状态 |
+| `ship_order` | 平台运营（仅候选） | external_side_effect | 订单号、收件信息摘要、发货后不可撤销提示 |
+| `cancel_order` | customer / 平台运营（仅候选） | irreversible | 订单号、退款/库存影响、输入「确认取消」 |
+| `change_product_price` | 平台运营（仅候选） | financial | 商品、旧价、新价、影响渠道 |
+| `toggle_product_online` | 平台运营（仅候选） | external_side_effect | 商品、当前状态、目标状态 |
 | `approve_product` | admin | external_side_effect | 商品、审核结论、发布范围 |
 
 第一期只允许「页面已有按钮 + 页面已有表单」的动作；不允许助手拼接 API 请求绕过页面授权、校验或二次确认。
@@ -275,7 +269,7 @@ interface WriteAction extends CopilotAction {
 | 阶段 | 新增固定句式 | 新增槽位 | 验收 |
 |---|---|---|---|
 | P1 | 商品搜索的「按价格/分类/库存」 | `keyword`、`category`、`maxPrice` | 每条 example 唯一命中，参数边界单测 |
-| P2 | 订单的「查看 / 筛选 / 导出 / 查看详情」 | `status`、`orderId`、`dateRange` | merchant 真实数据上 e2e，读动作不改变页面数据 |
+| P2 | 订单的「查看 / 筛选 / 导出 / 查看详情」 | `status`、`orderId`、`dateRange` | 待自营运营端定义真实契约，读动作不改变页面数据 |
 | P3 | 商品管理的「上架 / 下架 / 改价」 | `spuCode`、`price`、`online` | 必须经过 `confirm`，服务端权限与页面状态双重验收 |
 | P4 | 管理员的「查看用户 / 审核商品 / 服务健康」 | `userId`、`spuCode`、`service` | admin 角色隔离、越权输入拒绝 |
 
@@ -338,7 +332,7 @@ E2E_ECOMMERCE_DIR=../ecommerce go test ./services/gateway/tests -run '^TestServi
 
 ## 十一、实现与本文的差异（2026-09-10 落地记录）
 
-- **角色来源**：设计写「来自各 app 用户 store」，实现为 app 固定值（consumer=customer / merchant=merchant / admin=admin），因为三个 app 本身就是按角色分的独立 SPA；Provider 的 prop 叫 `copilotRole` 而不是 `role`——jsx-a11y 的 `aria-role` 规则会把自定义组件上的 `role=` 当 ARIA 属性报错。
+- **角色来源**：设计写「来自各 app 用户 store」，实现为 app 固定值（consumer=customer / admin=admin），因为两个 app 按工作范围拆分为独立 SPA；Provider 的 prop 叫 `copilotRole` 而不是 `role`——jsx-a11y 的 `aria-role` 规则会把自定义组件上的 `role=` 当 ARIA 属性报错。
 - **蒙层实现**：没用 `clip-path: polygon`，用挖洞元素的 `box-shadow: 0 0 0 200vmax` 当蒙层，圆角天然跟着洞走，浏览器兼容更省心。
 - **锚点矩形跟随**：用 `useSyncExternalStore` 订阅 scroll/resize/ResizeObserver，快照是一串数字；不在 effect 里 setState（oxlint `react/set-state-in-effect`）。
 - **右下角冲突**：dev 模式下 TanStack devtools 的悬浮钮也是 fixed 右下角，z-index 到 100000，会截住助手按钮的点击（Playwright 实测）。不跟它比 z-index，把 consumer 的两个 devtools 触发钮挪到左下。
