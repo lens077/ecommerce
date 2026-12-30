@@ -422,3 +422,17 @@ k8s-apply-all:
 	if [ -n "$$fail" ]; then echo "❌ apply 失败:$$fail"; rc=1; fi; \
 	if [ $$rc -eq 0 ]; then echo "✅ 全部 $(words $(SERVICES)) 个服务已 apply 到 $(K8S_ENV)"; fi; \
 	exit $$rc
+
+# Development live reload is deliberately one service, not an all-service fanout.
+ifneq ($(filter air,$(MAKECMDGOALS)),)
+ifneq ($(words $(SVC)),1)
+$(error usage: make air SVC=<one service>)
+endif
+ifeq ($(filter $(SERVICES),$(SVC)),)
+$(error unknown air service $(SVC); choose one of $(SERVICES))
+endif
+endif
+
+.PHONY: air
+air:
+	$(MAKE) -C services/$(SVC) air
