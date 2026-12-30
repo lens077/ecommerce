@@ -14,6 +14,26 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   // 灯市视觉 token / 演示数据是 TS 源码形式的 workspace 包,需要 Next 代为转译
   transpilePackages: ["@ecommerce/lantern"],
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value: "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
+          },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return [
       // 根路径首页:内部改写到 zh(不是 redirect——多一跳 RTT 会直接吃掉 LCP),

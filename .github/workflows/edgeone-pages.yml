@@ -32,6 +32,8 @@ on:
       - 'frontend/pnpm-lock.yaml'
       - 'frontend/package.json'
       - '.github/workflows/edgeone-pages.yml'
+      - 'frontend/scripts/web-security-check.py'
+      - 'frontend/apps/consumer/deploy/edgeone/**'
   workflow_dispatch:
 
 permissions:
@@ -95,6 +97,12 @@ jobs:
       - name: Build consumer
         if: steps.token.outputs.ready == 'true'
         run: pnpm --filter @ecommerce/consumer build
+
+      - name: Verify consumer release artifact
+        if: steps.token.outputs.ready == 'true'
+        run: |
+          cp apps/consumer/deploy/edgeone/edgeone.json apps/consumer/dist/
+          python3 scripts/web-security-check.py artifact apps/consumer/dist --platform edgeone
 
       - name: Install EdgeOne CLI
         if: steps.token.outputs.ready == 'true'
