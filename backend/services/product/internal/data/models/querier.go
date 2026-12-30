@@ -6,9 +6,20 @@ package models
 
 import (
 	"context"
+
+	"github.com/google/uuid"
 )
 
 type Querier interface {
+	//CountStorefrontProducts
+	//
+	//  SELECT count(*)::int AS total
+	//  FROM products.catalog_listings l JOIN products.catalog_categories c USING(revision_id,source_category_id)
+	//  WHERE l.revision_id=$1
+	//  AND ($2::text='' OR (CASE c.code WHEN 'pal' THEN 'pal' WHEN 'pal_special' THEN 'special' ELSE 'item' END)=$2)
+	//  AND ($3::text='' OR c.code=$3)
+	//  AND ($4::text='' OR strpos(lower(l.name),lower($4))>0 OR strpos(lower(l.game_code),lower($4))>0 OR strpos(lower(l.description),lower($4))>0)
+	CountStorefrontProducts(ctx context.Context, arg CountStorefrontProductsParams) (int32, error)
 	//GetProductDetail
 	//
 	//  SELECT s.id          AS spu_id,
@@ -22,6 +33,32 @@ type Querier interface {
 	//    AND s.status = 'online'
 	//  GROUP BY s.id
 	GetProductDetail(ctx context.Context, spuCode string) (GetProductDetailRow, error)
+	//GetStorefrontProduct
+	//
+	//  SELECT l.listing_id,c.code AS category_code,l.game_code,l.name,l.description,l.rarity,l.kind,l.icon_path,l.price_points,l.display_only,l.source_version
+	//  FROM products.catalog_listings l JOIN products.catalog_categories c USING(revision_id,source_category_id)
+	//  WHERE l.revision_id=$1 AND l.listing_id=$2
+	GetStorefrontProduct(ctx context.Context, arg GetStorefrontProductParams) (GetStorefrontProductRow, error)
+	//GetStorefrontRevision
+	//
+	//  SELECT revision_id FROM products.catalog_current WHERE channel='game-store'
+	GetStorefrontRevision(ctx context.Context) (uuid.UUID, error)
+	//ListStorefrontCategories
+	//
+	//  SELECT code,name FROM products.catalog_categories WHERE revision_id=$1 ORDER BY sort_order,code
+	ListStorefrontCategories(ctx context.Context, revisionID uuid.UUID) ([]ListStorefrontCategoriesRow, error)
+	//ListStorefrontProducts
+	//
+	//  SELECT l.listing_id,c.code AS category_code,l.game_code,l.name,l.description,l.rarity,l.kind,l.icon_path,l.price_points,l.display_only,l.source_version
+	//  FROM products.catalog_listings l JOIN products.catalog_categories c USING(revision_id,source_category_id)
+	//  WHERE l.revision_id=$1
+	//  AND ($2::text='' OR (CASE c.code WHEN 'pal' THEN 'pal' WHEN 'pal_special' THEN 'special' ELSE 'item' END)=$2)
+	//  AND ($3::text='' OR c.code=$3)
+	//  AND ($4::text='' OR strpos(lower(l.name),lower($4))>0 OR strpos(lower(l.game_code),lower($4))>0 OR strpos(lower(l.description),lower($4))>0)
+	//  ORDER BY CASE WHEN $5::text='asc' THEN l.price_points END ASC,
+	//  CASE WHEN $5::text='desc' THEN l.price_points END DESC,c.sort_order,c.code,l.name,l.listing_id
+	//  LIMIT $7::int OFFSET $6::int
+	ListStorefrontProducts(ctx context.Context, arg ListStorefrontProductsParams) ([]ListStorefrontProductsRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

@@ -23,8 +23,8 @@ export async function generateMetadata({
     applicationName: "PalCommerce",
     description:
       lang === "en"
-        ? "Browse the historical shop catalog and game reference library."
-        : "浏览历史商城商品与游戏资料库。",
+        ? "Browse the published shop catalog and game reference library."
+        : "浏览本店已发布的商品与游戏资料库。",
     robots: { index: false, follow: false },
     alternates: {
       canonical: homeUrl(lang),

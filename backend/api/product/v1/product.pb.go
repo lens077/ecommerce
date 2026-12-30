@@ -397,6 +397,527 @@ func (x *ProductSku) GetStatus() SPUStatus {
 	return SPUStatus_STATUS_UNKNOWN
 }
 
+// Revision IDs pin a published snapshot. Unpublished candidates never become readable.
+type ListCatalogCategoriesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCatalogCategoriesRequest) Reset() {
+	*x = ListCatalogCategoriesRequest{}
+	mi := &file_api_product_v1_product_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCatalogCategoriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCatalogCategoriesRequest) ProtoMessage() {}
+
+func (x *ListCatalogCategoriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_product_v1_product_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCatalogCategoriesRequest.ProtoReflect.Descriptor instead.
+func (*ListCatalogCategoriesRequest) Descriptor() ([]byte, []int) {
+	return file_api_product_v1_product_proto_rawDescGZIP(), []int{4}
+}
+
+type CatalogCategory struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CatalogCategory) Reset() {
+	*x = CatalogCategory{}
+	mi := &file_api_product_v1_product_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CatalogCategory) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CatalogCategory) ProtoMessage() {}
+
+func (x *CatalogCategory) ProtoReflect() protoreflect.Message {
+	mi := &file_api_product_v1_product_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CatalogCategory.ProtoReflect.Descriptor instead.
+func (*CatalogCategory) Descriptor() ([]byte, []int) {
+	return file_api_product_v1_product_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *CatalogCategory) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *CatalogCategory) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type ListCatalogCategoriesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Revision      string                 `protobuf:"bytes,1,opt,name=revision,proto3" json:"revision,omitempty"`
+	Categories    []*CatalogCategory     `protobuf:"bytes,2,rep,name=categories,proto3" json:"categories,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCatalogCategoriesResponse) Reset() {
+	*x = ListCatalogCategoriesResponse{}
+	mi := &file_api_product_v1_product_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCatalogCategoriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCatalogCategoriesResponse) ProtoMessage() {}
+
+func (x *ListCatalogCategoriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_product_v1_product_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCatalogCategoriesResponse.ProtoReflect.Descriptor instead.
+func (*ListCatalogCategoriesResponse) Descriptor() ([]byte, []int) {
+	return file_api_product_v1_product_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ListCatalogCategoriesResponse) GetRevision() string {
+	if x != nil {
+		return x.Revision
+	}
+	return ""
+}
+
+func (x *ListCatalogCategoriesResponse) GetCategories() []*CatalogCategory {
+	if x != nil {
+		return x.Categories
+	}
+	return nil
+}
+
+type ListCatalogProductsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Revision      string                 `protobuf:"bytes,1,opt,name=revision,proto3" json:"revision,omitempty"`
+	Group         string                 `protobuf:"bytes,2,opt,name=group,proto3" json:"group,omitempty"`
+	CategoryCode  string                 `protobuf:"bytes,3,opt,name=category_code,json=categoryCode,proto3" json:"category_code,omitempty"`
+	Query         string                 `protobuf:"bytes,4,opt,name=query,proto3" json:"query,omitempty"`
+	Sort          string                 `protobuf:"bytes,5,opt,name=sort,proto3" json:"sort,omitempty"`
+	Offset        int32                  `protobuf:"varint,6,opt,name=offset,proto3" json:"offset,omitempty"`
+	Limit         int32                  `protobuf:"varint,7,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCatalogProductsRequest) Reset() {
+	*x = ListCatalogProductsRequest{}
+	mi := &file_api_product_v1_product_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCatalogProductsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCatalogProductsRequest) ProtoMessage() {}
+
+func (x *ListCatalogProductsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_product_v1_product_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCatalogProductsRequest.ProtoReflect.Descriptor instead.
+func (*ListCatalogProductsRequest) Descriptor() ([]byte, []int) {
+	return file_api_product_v1_product_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ListCatalogProductsRequest) GetRevision() string {
+	if x != nil {
+		return x.Revision
+	}
+	return ""
+}
+
+func (x *ListCatalogProductsRequest) GetGroup() string {
+	if x != nil {
+		return x.Group
+	}
+	return ""
+}
+
+func (x *ListCatalogProductsRequest) GetCategoryCode() string {
+	if x != nil {
+		return x.CategoryCode
+	}
+	return ""
+}
+
+func (x *ListCatalogProductsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *ListCatalogProductsRequest) GetSort() string {
+	if x != nil {
+		return x.Sort
+	}
+	return ""
+}
+
+func (x *ListCatalogProductsRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *ListCatalogProductsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type CatalogProduct struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ListingId     string                 `protobuf:"bytes,1,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	CategoryCode  string                 `protobuf:"bytes,2,opt,name=category_code,json=categoryCode,proto3" json:"category_code,omitempty"`
+	GameCode      string                 `protobuf:"bytes,3,opt,name=game_code,json=gameCode,proto3" json:"game_code,omitempty"`
+	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	Rarity        string                 `protobuf:"bytes,6,opt,name=rarity,proto3" json:"rarity,omitempty"`
+	Kind          string                 `protobuf:"bytes,7,opt,name=kind,proto3" json:"kind,omitempty"`
+	IconPath      string                 `protobuf:"bytes,8,opt,name=icon_path,json=iconPath,proto3" json:"icon_path,omitempty"`
+	Points        int64                  `protobuf:"varint,9,opt,name=points,proto3" json:"points,omitempty"`
+	DisplayOnly   bool                   `protobuf:"varint,10,opt,name=display_only,json=displayOnly,proto3" json:"display_only,omitempty"`
+	SourceVersion int32                  `protobuf:"varint,11,opt,name=source_version,json=sourceVersion,proto3" json:"source_version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CatalogProduct) Reset() {
+	*x = CatalogProduct{}
+	mi := &file_api_product_v1_product_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CatalogProduct) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CatalogProduct) ProtoMessage() {}
+
+func (x *CatalogProduct) ProtoReflect() protoreflect.Message {
+	mi := &file_api_product_v1_product_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CatalogProduct.ProtoReflect.Descriptor instead.
+func (*CatalogProduct) Descriptor() ([]byte, []int) {
+	return file_api_product_v1_product_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *CatalogProduct) GetListingId() string {
+	if x != nil {
+		return x.ListingId
+	}
+	return ""
+}
+
+func (x *CatalogProduct) GetCategoryCode() string {
+	if x != nil {
+		return x.CategoryCode
+	}
+	return ""
+}
+
+func (x *CatalogProduct) GetGameCode() string {
+	if x != nil {
+		return x.GameCode
+	}
+	return ""
+}
+
+func (x *CatalogProduct) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CatalogProduct) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *CatalogProduct) GetRarity() string {
+	if x != nil {
+		return x.Rarity
+	}
+	return ""
+}
+
+func (x *CatalogProduct) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *CatalogProduct) GetIconPath() string {
+	if x != nil {
+		return x.IconPath
+	}
+	return ""
+}
+
+func (x *CatalogProduct) GetPoints() int64 {
+	if x != nil {
+		return x.Points
+	}
+	return 0
+}
+
+func (x *CatalogProduct) GetDisplayOnly() bool {
+	if x != nil {
+		return x.DisplayOnly
+	}
+	return false
+}
+
+func (x *CatalogProduct) GetSourceVersion() int32 {
+	if x != nil {
+		return x.SourceVersion
+	}
+	return 0
+}
+
+type ListCatalogProductsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Revision      string                 `protobuf:"bytes,1,opt,name=revision,proto3" json:"revision,omitempty"`
+	Products      []*CatalogProduct      `protobuf:"bytes,2,rep,name=products,proto3" json:"products,omitempty"`
+	Total         int32                  `protobuf:"varint,3,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCatalogProductsResponse) Reset() {
+	*x = ListCatalogProductsResponse{}
+	mi := &file_api_product_v1_product_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCatalogProductsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCatalogProductsResponse) ProtoMessage() {}
+
+func (x *ListCatalogProductsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_product_v1_product_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCatalogProductsResponse.ProtoReflect.Descriptor instead.
+func (*ListCatalogProductsResponse) Descriptor() ([]byte, []int) {
+	return file_api_product_v1_product_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ListCatalogProductsResponse) GetRevision() string {
+	if x != nil {
+		return x.Revision
+	}
+	return ""
+}
+
+func (x *ListCatalogProductsResponse) GetProducts() []*CatalogProduct {
+	if x != nil {
+		return x.Products
+	}
+	return nil
+}
+
+func (x *ListCatalogProductsResponse) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type GetCatalogProductRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Revision      string                 `protobuf:"bytes,1,opt,name=revision,proto3" json:"revision,omitempty"`
+	ListingId     string                 `protobuf:"bytes,2,opt,name=listing_id,json=listingId,proto3" json:"listing_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCatalogProductRequest) Reset() {
+	*x = GetCatalogProductRequest{}
+	mi := &file_api_product_v1_product_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCatalogProductRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCatalogProductRequest) ProtoMessage() {}
+
+func (x *GetCatalogProductRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_product_v1_product_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCatalogProductRequest.ProtoReflect.Descriptor instead.
+func (*GetCatalogProductRequest) Descriptor() ([]byte, []int) {
+	return file_api_product_v1_product_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GetCatalogProductRequest) GetRevision() string {
+	if x != nil {
+		return x.Revision
+	}
+	return ""
+}
+
+func (x *GetCatalogProductRequest) GetListingId() string {
+	if x != nil {
+		return x.ListingId
+	}
+	return ""
+}
+
+type GetCatalogProductResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Revision      string                 `protobuf:"bytes,1,opt,name=revision,proto3" json:"revision,omitempty"`
+	Product       *CatalogProduct        `protobuf:"bytes,2,opt,name=product,proto3" json:"product,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCatalogProductResponse) Reset() {
+	*x = GetCatalogProductResponse{}
+	mi := &file_api_product_v1_product_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCatalogProductResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCatalogProductResponse) ProtoMessage() {}
+
+func (x *GetCatalogProductResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_product_v1_product_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCatalogProductResponse.ProtoReflect.Descriptor instead.
+func (*GetCatalogProductResponse) Descriptor() ([]byte, []int) {
+	return file_api_product_v1_product_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GetCatalogProductResponse) GetRevision() string {
+	if x != nil {
+		return x.Revision
+	}
+	return ""
+}
+
+func (x *GetCatalogProductResponse) GetProduct() *CatalogProduct {
+	if x != nil {
+		return x.Product
+	}
+	return nil
+}
+
 var File_api_product_v1_product_proto protoreflect.FileDescriptor
 
 const file_api_product_v1_product_proto_rawDesc = "" +
@@ -434,15 +955,60 @@ const file_api_product_v1_product_proto_rawDesc = "" +
 	"\rthumbnail_url\x18\n" +
 	" \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x01\x18\xf4\x03R\fthumbnailUrl\x127\n" +
-	"\x06status\x18\v \x01(\x0e2\x15.product.v1.SPUStatusB\b\xbaH\x05\x82\x01\x02\x10\x01R\x06status*l\n" +
+	"\x06status\x18\v \x01(\x0e2\x15.product.v1.SPUStatusB\b\xbaH\x05\x82\x01\x02\x10\x01R\x06status\"\x1e\n" +
+	"\x1cListCatalogCategoriesRequest\"9\n" +
+	"\x0fCatalogCategory\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"x\n" +
+	"\x1dListCatalogCategoriesResponse\x12\x1a\n" +
+	"\brevision\x18\x01 \x01(\tR\brevision\x12;\n" +
+	"\n" +
+	"categories\x18\x02 \x03(\v2\x1b.product.v1.CatalogCategoryR\n" +
+	"categories\"\xcb\x01\n" +
+	"\x1aListCatalogProductsRequest\x12\x1a\n" +
+	"\brevision\x18\x01 \x01(\tR\brevision\x12\x14\n" +
+	"\x05group\x18\x02 \x01(\tR\x05group\x12#\n" +
+	"\rcategory_code\x18\x03 \x01(\tR\fcategoryCode\x12\x14\n" +
+	"\x05query\x18\x04 \x01(\tR\x05query\x12\x12\n" +
+	"\x04sort\x18\x05 \x01(\tR\x04sort\x12\x16\n" +
+	"\x06offset\x18\x06 \x01(\x05R\x06offset\x12\x14\n" +
+	"\x05limit\x18\a \x01(\x05R\x05limit\"\xd2\x02\n" +
+	"\x0eCatalogProduct\x12\x1d\n" +
+	"\n" +
+	"listing_id\x18\x01 \x01(\tR\tlistingId\x12#\n" +
+	"\rcategory_code\x18\x02 \x01(\tR\fcategoryCode\x12\x1b\n" +
+	"\tgame_code\x18\x03 \x01(\tR\bgameCode\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x16\n" +
+	"\x06rarity\x18\x06 \x01(\tR\x06rarity\x12\x12\n" +
+	"\x04kind\x18\a \x01(\tR\x04kind\x12\x1b\n" +
+	"\ticon_path\x18\b \x01(\tR\biconPath\x12\x16\n" +
+	"\x06points\x18\t \x01(\x03R\x06points\x12!\n" +
+	"\fdisplay_only\x18\n" +
+	" \x01(\bR\vdisplayOnly\x12%\n" +
+	"\x0esource_version\x18\v \x01(\x05R\rsourceVersion\"\x87\x01\n" +
+	"\x1bListCatalogProductsResponse\x12\x1a\n" +
+	"\brevision\x18\x01 \x01(\tR\brevision\x126\n" +
+	"\bproducts\x18\x02 \x03(\v2\x1a.product.v1.CatalogProductR\bproducts\x12\x14\n" +
+	"\x05total\x18\x03 \x01(\x05R\x05total\"U\n" +
+	"\x18GetCatalogProductRequest\x12\x1a\n" +
+	"\brevision\x18\x01 \x01(\tR\brevision\x12\x1d\n" +
+	"\n" +
+	"listing_id\x18\x02 \x01(\tR\tlistingId\"m\n" +
+	"\x19GetCatalogProductResponse\x12\x1a\n" +
+	"\brevision\x18\x01 \x01(\tR\brevision\x124\n" +
+	"\aproduct\x18\x02 \x01(\v2\x1a.product.v1.CatalogProductR\aproduct*l\n" +
 	"\tSPUStatus\x12\x12\n" +
 	"\x0eSTATUS_UNKNOWN\x10\x00\x12\x10\n" +
 	"\fSTATUS_DRAFT\x10\x01\x12\x11\n" +
 	"\rSTATUS_ONLINE\x10\x02\x12\x12\n" +
 	"\x0eSTATUS_OFFLINE\x10\x03\x12\x12\n" +
-	"\x0eSTATUS_DELETED\x10\x042q\n" +
+	"\x0eSTATUS_DELETED\x10\x042\xaf\x03\n" +
 	"\x0eProductService\x12_\n" +
-	"\x10GetProductDetail\x12#.product.v1.GetProductDetailRequest\x1a$.product.v1.GetProductDetailResponse\"\x00B\xa6\x01\n" +
+	"\x10GetProductDetail\x12#.product.v1.GetProductDetailRequest\x1a$.product.v1.GetProductDetailResponse\"\x00\x12n\n" +
+	"\x15ListCatalogCategories\x12(.product.v1.ListCatalogCategoriesRequest\x1a).product.v1.ListCatalogCategoriesResponse\"\x00\x12h\n" +
+	"\x13ListCatalogProducts\x12&.product.v1.ListCatalogProductsRequest\x1a'.product.v1.ListCatalogProductsResponse\"\x00\x12b\n" +
+	"\x11GetCatalogProduct\x12$.product.v1.GetCatalogProductRequest\x1a%.product.v1.GetCatalogProductResponse\"\x00B\xa6\x01\n" +
 	"\x0ecom.product.v1B\fProductProtoP\x01Z=github.com/lens077/ecommerce/backend/api/product/v1;productv1\xa2\x02\x03PXX\xaa\x02\n" +
 	"Product.V1\xca\x02\n" +
 	"Product\\V1\xe2\x02\x16Product\\V1\\GPBMetadata\xea\x02\vProduct::V1b\x06proto3"
@@ -460,31 +1026,48 @@ func file_api_product_v1_product_proto_rawDescGZIP() []byte {
 }
 
 var file_api_product_v1_product_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_api_product_v1_product_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_api_product_v1_product_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_api_product_v1_product_proto_goTypes = []any{
-	(SPUStatus)(0),                   // 0: product.v1.SPUStatus
-	(*GetProductDetailRequest)(nil),  // 1: product.v1.GetProductDetailRequest
-	(*GetProductDetailResponse)(nil), // 2: product.v1.GetProductDetailResponse
-	(*ProductSpuDetail)(nil),         // 3: product.v1.ProductSpuDetail
-	(*ProductSku)(nil),               // 4: product.v1.ProductSku
-	(*structpb.Struct)(nil),          // 5: google.protobuf.Struct
-	(*money.Money)(nil),              // 6: google.type.Money
+	(SPUStatus)(0),                        // 0: product.v1.SPUStatus
+	(*GetProductDetailRequest)(nil),       // 1: product.v1.GetProductDetailRequest
+	(*GetProductDetailResponse)(nil),      // 2: product.v1.GetProductDetailResponse
+	(*ProductSpuDetail)(nil),              // 3: product.v1.ProductSpuDetail
+	(*ProductSku)(nil),                    // 4: product.v1.ProductSku
+	(*ListCatalogCategoriesRequest)(nil),  // 5: product.v1.ListCatalogCategoriesRequest
+	(*CatalogCategory)(nil),               // 6: product.v1.CatalogCategory
+	(*ListCatalogCategoriesResponse)(nil), // 7: product.v1.ListCatalogCategoriesResponse
+	(*ListCatalogProductsRequest)(nil),    // 8: product.v1.ListCatalogProductsRequest
+	(*CatalogProduct)(nil),                // 9: product.v1.CatalogProduct
+	(*ListCatalogProductsResponse)(nil),   // 10: product.v1.ListCatalogProductsResponse
+	(*GetCatalogProductRequest)(nil),      // 11: product.v1.GetCatalogProductRequest
+	(*GetCatalogProductResponse)(nil),     // 12: product.v1.GetCatalogProductResponse
+	(*structpb.Struct)(nil),               // 13: google.protobuf.Struct
+	(*money.Money)(nil),                   // 14: google.type.Money
 }
 var file_api_product_v1_product_proto_depIdxs = []int32{
-	3, // 0: product.v1.GetProductDetailResponse.product_detail:type_name -> product.v1.ProductSpuDetail
-	5, // 1: product.v1.ProductSpuDetail.common_specs:type_name -> google.protobuf.Struct
-	4, // 2: product.v1.ProductSpuDetail.skus:type_name -> product.v1.ProductSku
-	6, // 3: product.v1.ProductSku.price:type_name -> google.type.Money
-	6, // 4: product.v1.ProductSku.cost_price:type_name -> google.type.Money
-	5, // 5: product.v1.ProductSku.attributes:type_name -> google.protobuf.Struct
-	0, // 6: product.v1.ProductSku.status:type_name -> product.v1.SPUStatus
-	1, // 7: product.v1.ProductService.GetProductDetail:input_type -> product.v1.GetProductDetailRequest
-	2, // 8: product.v1.ProductService.GetProductDetail:output_type -> product.v1.GetProductDetailResponse
-	8, // [8:9] is the sub-list for method output_type
-	7, // [7:8] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	3,  // 0: product.v1.GetProductDetailResponse.product_detail:type_name -> product.v1.ProductSpuDetail
+	13, // 1: product.v1.ProductSpuDetail.common_specs:type_name -> google.protobuf.Struct
+	4,  // 2: product.v1.ProductSpuDetail.skus:type_name -> product.v1.ProductSku
+	14, // 3: product.v1.ProductSku.price:type_name -> google.type.Money
+	14, // 4: product.v1.ProductSku.cost_price:type_name -> google.type.Money
+	13, // 5: product.v1.ProductSku.attributes:type_name -> google.protobuf.Struct
+	0,  // 6: product.v1.ProductSku.status:type_name -> product.v1.SPUStatus
+	6,  // 7: product.v1.ListCatalogCategoriesResponse.categories:type_name -> product.v1.CatalogCategory
+	9,  // 8: product.v1.ListCatalogProductsResponse.products:type_name -> product.v1.CatalogProduct
+	9,  // 9: product.v1.GetCatalogProductResponse.product:type_name -> product.v1.CatalogProduct
+	1,  // 10: product.v1.ProductService.GetProductDetail:input_type -> product.v1.GetProductDetailRequest
+	5,  // 11: product.v1.ProductService.ListCatalogCategories:input_type -> product.v1.ListCatalogCategoriesRequest
+	8,  // 12: product.v1.ProductService.ListCatalogProducts:input_type -> product.v1.ListCatalogProductsRequest
+	11, // 13: product.v1.ProductService.GetCatalogProduct:input_type -> product.v1.GetCatalogProductRequest
+	2,  // 14: product.v1.ProductService.GetProductDetail:output_type -> product.v1.GetProductDetailResponse
+	7,  // 15: product.v1.ProductService.ListCatalogCategories:output_type -> product.v1.ListCatalogCategoriesResponse
+	10, // 16: product.v1.ProductService.ListCatalogProducts:output_type -> product.v1.ListCatalogProductsResponse
+	12, // 17: product.v1.ProductService.GetCatalogProduct:output_type -> product.v1.GetCatalogProductResponse
+	14, // [14:18] is the sub-list for method output_type
+	10, // [10:14] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_api_product_v1_product_proto_init() }
@@ -498,7 +1081,7 @@ func file_api_product_v1_product_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_product_v1_product_proto_rawDesc), len(file_api_product_v1_product_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   4,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

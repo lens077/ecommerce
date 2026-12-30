@@ -27,6 +27,15 @@ const (
 	// ProductServiceGetProductDetailProcedure is the procedure name of the ProductService's
 	// GetProductDetail RPC.
 	ProductServiceGetProductDetailProcedure = "/product.v1.ProductService/GetProductDetail"
+	// ProductServiceListCatalogCategoriesProcedure is the procedure name of the ProductService's
+	// ListCatalogCategories RPC.
+	ProductServiceListCatalogCategoriesProcedure = "/product.v1.ProductService/ListCatalogCategories"
+	// ProductServiceListCatalogProductsProcedure is the procedure name of the ProductService's
+	// ListCatalogProducts RPC.
+	ProductServiceListCatalogProductsProcedure = "/product.v1.ProductService/ListCatalogProducts"
+	// ProductServiceGetCatalogProductProcedure is the procedure name of the ProductService's
+	// GetCatalogProduct RPC.
+	ProductServiceGetCatalogProductProcedure = "/product.v1.ProductService/GetCatalogProduct"
 )
 
 var (
@@ -35,6 +44,27 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_api_product_v1_product_proto.Services().ByName("ProductService").Methods().ByName("GetProductDetail"),
 			Procedure:  ProductServiceGetProductDetailProcedure,
+		}
+	})
+	productServiceListCatalogCategoriesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_api_product_v1_product_proto.Services().ByName("ProductService").Methods().ByName("ListCatalogCategories"),
+			Procedure:  ProductServiceListCatalogCategoriesProcedure,
+		}
+	})
+	productServiceListCatalogProductsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_api_product_v1_product_proto.Services().ByName("ProductService").Methods().ByName("ListCatalogProducts"),
+			Procedure:  ProductServiceListCatalogProductsProcedure,
+		}
+	})
+	productServiceGetCatalogProductSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_api_product_v1_product_proto.Services().ByName("ProductService").Methods().ByName("GetCatalogProduct"),
+			Procedure:  ProductServiceGetCatalogProductProcedure,
 		}
 	})
 )
@@ -46,6 +76,9 @@ type ProductServiceClient interface {
 	// 属 anonymous_paths：商品详情页对未登录访客开放，无需 JWT。
 	// 返回的是 SPU 及其下全部 SKU，一次取完，避免详情页再逐 SKU 查询
 	GetProductDetail(context.Context, *v1.GetProductDetailRequest) (*v1.GetProductDetailResponse, error)
+	ListCatalogCategories(context.Context, *v1.ListCatalogCategoriesRequest) (*v1.ListCatalogCategoriesResponse, error)
+	ListCatalogProducts(context.Context, *v1.ListCatalogProductsRequest) (*v1.ListCatalogProductsResponse, error)
+	GetCatalogProduct(context.Context, *v1.GetCatalogProductRequest) (*v1.GetCatalogProductResponse, error)
 }
 
 // NewProductServiceClient constructs a client for the product.v1.ProductService service. Multiple
@@ -61,6 +94,9 @@ type ProductServiceHandler interface {
 	// 属 anonymous_paths：商品详情页对未登录访客开放，无需 JWT。
 	// 返回的是 SPU 及其下全部 SKU，一次取完，避免详情页再逐 SKU 查询
 	GetProductDetail(context.Context, *v1.GetProductDetailRequest) (*v1.GetProductDetailResponse, error)
+	ListCatalogCategories(context.Context, *v1.ListCatalogCategoriesRequest) (*v1.ListCatalogCategoriesResponse, error)
+	ListCatalogProducts(context.Context, *v1.ListCatalogProductsRequest) (*v1.ListCatalogProductsResponse, error)
+	GetCatalogProduct(context.Context, *v1.GetCatalogProductRequest) (*v1.GetCatalogProductResponse, error)
 }
 
 // RegisterProductServiceHandler registers svc as the product.v1.ProductService implementation on
@@ -69,6 +105,9 @@ func RegisterProductServiceHandler(server *connect.Server, svc ProductServiceHan
 	adapter := productServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: productServiceGetProductDetailSpec(), Handler: adapter.getProductDetail},
+		connect.Method{Spec: productServiceListCatalogCategoriesSpec(), Handler: adapter.listCatalogCategories},
+		connect.Method{Spec: productServiceListCatalogProductsSpec(), Handler: adapter.listCatalogProducts},
+		connect.Method{Spec: productServiceGetCatalogProductSpec(), Handler: adapter.getCatalogProduct},
 	)
 }
 
@@ -77,6 +116,18 @@ type UnimplementedProductServiceHandler struct{}
 
 func (UnimplementedProductServiceHandler) GetProductDetail(context.Context, *v1.GetProductDetailRequest) (*v1.GetProductDetailResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "product.v1.ProductService.GetProductDetail is not implemented")
+}
+
+func (UnimplementedProductServiceHandler) ListCatalogCategories(context.Context, *v1.ListCatalogCategoriesRequest) (*v1.ListCatalogCategoriesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "product.v1.ProductService.ListCatalogCategories is not implemented")
+}
+
+func (UnimplementedProductServiceHandler) ListCatalogProducts(context.Context, *v1.ListCatalogProductsRequest) (*v1.ListCatalogProductsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "product.v1.ProductService.ListCatalogProducts is not implemented")
+}
+
+func (UnimplementedProductServiceHandler) GetCatalogProduct(context.Context, *v1.GetCatalogProductRequest) (*v1.GetCatalogProductResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "product.v1.ProductService.GetCatalogProduct is not implemented")
 }
 
 type productServiceClient struct {
@@ -91,6 +142,30 @@ func (c *productServiceClient) GetProductDetail(ctx context.Context, req *v1.Get
 	return &res, nil
 }
 
+func (c *productServiceClient) ListCatalogCategories(ctx context.Context, req *v1.ListCatalogCategoriesRequest) (*v1.ListCatalogCategoriesResponse, error) {
+	var res v1.ListCatalogCategoriesResponse
+	if err := c.client.CallUnary(ctx, productServiceListCatalogCategoriesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *productServiceClient) ListCatalogProducts(ctx context.Context, req *v1.ListCatalogProductsRequest) (*v1.ListCatalogProductsResponse, error) {
+	var res v1.ListCatalogProductsResponse
+	if err := c.client.CallUnary(ctx, productServiceListCatalogProductsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *productServiceClient) GetCatalogProduct(ctx context.Context, req *v1.GetCatalogProductRequest) (*v1.GetCatalogProductResponse, error) {
+	var res v1.GetCatalogProductResponse
+	if err := c.client.CallUnary(ctx, productServiceGetCatalogProductSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 type productServiceHandler struct{ svc ProductServiceHandler }
 
 func (h productServiceHandler) getProductDetail(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
@@ -99,6 +174,42 @@ func (h productServiceHandler) getProductDetail(ctx context.Context, _ connect.S
 		return err
 	}
 	res, err := h.svc.GetProductDetail(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h productServiceHandler) listCatalogCategories(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCatalogCategoriesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCatalogCategories(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h productServiceHandler) listCatalogProducts(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCatalogProductsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCatalogProducts(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h productServiceHandler) getCatalogProduct(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetCatalogProductRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetCatalogProduct(ctx, &req)
 	if err != nil {
 		return err
 	}

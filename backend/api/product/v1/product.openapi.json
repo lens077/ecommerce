@@ -76,6 +76,180 @@
           }
         }
       }
+    },
+    "/product.v1.ProductService/ListCatalogCategories": {
+      "post": {
+        "tags": [
+          "product.v1.ProductService"
+        ],
+        "summary": "ListCatalogCategories",
+        "operationId": "product.v1.ProductService.ListCatalogCategories",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            }
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/product.v1.ListCatalogCategoriesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/product.v1.ListCatalogCategoriesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/product.v1.ProductService/ListCatalogProducts": {
+      "post": {
+        "tags": [
+          "product.v1.ProductService"
+        ],
+        "summary": "ListCatalogProducts",
+        "operationId": "product.v1.ProductService.ListCatalogProducts",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            }
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/product.v1.ListCatalogProductsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/product.v1.ListCatalogProductsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/product.v1.ProductService/GetCatalogProduct": {
+      "post": {
+        "tags": [
+          "product.v1.ProductService"
+        ],
+        "summary": "GetCatalogProduct",
+        "operationId": "product.v1.ProductService.GetCatalogProduct",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            }
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/product.v1.GetCatalogProductRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/product.v1.GetCatalogProductResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -86,7 +260,7 @@
         "enum": [
           "NULL_VALUE"
         ],
-        "description": "Represents a JSON `null`.\n\n `NullValue` is a sentinel, using an enum with only one value to represent\n the null value for the `Value` type union.\n\n A field of type `NullValue` with any value other than `0` is considered\n invalid. Most ProtoJSON serializers will emit a Value with a `null_value` set\n as a JSON `null` regardless of the integer value, and so will round trip to\n a `0` value."
+        "description": "`NullValue` is a singleton enumeration to represent the null value for the\n `Value` type union.\n\n The JSON representation for `NullValue` is JSON `null`."
       },
       "product.v1.SPUStatus": {
         "type": "string",
@@ -114,14 +288,14 @@
         },
         "title": "ListValue",
         "additionalProperties": false,
-        "description": "Represents a JSON array."
+        "description": "`ListValue` is a wrapper around a repeated field of values.\n\n The JSON representation for `ListValue` is JSON array."
       },
       "google.protobuf.Struct": {
         "type": "object",
         "additionalProperties": {
           "$ref": "#/components/schemas/google.protobuf.Value"
         },
-        "description": "Represents a JSON object.\n\n An unordered key-value map, intending to perfectly capture the semantics of a\n JSON object. This enables parsing any arbitrary JSON payload as a message\n field in ProtoJSON format.\n\n This follows RFC 8259 guidelines for interoperable JSON: notably this type\n cannot represent large Int64 values or `NaN`/`Infinity` numbers,\n since the JSON format generally does not support those values in its number\n type.\n\n If you do not intend to parse arbitrary JSON into your message, a custom\n typed message should be preferred instead of using this type."
+        "description": "`Struct` represents a structured data value, consisting of fields\n which map to dynamically typed values. In some languages, `Struct`\n might be supported by a native representation. For example, in\n scripting languages like JS a struct is represented as an\n object. The details of that representation are described together\n with the proto support for the language.\n\n The JSON representation for `Struct` is JSON object."
       },
       "google.protobuf.Struct.FieldsEntry": {
         "type": "object",
@@ -160,7 +334,7 @@
             "additionalProperties": true
           }
         ],
-        "description": "Represents a JSON value.\n\n `Value` represents a dynamically typed value which can be either\n null, a number, a string, a boolean, a recursive struct value, or a\n list of values. A producer of value is expected to set one of these\n variants. Absence of any variant is an invalid state."
+        "description": "`Value` represents a dynamically typed value which can be either\n null, a number, a string, a boolean, a recursive struct value, or a\n list of values. A producer of value is expected to set one of these\n variants. Absence of any variant indicates an error.\n\n The JSON representation for `Value` is JSON value."
       },
       "google.type.Money": {
         "type": "object",
@@ -189,6 +363,107 @@
         "title": "Money",
         "additionalProperties": false,
         "description": "Represents an amount of money with its currency type."
+      },
+      "product.v1.CatalogCategory": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "code"
+          },
+          "name": {
+            "type": "string",
+            "title": "name"
+          }
+        },
+        "title": "CatalogCategory",
+        "additionalProperties": false
+      },
+      "product.v1.CatalogProduct": {
+        "type": "object",
+        "properties": {
+          "listingId": {
+            "type": "string",
+            "title": "listing_id"
+          },
+          "categoryCode": {
+            "type": "string",
+            "title": "category_code"
+          },
+          "gameCode": {
+            "type": "string",
+            "title": "game_code"
+          },
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "description": {
+            "type": "string",
+            "title": "description"
+          },
+          "rarity": {
+            "type": "string",
+            "title": "rarity"
+          },
+          "kind": {
+            "type": "string",
+            "title": "kind"
+          },
+          "iconPath": {
+            "type": "string",
+            "title": "icon_path"
+          },
+          "points": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "title": "points",
+            "format": "int64"
+          },
+          "displayOnly": {
+            "type": "boolean",
+            "title": "display_only"
+          },
+          "sourceVersion": {
+            "type": "integer",
+            "title": "source_version",
+            "format": "int32"
+          }
+        },
+        "title": "CatalogProduct",
+        "additionalProperties": false
+      },
+      "product.v1.GetCatalogProductRequest": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string",
+            "title": "revision"
+          },
+          "listingId": {
+            "type": "string",
+            "title": "listing_id"
+          }
+        },
+        "title": "GetCatalogProductRequest",
+        "additionalProperties": false
+      },
+      "product.v1.GetCatalogProductResponse": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string",
+            "title": "revision"
+          },
+          "product": {
+            "title": "product",
+            "$ref": "#/components/schemas/product.v1.CatalogProduct"
+          }
+        },
+        "title": "GetCatalogProductResponse",
+        "additionalProperties": false
       },
       "product.v1.GetProductDetailRequest": {
         "type": "object",
@@ -220,6 +495,90 @@
         ],
         "additionalProperties": false,
         "description": "商品详情响应"
+      },
+      "product.v1.ListCatalogCategoriesRequest": {
+        "type": "object",
+        "title": "ListCatalogCategoriesRequest",
+        "additionalProperties": false,
+        "description": "Revision IDs pin a published snapshot. Unpublished candidates never become readable."
+      },
+      "product.v1.ListCatalogCategoriesResponse": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string",
+            "title": "revision"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/product.v1.CatalogCategory"
+            },
+            "title": "categories"
+          }
+        },
+        "title": "ListCatalogCategoriesResponse",
+        "additionalProperties": false
+      },
+      "product.v1.ListCatalogProductsRequest": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string",
+            "title": "revision"
+          },
+          "group": {
+            "type": "string",
+            "title": "group"
+          },
+          "categoryCode": {
+            "type": "string",
+            "title": "category_code"
+          },
+          "query": {
+            "type": "string",
+            "title": "query"
+          },
+          "sort": {
+            "type": "string",
+            "title": "sort"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "offset",
+            "format": "int32"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "format": "int32"
+          }
+        },
+        "title": "ListCatalogProductsRequest",
+        "additionalProperties": false
+      },
+      "product.v1.ListCatalogProductsResponse": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string",
+            "title": "revision"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/product.v1.CatalogProduct"
+            },
+            "title": "products"
+          },
+          "total": {
+            "type": "integer",
+            "title": "total",
+            "format": "int32"
+          }
+        },
+        "title": "ListCatalogProductsResponse",
+        "additionalProperties": false
       },
       "product.v1.ProductSku": {
         "type": "object",
@@ -442,7 +801,7 @@
   "tags": [
     {
       "name": "product.v1.ProductService",
-      "description": "商品服务：读取商品（SPU/SKU）详情。\n\n 当前只有一个读接口，写侧（商品创建/改价）尚未开放。"
+      "description": "商品服务：读取商品（SPU/SKU）详情。\n\n 既有人民币 SPU 详情与公开积分目录分别建模；不开放写接口。"
     }
   ]
 }

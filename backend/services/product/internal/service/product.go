@@ -18,15 +18,16 @@ import (
 
 // ProductService 实现 Connect 服务
 type ProductService struct {
-	uc *biz.ProductUseCase
+	uc         *biz.ProductUseCase
+	storefront biz.StorefrontReader
 }
 
 // 显式接口检查
 var _ productv1connect.ProductServiceHandler = (*ProductService)(nil)
 
-func NewProductService(uc *biz.ProductUseCase) productv1connect.ProductServiceHandler {
+func NewProductService(uc *biz.ProductUseCase, storefront biz.StorefrontReader) productv1connect.ProductServiceHandler {
 	return &ProductService{
-		uc: uc,
+		uc: uc, storefront: storefront,
 	}
 }
 
