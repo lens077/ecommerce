@@ -41,6 +41,8 @@ func (s *ProductService) revision(ctx context.Context, requested string) (uuid.U
 	}
 	return rev, nil
 }
+
+// ListCatalogCategories returns public categories and the active revision used to read them.
 func (s *ProductService) ListCatalogCategories(ctx context.Context, _ *v1.ListCatalogCategoriesRequest) (*v1.ListCatalogCategoriesResponse, error) {
 	rev, err := s.revision(ctx, "")
 	if err != nil {
@@ -59,6 +61,8 @@ func (s *ProductService) ListCatalogCategories(ctx context.Context, _ *v1.ListCa
 func catalogProto(v biz.StorefrontProduct) *v1.CatalogProduct {
 	return &v1.CatalogProduct{ListingId: v.ID.String(), CategoryCode: v.Category, GameCode: v.GameCode, Name: v.Name, Description: v.Description, Rarity: v.Rarity, Kind: v.Kind, IconPath: v.Icon, Points: v.Points, DisplayOnly: v.DisplayOnly, SourceVersion: v.SourceVersion}
 }
+
+// ListCatalogProducts validates the requested filters and pages listings at the active revision.
 func (s *ProductService) ListCatalogProducts(ctx context.Context, q *v1.ListCatalogProductsRequest) (*v1.ListCatalogProductsResponse, error) {
 	limit := q.Limit
 	if limit == 0 {
@@ -83,6 +87,8 @@ func (s *ProductService) ListCatalogProducts(ctx context.Context, q *v1.ListCata
 	}
 	return out, nil
 }
+
+// GetCatalogProduct reads a listing by UUID and rejects a stale revision if one was supplied.
 func (s *ProductService) GetCatalogProduct(ctx context.Context, q *v1.GetCatalogProductRequest) (*v1.GetCatalogProductResponse, error) {
 	id, err := uuid.Parse(q.ListingId)
 	if err != nil || id.String() != q.ListingId {

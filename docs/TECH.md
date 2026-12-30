@@ -340,6 +340,8 @@ spec:
 
 ### 5.3 Catalog Service（商品目录域）
 
+**已实现的自营商品浏览契约**：Product 服务通过 `ListCatalogCategories`、`ListCatalogProducts` 和 `GetCatalogProduct` 提供已发布目录。分类响应带版本，列表和详情可携带该版本；目录切换后，旧版本请求返回 `FailedPrecondition`，客户端须刷新。目录未发布返回 `Unavailable`，不是空目录。商品沿用源 listing UUID 和整数积分，不从积分推算人民币价格，也不以商家、店铺或 SKU 作为浏览前提。以下领域蓝图中的多商家售卖模型不是这三个只读接口的依赖。
+
 **核心职责**：管理商品本体、SKU、价格、上架状态，并提供搜索投影的源头数据。商品目录是相对稳定的读多写少域。
 
 **边界澄清**：
