@@ -91,6 +91,10 @@ python3 scripts/env-check.py --check  # 离线：工具要求生成区与源码�
 再跑 `scripts/verify-context-canary.sh`(门禁的元评测:注错断言它还会红,CI 每次 push 也跑,
 由来见 [`harness-framework/flywheel-audit.md`](../harness-framework/flywheel-audit.md))。
 
+日常后端开发可使用 `make -C backend air SVC=<service>`（单服务），详细配置与退出规则见
+[Go 工具链实时重载](../../docs/GO-TOOLCHAIN.md#调试现代化重构实时重载)。
+它仅用于缩短编码反馈环，不替代本文件的编译、静态检查和测试门禁，不加入 PR CI 或生产部署。
+
 ## 1. 编译与静态检查(后端最基本的锚点)
 
 ```bash

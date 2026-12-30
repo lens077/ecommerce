@@ -14,6 +14,8 @@ ARM64=linux/arm64
 AMD64=linux/amd64
 # 本地服务注册使用的 Consul 地址（consul.dev.test 从宿主机不通）
 CONSUL_ADDR_LOCAL ?= 192.168.3.120:8500
+DEV_SERVICE_NAME := user-identity
+AIR_SOURCE_CONFIG ?= $(USER_SOURCE_CONFIG)
 USER_SOURCE_CONFIG ?= configs/source.dev.yaml
 
 # 本机 OTLP 凭据(仓库外, 0600): ~/.config/apikv/otel.mk 定义并 export
@@ -35,7 +37,7 @@ k8s-prod:
 
 .PHONY: dev
 dev:
-	SERVICE_NAME="user-identity" \
+	SERVICE_NAME="$(DEV_SERVICE_NAME)" \
 	CONSUL_ENABLED=false \
 	CONFIG_SOURCE_FILE=$(USER_SOURCE_CONFIG) \
 	CONSUL_ADDR=$(CONSUL_ADDR_LOCAL) \
@@ -44,7 +46,7 @@ dev:
 	go run cmd/server/main.go
 .PHONY: dev-consul
 dev-consul:
-	SERVICE_NAME="user-identity" \
+	SERVICE_NAME="$(DEV_SERVICE_NAME)" \
 	CONSUL_ENABLED=true \
 	CONFIG_SOURCE_FILE=$(USER_SOURCE_CONFIG) \
 	CONSUL_ADDR=$(CONSUL_ADDR_LOCAL) \
@@ -141,3 +143,5 @@ docker-deployx:
 .PHONY: docker-run
 docker-run:
 	docker compose up -d
+
+include ../../tools/air/service.mk
