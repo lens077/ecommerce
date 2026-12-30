@@ -1,0 +1,36 @@
+name: Web security branch validation
+on:
+  push:
+    branches: [ci/web-security-20261231]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "26"
+      - name: Build and exercise the release gate
+        shell: bash
+        run: |
+          cd frontend
+          npm install -g "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm --filter @ecommerce/consumer build
+          pnpm --filter @ecommerce/consumer-next build
+          python3 scripts/web-security-check.py artifact apps/consumer/dist
+          python3 scripts/web-security-check.py artifact apps/consumer-next/public
+          python3 scripts/web-security-check.py artifact apps/consumer-next/.next/static
+          cp apps/consumer/deploy/edgeone/edgeone.json apps/consumer/dist/
+          python3 scripts/web-security-check.py artifact apps/consumer/dist --platform edgeone
+          canary="$(mktemp -d)"
+          trap 'rm -rf "$canary"' EXIT
+          printf 'fixture\n' > "$canary/.env"
+          rc=0
+          python3 scripts/web-security-check.py artifact "$canary" || rc=$?
+          test "$rc" -eq 1
