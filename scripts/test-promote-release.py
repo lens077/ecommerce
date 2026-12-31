@@ -53,6 +53,20 @@ class ReleaseTests(unittest.TestCase):
                 self.assertIsNotNone(match)
                 self.assertEqual(match.group(1), required)
 
+        # Local Makefiles explicitly override Dockerfile GO_IMAGE; a stale override
+        # would reproduce the same failure for local dev/release even after the CI fix.
+        for service in promote.inventory():
+            path = promote.ROOT / 'backend/services' / service / 'Makefile'
+            match = re.search(r"^GOIMAGE \?= golang:(\d+\.\d+\.\d+)-alpine[\d.]+$",
+                              path.read_text(), re.MULTILINE)
+            with self.subTest(makefile=path):
+                self.assertIsNotNone(match)
+                self.assertEqual(match.group(1), required)
+        gitlab = (promote.ROOT / '.gitlab-ci.yml').read_text()
+        self.assertRegex(gitlab, rf"(?m)^  image: golang:{re.escape(required)}$")
+        okteto = (promote.ROOT / 'backend/okteto.yaml').read_text()
+        self.assertRegex(okteto, rf"(?m)^    image: golang:{re.escape(required)}$")
+
     def test_release_build_matrix_matches_promotable_local_services(self):
         workflow = (promote.ROOT / '.github/workflows/backend.yml').read_text()
         query = re.search(r"ALL_SERVICES=\$\(yq -r '([^']+)' \.service-matrix\.yaml\)", workflow)

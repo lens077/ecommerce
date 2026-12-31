@@ -105,10 +105,10 @@ gitleaks:
 # GitHub 代理 → 直连,每层校验钉死的 SHA-256;集群直连 GitHub 约 10 KB/s,原 install.sh 连续三次 curl 56。
 backend-gate:
   stage: test
-  # 2026-11-26 起钉 patch 版本:go.mod 的 go 指令是 1.27.4,而浮动的 1.27 tag 在缓存了旧镜像的
-  # runner 上可能是 1.27.0-1.27.3,`go build` 会直接报 "go.mod requires go >= 1.27.4"。
+  # 2026-11-26 起钉 patch 版本:go.mod 的 go 指令是 1.27.5,而浮动的 1.27 tag 在缓存了旧镜像的
+  # runner 上可能是 1.27.0-1.27.4,`go build` 会直接报 "go.mod requires go >= 1.27.5"。
   # GH 侧读 go-version-file(backend/go.mod),两边现在装的是同一 patch。
-  image: golang:1.27.4
+  image: golang:1.27.5
   variables:
     KUBERNETES_MEMORY_REQUEST: "1Gi"
     KUBERNETES_MEMORY_LIMIT: "1Gi"

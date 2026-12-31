@@ -6,7 +6,7 @@
 > - 测试写不写、写在哪层 → [`context/team/go-testing.md`](../context/team/go-testing.md)
 > - 测试环境与数据准备 → [`docs/TESTING.md`](TESTING.md)
 >
-> 来源：Alex Edwards《An Overview of Go's Tooling: Version 2》的完整中文译文（Tony Bai，2026-11-25；原文 2026-11-24）。示例基线是 Go 1.27.x，本仓 [`backend/go.mod`](../backend/go.mod) 声明 `go 1.27.0`。
+> 来源：Alex Edwards《An Overview of Go's Tooling: Version 2》的完整中文译文（Tony Bai，2026-11-25；原文 2026-11-24）。示例基线是 Go 1.27.x，本仓 [`backend/go.mod`](../backend/go.mod) 声明 `go 1.27.5`。
 > 原文的视频、截图与课程推广已删，只留命令与判断；完整论证看原文。
 >
 > ⚠️ 这是**速查，不是规则**。仓库该跑什么由 CI 与脚本决定，最后一章给出现状查法。
@@ -393,7 +393,7 @@ $ GORACE="log_path=/tmp/race" /tmp/foo
 | Go 1.24 | 模块工具依赖：`go get -tool` + `go tool` + `go.mod` 的 `tool` 指令 |
 | Go 1.25 | `go doc -http` 本地文档服务器 |
 | Go 1.26 | `go fix` 重建，接管 `modernize` 全部分析器 |
-| 原文基线 | Go 1.27.x（本仓 `go 1.27.4`，GitLab 镜像同 patch） |
+| 原文基线 | Go 1.27.x（本仓 `go 1.27.5`，GitLab 镜像同 patch） |
 
 ## 九、容易踩的十个点
 
