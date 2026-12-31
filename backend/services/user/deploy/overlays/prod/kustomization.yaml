@@ -14,7 +14,7 @@
   }],
   images: [{
     name: "ccr.ccs.tencentyun.com/sumery/user",
-    newTag: "1.8.1",
-    digest: "sha256:e21839736538c604e281dcfda13d960143351049271cc5227f410f9afb2512fd",
+    newTag: "1.8.8",
+    digest: "sha256:42adb0471c91f4b0797493f1472aa4a16901a918161ee2d79f80fd6fd330e632",
   }],
 }
