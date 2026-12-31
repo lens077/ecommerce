@@ -865,7 +865,9 @@ cfg.GetServiceAddr("inventory-service") // 从 K8s DNS 解析
 
 ### 11.1 当前技术栈（保留）
 
-`consumer-next` 的中英文首页静态生成页面骨架，游戏商城界面读取本地只读的 PalCommerce 历史商城快照；游戏资料库读取原始物品和帕鲁资料，两者在界面上独立切换。商城快照保留原分组、有效分类及隐藏规则，以原积分口径展示，不接入兑换、支付、身份绑定或发货。详情页沿用服务端商品读取、元数据及现有水合边界。可运行入口、数据口径和本地回归范围见 [Next 应用说明](../frontend/apps/consumer-next/README.md)。
+`consumer-next` 中英文首页静态生成页面骨架；商城通过同源 `/[lang]/catalog-api/{categories,products,product}` 读取 Product 服务发布的只读目录，原积分及目录版本语义见 [自营积分目录](design/platform/published-catalog.md)。独立游戏资料库仍读取本地原始物品和帕鲁资料；目录不接入兑换、支付、身份绑定或发货。
+
+目录 API 的匿名 unary JSON 上游调用使用 Node fetch-based Connect transport，由运行时按实际字节生成 `Content-Length`。网关请求边界守门拒绝 chunked/不确定长度请求；不伪造长度、不放宽策略，并保持匿名 scope、5 秒超时、原错误映射。原商品详情 SSR transport 独立保留。回归命令：在 `frontend/apps/consumer-next` 执行 `pnpm verify:catalog-boundary`；已构建 standalone 后可用 `CATALOG_BOUNDARY_STANDALONE=1 pnpm verify:catalog-boundary` 在本机严格网关替身上验证三 RPC、UTF-8 搜索/分页、详情、错误和超时。
 
 - **构建**：vite-plus（`vp`）
 - **API 通信**：Connect Query ES + Connect Web
