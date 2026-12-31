@@ -7,8 +7,8 @@
   ],
   images: [{
     name: "ccr.ccs.tencentyun.com/sumery/consumer-next",
-    newTag: "1.8.5",
-    digest: "sha256:c4d5b70512e37e886201c61b3f484621fa11c25c3a97c6420c1e54887f868dea",
+    newTag: "1.7.13",
+    digest: "sha256:a792ff5092c334e1f8d057363c5103cfb083c4fcff0c1e8cef6cc5523068958c",
   }],
   patches: [{
     target: {
