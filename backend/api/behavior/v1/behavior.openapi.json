@@ -5,7 +5,8 @@
     "contact": {
       "name": "ecommerce"
     },
-    "title": "behavior.v1"
+    "title": "behavior.v1",
+    "description": "API documentation for behavior.v1"
   },
   "servers": [
     {
@@ -18,65 +19,6 @@
     }
   ],
   "paths": {
-    "/behavior.v1.BehaviorService/Track": {
-      "post": {
-        "tags": [
-          "behavior.v1.BehaviorService"
-        ],
-        "summary": "Track",
-        "description": "Track 批量上报行为事件。\n 前端离开页面时用 navigator.sendBeacon 以 Connect JSON 直接打这个方法,\n 所以请求体必须是自包含的(不依赖自定义请求头)。",
-        "operationId": "behavior.v1.BehaviorService.Track",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            }
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/behavior.v1.TrackRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/behavior.v1.TrackResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/behavior.v1.BehaviorService/Recommend": {
       "post": {
         "tags": [
@@ -89,17 +31,20 @@
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -148,17 +93,20 @@
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -194,32 +142,79 @@
           }
         }
       }
+    },
+    "/behavior.v1.BehaviorService/Track": {
+      "post": {
+        "tags": [
+          "behavior.v1.BehaviorService"
+        ],
+        "summary": "Track",
+        "description": "Track 批量上报行为事件。\n 前端离开页面时用 navigator.sendBeacon 以 Connect JSON 直接打这个方法,\n 所以请求体必须是自包含的(不依赖自定义请求头)。",
+        "operationId": "behavior.v1.BehaviorService.Track",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/behavior.v1.TrackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/behavior.v1.TrackResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
-      "behavior.v1.EventType": {
-        "type": "string",
-        "title": "EventType",
-        "enum": [
-          "EVENT_TYPE_UNSPECIFIED",
-          "EVENT_TYPE_IMPRESSION",
-          "EVENT_TYPE_READ",
-          "EVENT_TYPE_DWELL",
-          "EVENT_TYPE_CART",
-          "EVENT_TYPE_FAVORITE",
-          "EVENT_TYPE_PURCHASE",
-          "EVENT_TYPE_DISLIKE"
-        ],
-        "description": "EventType 与 gorse config.toml 的 feedback 类型一一对应。\n 改这里的同时必须同步改 [recommend.data_source] 的\n positive_feedback_types / read_feedback_types,否则信号会被 gorse 静默忽略。"
-      },
       "behavior.v1.Event": {
         "type": "object",
         "properties": {
           "type": {
             "not": {
               "enum": [
-                0
+                "EVENT_TYPE_UNSPECIFIED"
               ]
             },
             "title": "type",
@@ -236,17 +231,15 @@
             "type": "number",
             "title": "value",
             "maximum": 86400,
+            "minimum": 0,
             "format": "double",
-            "description": "事件强度: dwell 为停留秒数,其余事件恒为 1"
+            "description": "事件强度: dwell 为停留秒数,其余事件恒为 1\ndouble.finite = true\n"
           },
           "tsMs": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "ts_ms",
             "format": "int64",
-            "description": "客户端事件时间(毫秒)。服务端会与自己的时钟比对,偏移过大的按接收时间纠正。"
+            "description": "客户端事件时间(毫秒)。服务端会与自己的时钟比对,偏移过大的按接收时间纠正。\nint64.gte = 0\n"
           },
           "source": {
             "type": "string",
@@ -257,6 +250,21 @@
         },
         "title": "Event",
         "additionalProperties": false
+      },
+      "behavior.v1.EventType": {
+        "type": "string",
+        "title": "EventType",
+        "enum": [
+          "EVENT_TYPE_UNSPECIFIED",
+          "EVENT_TYPE_IMPRESSION",
+          "EVENT_TYPE_READ",
+          "EVENT_TYPE_DWELL",
+          "EVENT_TYPE_CART",
+          "EVENT_TYPE_FAVORITE",
+          "EVENT_TYPE_PURCHASE",
+          "EVENT_TYPE_DISLIKE"
+        ],
+        "description": "EventType 与 gorse config.toml 的 feedback 类型一一对应。\n 改这里的同时必须同步改 [recommend.data_source] 的\n positive_feedback_types / read_feedback_types,否则信号会被 gorse 静默忽略。"
       },
       "behavior.v1.RecommendItem": {
         "type": "object",
@@ -270,7 +278,8 @@
           "score": {
             "type": "number",
             "title": "score",
-            "format": "double"
+            "format": "double",
+            "description": "double.finite = true\n"
           }
         },
         "title": "RecommendItem",
@@ -293,12 +302,14 @@
           "n": {
             "type": "integer",
             "title": "n",
-            "maximum": 100
+            "maximum": 100,
+            "minimum": 0
           },
           "offset": {
             "type": "integer",
             "title": "offset",
-            "maximum": 10000
+            "maximum": 10000,
+            "minimum": 0
           },
           "sessionEvents": {
             "type": "array",
@@ -356,7 +367,8 @@
           "n": {
             "type": "integer",
             "title": "n",
-            "maximum": 100
+            "maximum": 100,
+            "minimum": 0
           }
         },
         "title": "SimilarItemsRequest",
@@ -410,29 +422,34 @@
           "accepted": {
             "type": "integer",
             "title": "accepted",
-            "maximum": 200
+            "maximum": 200,
+            "minimum": 0
           },
           "dropped": {
             "type": "integer",
             "title": "dropped",
-            "maximum": 200
+            "maximum": 200,
+            "minimum": 0
           }
         },
         "title": "TrackResponse",
         "additionalProperties": false,
-        "description": "accepted plus dropped must not exceed 200:\n```\nthis.accepted + this.dropped \u003c= 200\n```\n\n"
+        "description": "accepted plus dropped must not exceed 200\n"
       },
       "connect-protocol-version": {
         "type": "number",
-        "title": "Connect-Protocol-Version",
-        "enum": [
+        "examples": [
           1
         ],
+        "title": "Connect-Protocol-Version",
         "description": "Define the version of the Connect protocol",
         "const": 1
       },
       "connect-timeout-header": {
         "type": "number",
+        "examples": [
+          1000
+        ],
         "title": "Connect-Timeout-Ms",
         "description": "Define the timeout, in ms"
       },
@@ -468,31 +485,39 @@
             "type": "string",
             "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client."
           },
-          "detail": {
-            "$ref": "#/components/schemas/google.protobuf.Any"
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/connect.error_details.Any"
+            },
+            "description": "A list of messages that carry the error details. There is no limit on the number of messages."
           }
         },
         "title": "Connect Error",
         "additionalProperties": true,
         "description": "Error type returned by Connect: https://connectrpc.com/docs/go/errors/#http-representation"
       },
-      "google.protobuf.Any": {
+      "connect.error_details.Any": {
         "type": "object",
         "properties": {
           "type": {
-            "type": "string"
+            "type": "string",
+            "description": "A URL that acts as a globally unique identifier for the type of the serialized message. For example: `type.googleapis.com/google.rpc.ErrorInfo`."
           },
           "value": {
             "type": "string",
-            "format": "binary"
+            "format": "byte",
+            "description": "The Protobuf message, serialized as bytes and base64-encoded. The specific message type is identified by the `type` field."
           },
           "debug": {
             "type": "object",
-            "additionalProperties": true
+            "title": "Debug",
+            "additionalProperties": true,
+            "description": "Deserialized error detail payload. The 'type' field indicates the schema. This field is for easier debugging and should not be relied upon for application logic."
           }
         },
         "additionalProperties": true,
-        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message."
+        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message, with an additional debug field for ConnectRPC error details."
       }
     }
   },

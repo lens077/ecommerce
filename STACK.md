@@ -112,24 +112,24 @@ ecommerce/
 |---|---|---|
 | 语言 | Go | 以 `backend/go.mod` 的 `go` 指令为准（backend 与 control-tower 同版）。版本号不再复制进本表——2026-08-30 `bab09e2` 起以机器可读文件为单一真相源 |
 | 构建镜像 | `golang:<ver>-alpine<ver>` | 以各服务 `Makefile` 的 `GOIMAGE`（= Dockerfile `ARG GO_IMAGE` 默认值）为准，与 `go.mod` 同步升级；CI 不传 `GO_IMAGE` build-arg，Dockerfile 默认值就是发布镜像的真实编译工具链 |
-| 运行基底 | Alpine（+ `libc6-compat`，非 root `appuser` uid/gid 1000） | **`alpine:3.24`**，10 个 Dockerfile 全部一致。⚠️ 2026-08-29 前是 `alpine:3.22`、比构建镜像落后两个小版本且**无人记录**；因签名前已接入 Trivy 门禁（只阻断**可修复** CVE），旧基底会直接抬高发版被拦的概率，故对齐并纳入本表 |
-| RPC 框架 | `connectrpc.com/connect` | v1.20.0 |
+| 运行基底 | Alpine（+ `libc6-compat`，非 root `appuser` uid/gid 1000） | **`alpine:3.25.1`**，10 个 Dockerfile 全部一致。⚠️ 2026-08-29 前是 `alpine:3.22`、比构建镜像落后两个小版本且**无人记录**；因签名前已接入 Trivy 门禁（只阻断**可修复** CVE），旧基底会直接抬高发版被拦的概率，故对齐并纳入本表 |
+| RPC 框架 | `connectrpc.com/connect/v2` | 版本以 `backend/go.mod` 为准；保留必要的 v1 传递依赖 |
 | 传输 | Connect、gRPC、gRPC-Web 兼容；服务间与网关-后端统一 ConnectRPC over HTTP/2（H2C） | 按 [`docs/TECH.md`](docs/TECH.md) 红线**严禁降级 HTTP/1.1**；存量 h2c 端仍能受理 HTTP/1.1，仅限本地调试，不得作为服务间通道 |
 | IDL | Protobuf 3 + Buf CLI | `google.golang.org/protobuf` v1.36.12 |
-| 参数校验 | Protovalidate + `connectrpc.com/validate` 拦截器 | v1.3.0 / v0.6.0 |
+| 参数校验 | Protovalidate + `connectrpc.com/validate` 拦截器 | 以 `backend/go.mod` 为准 |
 | 依赖注入 | `go.uber.org/fx` | v1.24.0 |
-| 日志 | `go-connect-kit/log` + `go.uber.org/zap` | kit v0.4.2 / zap v1.28.0；OTel bridge 由 kit 封装 |
-| DB 驱动 | `jackc/pgx/v5` + `exaring/otelpgx` | v5.10.0 / v0.11.1 |
-| SQL 与迁移 | sqlc + goose | pgx/v5 driver / goose v3.27.3 |
-| Redis 协议客户端 | `redis/go-redis/v9` + `go-connect-kit/otel` | go-redis v9.22.0；redisotel 初始化由 kit 封装 |
-| 搜索客户端 | `go-elasticsearch/v9` + `elastic-transport-go/v8` | v9.4.3 / v8.9.0；search 服务经单 provider 的 `SearchCatalog` 深度模块边界返回项目 DTO，`backend/go.mod` 已无 Meilisearch 客户端；2026-09-03 已完成运行时切流 |
+| 日志 | `go-connect-kit/log` + `go.uber.org/zap` | 以 `backend/go.mod` 为准；OTel bridge 由 kit 封装 |
+| DB 驱动 | `jackc/pgx/v5` + `exaring/otelpgx` | 以 `backend/go.mod` 为准 |
+| SQL 与迁移 | sqlc + goose | pgx/v5 driver / goose（版本以 `backend/go.mod` 为准） |
+| Redis 协议客户端 | `redis/go-redis/v9` + `go-connect-kit/otel` | 版本以 `backend/go.mod` 为准；redisotel 初始化由 kit 封装 |
+| 搜索客户端 | `go-elasticsearch/v9` + `elastic-transport-go/v8` | 版本以 `backend/go.mod` 为准；search 服务经单 provider 的 `SearchCatalog` 深度模块边界返回项目 DTO，`backend/go.mod` 已无 Meilisearch 客户端；2026-09-03 已完成运行时切流 |
 | 消息客户端 | 领域事件客户端尚未接入 | `backend/go.mod` 已无 `nats.go`。领域事件主干定稿为外部 Kafka，未来消费者使用 `franz-go`；搜索行投影由 Kafka Connect 搬运，不进入业务服务进程 |
 | 注册发现 | Kubernetes Service + CoreDNS（目标与业务当前路径） | `backend/pkg/registryconfig` 仍保留 Consul adapter；业务运行时由 `CONSUL_ENABLED=false` 关闭，Consul 只作为迁移/管理遗留组件，不能当作当前 Bootstrap 来源 |
-| 配置 | `go-connect-kit/config` + `control-tower/sdk/configsource` | kit v0.4.2 / control-tower v0.1.4；服务只保留 Bootstrap adapter |
+| 配置 | `go-connect-kit/config` + `control-tower/sdk/configsource` | 版本以 `backend/go.mod` 为准；服务只保留 Bootstrap adapter |
 | 支付 | `smartwalle/alipay/v3` | v3.2.29 |
 | 金额 | `shopspring/decimal` | v1.4.0；新 proto 优先 `int64` 分或 decimal 字符串 |
 | 配置解析 | `go-connect-kit/config` | kit 内封装 Viper + mapstructure；默认拒绝未知字段并执行 Protovalidate |
-| 可观测性 | `go-connect-kit/otel`，trace/metric/log 走 OTLP-HTTP | kit v0.4.2 / OTel SDK v1.46.0，log v0.21.0 |
+| 可观测性 | `go-connect-kit/otel`，trace/metric/log 走 OTLP-HTTP | Kit、OTel API/SDK、log exporter 版本以 `backend/go.mod` 为准；资源语义 Schema 与已选 SDK 必须匹配，发布前验证真实服务启动 |
 | 测试 | `stretchr/testify` | v1.12.1 |
 | CORS | `rs/cors` + `connectrpc.com/cors` | v1.11.1 / v0.1.0 |
 | 推荐引擎 | Gorse，自写 `backend/pkg/gorse` client | 外部服务，非进程内库 |

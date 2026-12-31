@@ -68,8 +68,16 @@ func TestGetCart_MapsErrorsToRPCCodes(t *testing.T) {
 			if got := connect.CodeOf(err); got != tt.want {
 				t.Fatalf("code = %v, want %v (err=%v)", got, tt.want, err)
 			}
-			if tt.err != nil && !errors.Is(err, tt.err) {
-				t.Fatalf("errors.Is 链被切断: %v", err)
+			if tt.err != nil {
+				// Connect v2.2 in-process transport now matches the wire:
+				// server-local causes are not serialized to RPC clients.
+				var remote *connect.Error
+				if !errors.As(err, &remote) || !remote.IsRemote() || remote.Message() != tt.err.Error() || errors.Unwrap(remote) != nil {
+					t.Fatalf("unexpected remote error boundary: %v", err)
+				}
+				if local := cartError(tt.err); !errors.Is(local, tt.err) || connect.CodeOf(local) != tt.want {
+					t.Fatalf("server error cause or code lost: %v", local)
+				}
 			}
 		})
 	}

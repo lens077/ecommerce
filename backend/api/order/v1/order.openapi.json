@@ -5,7 +5,8 @@
     "contact": {
       "name": "ecommerce"
     },
-    "title": "order.v1"
+    "title": "order.v1",
+    "description": "API documentation for order.v1"
   },
   "servers": [
     {
@@ -18,88 +19,32 @@
     }
   ],
   "paths": {
-    "/order.v1.orderService/CreateOrder": {
-      "post": {
-        "tags": [
-          "order.v1.orderService"
-        ],
-        "summary": "CreateOrder",
-        "description": "CreateOrder 按用户勾选的购物车项生成订单。\n\n 属 guest_paths：访客也能下单，身份由网关注入的 x-md-global-user-id 决定\n （访客则该头为匿名标识）。",
-        "operationId": "order.v1.orderService.CreateOrder",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            }
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/order.v1.CreateOrderRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/order.v1.CreateOrderResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/order.v1.orderService/CompleteOrder": {
       "post": {
         "tags": [
           "order.v1.orderService"
         ],
-        "summary": "CompleteOrder",
-        "description": "CompleteOrder 标记订单完成，返回订单快照。\n\n 幂等：同一 orderNo 重复调用返回同一份订单，不会重复推进状态",
+        "summary": "CompleteOrder 标记订单完成，返回订单快照。",
+        "description": "幂等：同一 orderNo 重复调用返回同一份订单，不会重复推进状态",
         "operationId": "order.v1.orderService.CompleteOrder",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -135,10 +80,155 @@
           }
         }
       }
+    },
+    "/order.v1.orderService/CreateOrder": {
+      "post": {
+        "tags": [
+          "order.v1.orderService"
+        ],
+        "summary": "CreateOrder 按用户勾选的购物车项生成订单。",
+        "description": "属 guest_paths：访客也能下单，身份由网关注入的 x-md-global-user-id 决定\n （访客则该头为匿名标识）。",
+        "operationId": "order.v1.orderService.CreateOrder",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/order.v1.CreateOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/order.v1.CreateOrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "connect-protocol-version": {
+        "type": "number",
+        "examples": [
+          1
+        ],
+        "title": "Connect-Protocol-Version",
+        "description": "Define the version of the Connect protocol",
+        "const": 1
+      },
+      "connect-timeout-header": {
+        "type": "number",
+        "examples": [
+          1000
+        ],
+        "title": "Connect-Timeout-Ms",
+        "description": "Define the timeout, in ms"
+      },
+      "connect.error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "examples": [
+              "not_found"
+            ],
+            "enum": [
+              "canceled",
+              "unknown",
+              "invalid_argument",
+              "deadline_exceeded",
+              "not_found",
+              "already_exists",
+              "permission_denied",
+              "resource_exhausted",
+              "failed_precondition",
+              "aborted",
+              "out_of_range",
+              "unimplemented",
+              "internal",
+              "unavailable",
+              "data_loss",
+              "unauthenticated"
+            ],
+            "description": "The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code]."
+          },
+          "message": {
+            "type": "string",
+            "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client."
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/connect.error_details.Any"
+            },
+            "description": "A list of messages that carry the error details. There is no limit on the number of messages."
+          }
+        },
+        "title": "Connect Error",
+        "additionalProperties": true,
+        "description": "Error type returned by Connect: https://connectrpc.com/docs/go/errors/#http-representation"
+      },
+      "connect.error_details.Any": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URL that acts as a globally unique identifier for the type of the serialized message. For example: `type.googleapis.com/google.rpc.ErrorInfo`."
+          },
+          "value": {
+            "type": "string",
+            "format": "byte",
+            "description": "The Protobuf message, serialized as bytes and base64-encoded. The specific message type is identified by the `type` field."
+          },
+          "debug": {
+            "type": "object",
+            "title": "Debug",
+            "additionalProperties": true,
+            "description": "Deserialized error detail payload. The 'type' field indicates the schema. This field is for easier debugging and should not be relied upon for application logic."
+          }
+        },
+        "additionalProperties": true,
+        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message, with an additional debug field for ConnectRPC error details."
+      },
       "order.v1.CompleteOrderRequest": {
         "type": "object",
         "properties": {
@@ -176,15 +266,9 @@
           "CartItemIds": {
             "type": "array",
             "items": {
-              "exclusiveMinimum": 0,
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "string",
               "format": "int64",
-              "maxItems": 100,
-              "minItems": 1,
-              "uniqueItems": true
+              "description": "int64.gt = 0\n"
             },
             "title": "CartItemIds",
             "maxItems": 100,
@@ -220,78 +304,6 @@
         "title": "Order",
         "additionalProperties": false,
         "description": "订单。字段待随 order 域实现补齐，当前是空占位"
-      },
-      "connect-protocol-version": {
-        "type": "number",
-        "title": "Connect-Protocol-Version",
-        "enum": [
-          1
-        ],
-        "description": "Define the version of the Connect protocol",
-        "const": 1
-      },
-      "connect-timeout-header": {
-        "type": "number",
-        "title": "Connect-Timeout-Ms",
-        "description": "Define the timeout, in ms"
-      },
-      "connect.error": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "examples": [
-              "not_found"
-            ],
-            "enum": [
-              "canceled",
-              "unknown",
-              "invalid_argument",
-              "deadline_exceeded",
-              "not_found",
-              "already_exists",
-              "permission_denied",
-              "resource_exhausted",
-              "failed_precondition",
-              "aborted",
-              "out_of_range",
-              "unimplemented",
-              "internal",
-              "unavailable",
-              "data_loss",
-              "unauthenticated"
-            ],
-            "description": "The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code]."
-          },
-          "message": {
-            "type": "string",
-            "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client."
-          },
-          "detail": {
-            "$ref": "#/components/schemas/google.protobuf.Any"
-          }
-        },
-        "title": "Connect Error",
-        "additionalProperties": true,
-        "description": "Error type returned by Connect: https://connectrpc.com/docs/go/errors/#http-representation"
-      },
-      "google.protobuf.Any": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string"
-          },
-          "value": {
-            "type": "string",
-            "format": "binary"
-          },
-          "debug": {
-            "type": "object",
-            "additionalProperties": true
-          }
-        },
-        "additionalProperties": true,
-        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message."
       }
     }
   },

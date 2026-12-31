@@ -5,7 +5,7 @@
 #
 # 用本地插件而不是 remote: buf.build/bufbuild/protoschema-jsonschema——
 # 连续跑 10 个服务会触发 BSR 限流(resource_exhausted)。本地安装：
-#   go install github.com/bufbuild/protoschema-plugins/cmd/protoc-gen-jsonschema@latest
+#   go install github.com/bufbuild/protoschema-plugins/cmd/protoc-gen-jsonschema@v0.7.0
 version: v2
 plugins:
   - local: protoc-gen-jsonschema

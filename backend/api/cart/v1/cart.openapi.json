@@ -5,7 +5,8 @@
     "contact": {
       "name": "ecommerce"
     },
-    "title": "cart.v1"
+    "title": "cart.v1",
+    "description": "API documentation for cart.v1"
   },
   "servers": [
     {
@@ -18,88 +19,32 @@
     }
   ],
   "paths": {
-    "/cart.v1.CartService/GetCart": {
-      "post": {
-        "tags": [
-          "cart.v1.CartService"
-        ],
-        "summary": "GetCart",
-        "description": "GetCart 取当前用户的购物车全量内容。\n\n 属 guest_paths：访客也有购物车，身份由网关注入的 x-md-global-user-id 决定\n （访客则为匿名标识）。响应自带 cart_item_quantity，前端徽标不需要额外接口",
-        "operationId": "cart.v1.CartService.GetCart",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            }
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/cart.v1.GetCartRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/cart.v1.GetCartResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/cart.v1.CartService/AddProductToCart": {
       "post": {
         "tags": [
           "cart.v1.CartService"
         ],
-        "summary": "AddProductToCart",
-        "description": "AddProductToCart 加入或更新一个购物车项。\n\n 同一 (spu_id, sku_id, merchant_id) 已存在时是加数量，不是新增一行；\n 返回的 cart_item_id 即该行的真实 ID，前端下单要用",
+        "summary": "AddProductToCart 加入或更新一个购物车项。",
+        "description": "同一 (spu_id, sku_id, merchant_id) 已存在时是加数量，不是新增一行；\n 返回的 cart_item_id 即该行的真实 ID，前端下单要用",
         "operationId": "cart.v1.CartService.AddProductToCart",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -136,29 +81,94 @@
         }
       }
     },
+    "/cart.v1.CartService/GetCart": {
+      "post": {
+        "tags": [
+          "cart.v1.CartService"
+        ],
+        "summary": "GetCart 取当前用户的购物车全量内容。",
+        "description": "属 guest_paths：访客也有购物车，身份由网关注入的 x-md-global-user-id 决定\n （访客则为匿名标识）。响应自带 cart_item_quantity，前端徽标不需要额外接口",
+        "operationId": "cart.v1.CartService.GetCart",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cart.v1.GetCartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/cart.v1.GetCartResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/cart.v1.CartService/RemoveCartItem": {
       "post": {
         "tags": [
           "cart.v1.CartService"
         ],
-        "summary": "RemoveCartItem",
-        "description": "RemoveCartItem 批量移除购物车项。\n\n 四个数组按下标一一对应（同一项的三个 ID + 它的状态），长度必须相等，\n 该约束由 message 级 CEL 校验",
+        "summary": "RemoveCartItem 批量移除购物车项。",
+        "description": "四个数组按下标一一对应（同一项的三个 ID + 它的状态），长度必须相等，\n 该约束由 message 级 CEL 校验",
         "operationId": "cart.v1.CartService.RemoveCartItem",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -207,17 +217,20 @@
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -257,49 +270,20 @@
   },
   "components": {
     "schemas": {
-      "cart.v1.CartStatus": {
-        "type": "string",
-        "title": "CartStatus",
-        "enum": [
-          "CART_STATUS_UNKNOWN",
-          "CART_STATUS_ACTIVE",
-          "CART_STATUS_EXPIRED",
-          "CART_STATUS_DELETED"
-        ],
-        "description": "购物车项状态"
-      },
-      "google.protobuf.NullValue": {
-        "type": "string",
-        "title": "NullValue",
-        "enum": [
-          "NULL_VALUE"
-        ],
-        "description": "Represents a JSON `null`.\n\n `NullValue` is a sentinel, using an enum with only one value to represent\n the null value for the `Value` type union.\n\n A field of type `NullValue` with any value other than `0` is considered\n invalid. Most ProtoJSON serializers will emit a Value with a `null_value` set\n as a JSON `null` regardless of the integer value, and so will round trip to\n a `0` value."
-      },
       "cart.v1.AddProductToCartRequest": {
         "type": "object",
         "properties": {
           "spuId": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "spu_id",
-            "maximum": 9223372036854776000,
-            "minimum": 1,
             "format": "int64",
-            "description": "SPU ID"
+            "description": "SPU ID\nuint64.lte = 9223372036854775807\nuint64.gte = 1\n"
           },
           "skuId": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "sku_id",
-            "maximum": 9223372036854776000,
-            "minimum": 1,
             "format": "int64",
-            "description": "SKU ID"
+            "description": "SKU ID\nuint64.lte = 9223372036854775807\nuint64.gte = 1\n"
           },
           "merchantId": {
             "type": "string",
@@ -334,15 +318,10 @@
             "description": "SKU 名称快照"
           },
           "unitPriceCents": {
-            "exclusiveMinimum": 0,
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "unit_price_cents",
-            "maximum": 9999999999,
             "format": "int64",
-            "description": "单价（分）。存整数分而不是浮点元，避免累计误差"
+            "description": "单价（分）。存整数分而不是浮点元，避免累计误差\nint64.lte = 9999999999\nint64.gt = 0\n"
           },
           "skuAttributes": {
             "title": "sku_attributes",
@@ -359,7 +338,7 @@
           "status": {
             "title": "status",
             "description": "落库状态，调用方固定传 ACTIVE",
-            "const": 1,
+            "const": "CART_STATUS_ACTIVE",
             "$ref": "#/components/schemas/cart.v1.CartStatus"
           }
         },
@@ -377,18 +356,14 @@
             "type": "integer",
             "title": "cart_item_quantity",
             "maximum": 10000,
+            "minimum": 0,
             "description": "购物车商品总数量（加完后），用于刷新右上角徽标 购物车商品总数量"
           },
           "cartItemId": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "cart_item_id",
-            "maximum": 9223372036854776000,
-            "minimum": 1,
             "format": "int64",
-            "description": "新增/更新的购物车项ID（前端下单等场景需要真实ID） 新增/更新的购物车项ID（前端下单等场景需要真实ID）"
+            "description": "新增/更新的购物车项ID（前端下单等场景需要真实ID） 新增/更新的购物车项ID（前端下单等场景需要真实ID）\nuint64.lte = 9223372036854775807\nuint64.gte = 1\n"
           }
         },
         "title": "AddProductToCartResponse",
@@ -399,37 +374,22 @@
         "type": "object",
         "properties": {
           "cartItemId": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "cart_item_id",
-            "maximum": 9223372036854776000,
-            "minimum": 1,
             "format": "int64",
-            "description": "购物车商品记录ID 购物车商品记录ID"
+            "description": "购物车商品记录ID 购物车商品记录ID\nuint64.lte = 9223372036854775807\nuint64.gte = 1\n"
           },
           "spuId": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "spu_id",
-            "maximum": 9223372036854776000,
-            "minimum": 1,
             "format": "int64",
-            "description": "SPU ID"
+            "description": "SPU ID\nuint64.lte = 9223372036854775807\nuint64.gte = 1\n"
           },
           "skuId": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "sku_id",
-            "maximum": 9223372036854776000,
-            "minimum": 1,
             "format": "int64",
-            "description": "SKU ID"
+            "description": "SKU ID\nuint64.lte = 9223372036854775807\nuint64.gte = 1\n"
           },
           "merchantId": {
             "type": "string",
@@ -471,15 +431,10 @@
             "description": "SKU 名称快照"
           },
           "unitPriceCents": {
-            "exclusiveMinimum": 0,
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "unit_price_cents",
-            "maximum": 9999999999,
             "format": "int64",
-            "description": "单价（分）"
+            "description": "单价（分）\nint64.lte = 9999999999\nint64.gt = 0\n"
           },
           "skuAttributes": {
             "title": "sku_attributes",
@@ -506,6 +461,17 @@
         "additionalProperties": false,
         "description": "单个购物车项"
       },
+      "cart.v1.CartStatus": {
+        "type": "string",
+        "title": "CartStatus",
+        "enum": [
+          "CART_STATUS_UNKNOWN",
+          "CART_STATUS_ACTIVE",
+          "CART_STATUS_EXPIRED",
+          "CART_STATUS_DELETED"
+        ],
+        "description": "购物车项状态"
+      },
       "cart.v1.GetCartRequest": {
         "type": "object",
         "title": "GetCartRequest",
@@ -528,6 +494,7 @@
             "type": "integer",
             "title": "cart_item_quantity",
             "maximum": 10000,
+            "minimum": 0,
             "description": "购物车商品总数量 购物车商品总数量"
           },
           "isCartEmpty": {
@@ -549,14 +516,9 @@
           "spuIds": {
             "type": "array",
             "items": {
-              "exclusiveMinimum": 0,
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "string",
               "format": "int64",
-              "maxItems": 100,
-              "minItems": 1
+              "description": "int64.gt = 0\n"
             },
             "title": "spu_ids",
             "maxItems": 100,
@@ -566,14 +528,9 @@
           "skuIds": {
             "type": "array",
             "items": {
-              "exclusiveMinimum": 0,
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "string",
               "format": "int64",
-              "maxItems": 100,
-              "minItems": 1
+              "description": "int64.gt = 0\n"
             },
             "title": "sku_ids",
             "maxItems": 100,
@@ -584,9 +541,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "format": "uuid",
-              "maxItems": 100,
-              "minItems": 1
+              "format": "uuid"
             },
             "title": "merchant_ids",
             "maxItems": 100,
@@ -606,7 +561,7 @@
         },
         "title": "RemoveCartItemRequest",
         "additionalProperties": false,
-        "description": "移除购物车项请求。四个数组按下标一一对应，长度必须相等\nspu_ids, sku_ids, merchant_ids, and status must have equal lengths:\n```\nsize(this.spu_ids) == size(this.sku_ids) \u0026\u0026 size(this.spu_ids) == size(this.merchant_ids) \u0026\u0026 size(this.spu_ids) == size(this.status)\n```\n\n"
+        "description": "移除购物车项请求。四个数组按下标一一对应，长度必须相等\nspu_ids, sku_ids, merchant_ids, and status must have equal lengths\n"
       },
       "cart.v1.RemoveCartItemResponse": {
         "type": "object",
@@ -615,6 +570,7 @@
             "type": "integer",
             "title": "cart_item_quantity",
             "maximum": 10000,
+            "minimum": 0,
             "description": "删除后，购物车商品总数量（用于刷新右上角小红点） 删除后，购物车商品总数量（用于刷新右上角小红点）"
           },
           "isCartEmpty": {
@@ -631,26 +587,16 @@
         "type": "object",
         "properties": {
           "spuId": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "spu_id",
-            "maximum": 9223372036854776000,
-            "minimum": 1,
             "format": "int64",
-            "description": "SPU ID"
+            "description": "SPU ID\nuint64.lte = 9223372036854775807\nuint64.gte = 1\n"
           },
           "skuId": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "sku_id",
-            "maximum": 9223372036854776000,
-            "minimum": 1,
             "format": "int64",
-            "description": "SKU ID"
+            "description": "SKU ID\nuint64.lte = 9223372036854775807\nuint64.gte = 1\n"
           },
           "merchantId": {
             "type": "string",
@@ -662,6 +608,7 @@
             "type": "integer",
             "title": "quantity",
             "maximum": 999,
+            "minimum": 0,
             "description": "目标数量，如果为0则删除该商品项。上限 999 目标数量，如果为0则删除该商品项"
           }
         },
@@ -676,6 +623,7 @@
             "type": "integer",
             "title": "cart_item_quantity",
             "maximum": 10000,
+            "minimum": 0,
             "description": "更新后，购物车商品总数量（用于刷新右上角小红点） 更新后，购物车商品总数量（用于刷新右上角小红点）"
           }
         },
@@ -683,83 +631,20 @@
         "additionalProperties": false,
         "description": "修改数量响应"
       },
-      "google.protobuf.BoolValue": {
-        "type": "boolean",
-        "description": "Wrapper message for `bool`.\n\n The JSON representation for `BoolValue` is JSON `true` and `false`.\n\n Not recommended for use in new APIs, but still useful for legacy APIs and\n has no plan to be removed."
-      },
-      "google.protobuf.ListValue": {
-        "type": "object",
-        "properties": {
-          "values": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/google.protobuf.Value"
-            },
-            "title": "values",
-            "description": "Repeated field of dynamically typed values."
-          }
-        },
-        "title": "ListValue",
-        "additionalProperties": false,
-        "description": "Represents a JSON array."
-      },
-      "google.protobuf.Struct": {
-        "type": "object",
-        "additionalProperties": {
-          "$ref": "#/components/schemas/google.protobuf.Value"
-        },
-        "description": "Represents a JSON object.\n\n An unordered key-value map, intending to perfectly capture the semantics of a\n JSON object. This enables parsing any arbitrary JSON payload as a message\n field in ProtoJSON format.\n\n This follows RFC 8259 guidelines for interoperable JSON: notably this type\n cannot represent large Int64 values or `NaN`/`Infinity` numbers,\n since the JSON format generally does not support those values in its number\n type.\n\n If you do not intend to parse arbitrary JSON into your message, a custom\n typed message should be preferred instead of using this type."
-      },
-      "google.protobuf.Struct.FieldsEntry": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string",
-            "title": "key"
-          },
-          "value": {
-            "title": "value",
-            "$ref": "#/components/schemas/google.protobuf.Value"
-          }
-        },
-        "title": "FieldsEntry",
-        "additionalProperties": false
-      },
-      "google.protobuf.Value": {
-        "oneOf": [
-          {
-            "type": "null"
-          },
-          {
-            "type": "number"
-          },
-          {
-            "type": "string"
-          },
-          {
-            "type": "boolean"
-          },
-          {
-            "type": "array"
-          },
-          {
-            "type": "object",
-            "additionalProperties": true
-          }
-        ],
-        "description": "Represents a JSON value.\n\n `Value` represents a dynamically typed value which can be either\n null, a number, a string, a boolean, a recursive struct value, or a\n list of values. A producer of value is expected to set one of these\n variants. Absence of any variant is an invalid state."
-      },
       "connect-protocol-version": {
         "type": "number",
-        "title": "Connect-Protocol-Version",
-        "enum": [
+        "examples": [
           1
         ],
+        "title": "Connect-Protocol-Version",
         "description": "Define the version of the Connect protocol",
         "const": 1
       },
       "connect-timeout-header": {
         "type": "number",
+        "examples": [
+          1000
+        ],
         "title": "Connect-Timeout-Ms",
         "description": "Define the timeout, in ms"
       },
@@ -795,31 +680,89 @@
             "type": "string",
             "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client."
           },
-          "detail": {
-            "$ref": "#/components/schemas/google.protobuf.Any"
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/connect.error_details.Any"
+            },
+            "description": "A list of messages that carry the error details. There is no limit on the number of messages."
           }
         },
         "title": "Connect Error",
         "additionalProperties": true,
         "description": "Error type returned by Connect: https://connectrpc.com/docs/go/errors/#http-representation"
       },
-      "google.protobuf.Any": {
+      "connect.error_details.Any": {
         "type": "object",
         "properties": {
           "type": {
-            "type": "string"
+            "type": "string",
+            "description": "A URL that acts as a globally unique identifier for the type of the serialized message. For example: `type.googleapis.com/google.rpc.ErrorInfo`."
           },
           "value": {
             "type": "string",
-            "format": "binary"
+            "format": "byte",
+            "description": "The Protobuf message, serialized as bytes and base64-encoded. The specific message type is identified by the `type` field."
           },
           "debug": {
             "type": "object",
-            "additionalProperties": true
+            "title": "Debug",
+            "additionalProperties": true,
+            "description": "Deserialized error detail payload. The 'type' field indicates the schema. This field is for easier debugging and should not be relied upon for application logic."
           }
         },
         "additionalProperties": true,
-        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message."
+        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message, with an additional debug field for ConnectRPC error details."
+      },
+      "google.protobuf.BoolValue": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "A boolean value; `null` is also accepted."
+      },
+      "google.protobuf.ListValue": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/google.protobuf.Value"
+        },
+        "description": "A JSON array whose elements may be any JSON value."
+      },
+      "google.protobuf.NullValue": {
+        "type": "null",
+        "title": "NullValue",
+        "description": "The JSON `null` value."
+      },
+      "google.protobuf.Struct": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/google.protobuf.Value"
+        },
+        "description": "A JSON object whose property values may be any JSON value."
+      },
+      "google.protobuf.Value": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "array"
+          },
+          {
+            "type": "object",
+            "additionalProperties": true
+          }
+        ],
+        "description": "Any JSON value: `null`, number, string, boolean, array, or object."
       }
     }
   },

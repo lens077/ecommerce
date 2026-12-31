@@ -613,7 +613,7 @@ sql:
 
 ```dockerfile
 # ⚠️ 快照值——生成新项目时改为源仓 backend/go.mod 当前的 Go 版本，勿照抄
-ARG GO_IMAGE=golang:1.27.5-alpine3.24
+ARG GO_IMAGE=golang:1.27.5-alpine3.25
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS compile
 ARG TARGETOS=linux
 ARG TARGETARCH
@@ -637,7 +637,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go build -ldflags="-s -w -X github.com/lens077/ecommerce/backend/pkg/meta.Version=$VERSION" \
     -o /app/service ./services/${SERVICE}/cmd/server && chmod +x /app/service
 
-FROM alpine:3.22 AS final
+FROM alpine:3.25.1 AS final
 RUN apk add --no-cache libc6-compat
 RUN addgroup -g 1000 appuser && adduser -u 1000 -G appuser -D appuser
 WORKDIR /app

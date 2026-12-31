@@ -1,4 +1,4 @@
-ARG GO_IMAGE=golang:1.27.5-alpine3.24
+ARG GO_IMAGE=golang:1.27.5-alpine3.25
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS compile
 
 ARG TARGETOS=linux
@@ -41,7 +41,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     chmod +x /app/service
 
 # 最终镜像部分
-FROM alpine:3.24 AS final
+FROM alpine:3.25.1 AS final
 
 # 安装必要的依赖。
 # apk upgrade 是 Trivy 门禁要求的:基础镜像 tag 刷新滞后于 alpine 仓库的安全更新,

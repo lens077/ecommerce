@@ -5,7 +5,8 @@
     "contact": {
       "name": "ecommerce"
     },
-    "title": "user.v1"
+    "title": "user.v1",
+    "description": "API documentation for user.v1"
   },
   "servers": [
     {
@@ -23,24 +24,27 @@
         "tags": [
           "user.v1.UserService"
         ],
-        "summary": "SignIn",
-        "description": "SignIn 拿 Casdoor 回跳带来的授权码换登录态。\n\n 网关侧属 anonymous_paths（anonymous_paths 里的 /user.v1.UserService/SignIn），\n 登录前的会话正是在这一步建立，所以它本身不需要 JWT。\n Casdoor 连不上时返回 internal 而非 unauthenticated —— 那是依赖故障，\n 不能伪装成「用户授权码无效」。",
+        "summary": "SignIn 拿 Casdoor 回跳带来的授权码换登录态。",
+        "description": "网关侧属 anonymous_paths（anonymous_paths 里的 /user.v1.UserService/SignIn），\n 登录前的会话正是在这一步建立，所以它本身不需要 JWT。\n Casdoor 连不上时返回 internal 而非 unauthenticated —— 那是依赖故障，\n 不能伪装成「用户授权码无效」。",
         "operationId": "user.v1.UserService.SignIn",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -82,24 +86,27 @@
         "tags": [
           "user.v1.UserService"
         ],
-        "summary": "UserProfile",
-        "description": "UserProfile 读取当前登录用户的资料。\n\n 身份不来自请求体，而来自网关注入的 x-md-global-name 头\n （见 backend/constants/meta.go 的 UserNameMetadataKey），因此请求体是空的。",
+        "summary": "UserProfile 读取当前登录用户的资料。",
+        "description": "身份不来自请求体，而来自网关注入的 x-md-global-name 头\n （见 backend/constants/meta.go 的 UserNameMetadataKey），因此请求体是空的。",
         "operationId": "user.v1.UserService.UserProfile",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -201,8 +208,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 1000
+              "maxLength": 256
             },
             "title": "users",
             "maxItems": 1000,
@@ -212,8 +218,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 1000
+              "maxLength": 256
             },
             "title": "groups",
             "maxItems": 1000
@@ -222,8 +227,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 1000
+              "maxLength": 256
             },
             "title": "roles",
             "maxItems": 1000
@@ -232,8 +236,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 1000
+              "maxLength": 256
             },
             "title": "domains",
             "maxItems": 1000
@@ -258,8 +261,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 2048,
-              "maxItems": 1000
+              "maxLength": 2048
             },
             "title": "resources",
             "maxItems": 1000
@@ -268,8 +270,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 1000
+              "maxLength": 256
             },
             "title": "actions",
             "maxItems": 1000
@@ -342,8 +343,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 1000
+              "maxLength": 256
             },
             "title": "users",
             "maxItems": 1000,
@@ -353,8 +353,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 1000
+              "maxLength": 256
             },
             "title": "groups",
             "maxItems": 1000
@@ -363,8 +362,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 1000
+              "maxLength": 256
             },
             "title": "roles",
             "maxItems": 1000,
@@ -374,8 +372,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 1000
+              "maxLength": 256
             },
             "title": "domains",
             "maxItems": 1000
@@ -514,8 +511,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 512,
-              "maxItems": 100
+              "maxLength": 512
             },
             "title": "address",
             "maxItems": 100,
@@ -579,16 +575,19 @@
           "score": {
             "type": "integer",
             "title": "score",
+            "minimum": 0,
             "format": "int32"
           },
           "karma": {
             "type": "integer",
             "title": "karma",
+            "minimum": 0,
             "format": "int32"
           },
           "ranking": {
             "type": "integer",
             "title": "ranking",
+            "minimum": 0,
             "format": "int32"
           },
           "isDefaultAvatar": {
@@ -1046,8 +1045,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 100
+              "maxLength": 256
             },
             "title": "recovery_codes",
             "maxItems": 100,
@@ -1086,6 +1084,11 @@
           },
           "properties": {
             "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
             "title": "properties",
             "maxProperties": 100,
             "additionalProperties": {
@@ -1116,8 +1119,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 256,
-              "maxItems": 1000
+              "maxLength": 256
             },
             "title": "groups",
             "maxItems": 1000
@@ -1136,6 +1138,7 @@
           "signinWrongTimes": {
             "type": "integer",
             "title": "signin_wrong_times",
+            "minimum": 0,
             "format": "int32"
           },
           "managedAccounts": {
@@ -1156,20 +1159,88 @@
         "additionalProperties": false,
         "description": "此结构体作为与 Casdoor SDK 交互的完整数据模型"
       },
-      "casdoor.v1.User.PropertiesEntry": {
+      "connect-protocol-version": {
+        "type": "number",
+        "examples": [
+          1
+        ],
+        "title": "Connect-Protocol-Version",
+        "description": "Define the version of the Connect protocol",
+        "const": 1
+      },
+      "connect-timeout-header": {
+        "type": "number",
+        "examples": [
+          1000
+        ],
+        "title": "Connect-Timeout-Ms",
+        "description": "Define the timeout, in ms"
+      },
+      "connect.error": {
         "type": "object",
         "properties": {
-          "key": {
+          "code": {
             "type": "string",
-            "title": "key"
+            "examples": [
+              "not_found"
+            ],
+            "enum": [
+              "canceled",
+              "unknown",
+              "invalid_argument",
+              "deadline_exceeded",
+              "not_found",
+              "already_exists",
+              "permission_denied",
+              "resource_exhausted",
+              "failed_precondition",
+              "aborted",
+              "out_of_range",
+              "unimplemented",
+              "internal",
+              "unavailable",
+              "data_loss",
+              "unauthenticated"
+            ],
+            "description": "The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code]."
+          },
+          "message": {
+            "type": "string",
+            "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client."
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/connect.error_details.Any"
+            },
+            "description": "A list of messages that carry the error details. There is no limit on the number of messages."
+          }
+        },
+        "title": "Connect Error",
+        "additionalProperties": true,
+        "description": "Error type returned by Connect: https://connectrpc.com/docs/go/errors/#http-representation"
+      },
+      "connect.error_details.Any": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URL that acts as a globally unique identifier for the type of the serialized message. For example: `type.googleapis.com/google.rpc.ErrorInfo`."
           },
           "value": {
             "type": "string",
-            "title": "value"
+            "format": "byte",
+            "description": "The Protobuf message, serialized as bytes and base64-encoded. The specific message type is identified by the `type` field."
+          },
+          "debug": {
+            "type": "object",
+            "title": "Debug",
+            "additionalProperties": true,
+            "description": "Deserialized error detail payload. The 'type' field indicates the schema. This field is for easier debugging and should not be relied upon for application logic."
           }
         },
-        "title": "PropertiesEntry",
-        "additionalProperties": false
+        "additionalProperties": true,
+        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message, with an additional debug field for ConnectRPC error details."
       },
       "user.v1.SignInRequest": {
         "type": "object",
@@ -1235,78 +1306,6 @@
         ],
         "additionalProperties": false,
         "description": "资料读取响应"
-      },
-      "connect-protocol-version": {
-        "type": "number",
-        "title": "Connect-Protocol-Version",
-        "enum": [
-          1
-        ],
-        "description": "Define the version of the Connect protocol",
-        "const": 1
-      },
-      "connect-timeout-header": {
-        "type": "number",
-        "title": "Connect-Timeout-Ms",
-        "description": "Define the timeout, in ms"
-      },
-      "connect.error": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "examples": [
-              "not_found"
-            ],
-            "enum": [
-              "canceled",
-              "unknown",
-              "invalid_argument",
-              "deadline_exceeded",
-              "not_found",
-              "already_exists",
-              "permission_denied",
-              "resource_exhausted",
-              "failed_precondition",
-              "aborted",
-              "out_of_range",
-              "unimplemented",
-              "internal",
-              "unavailable",
-              "data_loss",
-              "unauthenticated"
-            ],
-            "description": "The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code]."
-          },
-          "message": {
-            "type": "string",
-            "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client."
-          },
-          "detail": {
-            "$ref": "#/components/schemas/google.protobuf.Any"
-          }
-        },
-        "title": "Connect Error",
-        "additionalProperties": true,
-        "description": "Error type returned by Connect: https://connectrpc.com/docs/go/errors/#http-representation"
-      },
-      "google.protobuf.Any": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string"
-          },
-          "value": {
-            "type": "string",
-            "format": "binary"
-          },
-          "debug": {
-            "type": "object",
-            "additionalProperties": true
-          }
-        },
-        "additionalProperties": true,
-        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message."
       }
     }
   },

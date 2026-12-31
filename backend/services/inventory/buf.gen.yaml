@@ -19,9 +19,9 @@ plugins:
 #  - remote: buf.build/protocolbuffers/go
 #    out: gen
 #    opt: paths=source_relative
-  - local: protoc-gen-go
+  - local: [go, tool, protoc-gen-go]
     out: .
     opt: paths=source_relative
-  - local: protoc-gen-connect-go
+  - local: [go, tool, protoc-gen-connect-go]
     out: .
     opt: paths=source_relative
