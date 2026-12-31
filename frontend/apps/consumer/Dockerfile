@@ -81,7 +81,8 @@ COPY packages/utils/ packages/utils/
 COPY tsconfig.json vite.config.ts ./
 
 WORKDIR /usr/src/app/apps/consumer
-RUN pnpm build
+COPY scripts/web-security-check.py /web-security-check.py
+RUN apk add --no-cache python3 && pnpm build && python3 /web-security-check.py artifact dist
 
 # 运行层：Caddy 提供静态文件服务
 FROM caddy:alpine AS final
@@ -122,7 +123,8 @@ RUN cat > /etc/caddy/Caddyfile <<'EOF'
     }
 
     header {
-        Strict-Transport-Security max-age=31536000;
+        Referrer-Policy strict-origin-when-cross-origin
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
         # ⚠️ 不能用 DENY：静默续期的最后一跳是 Casdoor 把 iframe **重定向回我们自己的
         # /callback**，DENY 会把这一跳也拒掉（iframe 变成 chrome-error），
         # postMessage 发不出来 → 续期超时 → 每次刷新都要重新登录。

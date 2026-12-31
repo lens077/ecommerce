@@ -91,6 +91,10 @@ python3 scripts/env-check.py --check  # 离线：工具要求生成区与源码�
 再跑 `scripts/verify-context-canary.sh`(门禁的元评测:注错断言它还会红,CI 每次 push 也跑,
 由来见 [`harness-framework/flywheel-audit.md`](../harness-framework/flywheel-audit.md))。
 
+日常后端开发可使用 `make -C backend air SVC=<service>`（单服务），详细配置与退出规则见
+[Go 工具链实时重载](../../docs/GO-TOOLCHAIN.md#调试现代化重构实时重载)。
+它仅用于缩短编码反馈环，不替代本文件的编译、静态检查和测试门禁，不加入 PR CI 或生产部署。
+
 ## 1. 编译与静态检查(后端最基本的锚点)
 
 ```bash
@@ -211,3 +215,7 @@ frontend 依赖未装(`cd frontend && pnpm install`),是环境问题不是消息
 **不在这里重复**——完整的分层导航与真相源清单见 [`context/INDEX.md`](../INDEX.md)。
 本文开头已给出冲突时的裁决顺序:规范看 `context/`,拓扑看 `.service-matrix.yaml`,
 进度看 `TODO.md`,提交校验规则看 `frontend/commitlint.config.mjs`。
+
+## Web 发布安全门禁
+
+2026-12-31 Nuclei 扫描发现公开部署配置及首页安全响应头缺失。Web 发布前对最终上传目录执行 `python3 frontend/scripts/web-security-check.py artifact <目录> --platform <static|edgeone|cloudflare>`，平台专有配置只能交给明确消费该配置的平台。发布后对实际 HTTPS HTML 页面执行 `python3 frontend/scripts/web-security-check.py http <URL>`，不可用记为 UNKNOWN。源码检查不能代替运行态验收，异常必须回写既有任务中心并追踪。CSP/HSTS 的部署先在预览或测试环境验证，不覆盖已有更严格的页面策略。

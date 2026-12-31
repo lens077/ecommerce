@@ -66,6 +66,7 @@ EDGEONE_CLI ?= edgeone
 # 构建 consumer 生产产物到 apps/consumer/dist（等价 pnpm --filter @ecommerce/consumer build）
 consumer-build:
 	pnpm --filter @ecommerce/consumer build
+	python3 scripts/web-security-check.py artifact apps/consumer/dist
 
 # 只部署已有产物，不重新构建
 deploy-edgeone-dist:
@@ -81,11 +82,14 @@ deploy-edgeone-dist:
 		echo "未找到 $(EDGEONE_CLI)：先 npm install -g edgeone，或用 EDGEONE_CLI=<绝对路径> 覆盖" >&2; \
 		exit 1; \
 	}
+	cp apps/consumer/deploy/edgeone/edgeone.json apps/consumer/dist/
+	python3 scripts/web-security-check.py artifact apps/consumer/dist --platform edgeone
 	$(EDGEONE_CLI) login --site $(EDGEONE_SITE) --token "$(EDGEONE_TOKEN)"
 	$(EDGEONE_CLI) makers deploy apps/consumer/dist -n $(EDGEONE_PROJECT) -a $(EDGEONE_AREA)
 
 # 构建 + 部署
-deploy-edgeone: consumer-build deploy-edgeone-dist
+deploy-edgeone: consumer-build
+	$(MAKE) deploy-edgeone-dist
 
 # ---- EdgeOne Pages 部署（consumer-next Next.js SSR → 线上 production）----
 #
@@ -110,6 +114,8 @@ EDGEONE_NEXT_PROJECT ?= ecommerce-consumer-next
 # 本地构建 consumer-next 生产产物（等价 pnpm --filter @ecommerce/consumer-next build）
 consumer-next-build:
 	EDGEONE_BUILD=1 pnpm --filter @ecommerce/consumer-next build
+	python3 scripts/web-security-check.py artifact apps/consumer-next/public
+	python3 scripts/web-security-check.py artifact apps/consumer-next/.next/static
 
 # 本地构建 + 手动上线指引（SSR 不走 CLI 直传，上线由 EdgeOne Git 集成完成）
 deploy-edgeone-next: consumer-next-build

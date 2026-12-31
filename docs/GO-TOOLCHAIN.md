@@ -91,13 +91,50 @@ $ go fix ./...                   # ⚠️ 静默就地重写
 $ go fix -diff ./...             # 先看 diff 再决定
 $ go fix -diff -embedlit=false -mapsloop=false ./...   # 单项关闭
 
-$ go run github.com/air-verse/air@latest -c .air.toml  # 实时重载
+$ make -C backend air SVC=product    # 本仓单服务实时重载
 ```
 
 `go fix` 从 Go 1.26 起重建：`interface{}` → `any`、手写循环 → `slices.Contains()`、`errors.As` → `errors.AsType[T]`、`atomic` 基础类型、`embedlit` 复合字面量、`forvar` 冗余循环变量。
 `modernize` 包的分析器已全部并入 `go fix`，它是官方推荐的唯一入口。
 
 重构首选 gopls 的代码变换；没有 gopls 时退回 `gofmt -r` 重写规则。
+
+本仓的实时重载固定使用 [Air v1.65.1](https://github.com/air-verse/air/tree/v1.65.1)，
+配置依据其 [示例 TOML](https://github.com/air-verse/air/blob/v1.65.1/air_example.toml)。
+首次使用只将该版本工具装进当前 checkout 的 `backend/.air/tools/`，不改 `go.mod`、
+不全局安装，也不把实时重载放进常规 CI。
+
+| 使用方式 | 配置来源 |
+|---|---|
+| 服务目录 `make air` | 本地已有的 `configs/dev.yml` |
+| `make air AIR_CONFIG=某个本地文件` | 相对服务目录或绝对路径的本地开发配置 |
+| `make air AIR_MODE=source AIR_LISTEN_ADDR=实际监听地址` | 现有服务的 Config Center dev selector；地址由你核对一致 |
+| 仓库根目录 `make -C backend air SVC=product` | 只转交给指定服务的同一入口 |
+
+缺少本地配置就停止，不从样例复制、更不会回退生产配置。在 source 模式只允许环境为
+`dev` 的 selector；正常的 `make dev`、`make dev-consul` 不改变。
+本地文件的 `server.addr` 在每次启动前检查端口是否可绑定；source 模式检查你提供的
+实际监听地址。检查不是端口预留，服务本身仍须成功监听，不会为了启动而结束其它进程。
+多个服务需要不同开发端口；同一 checkout 的同一服务只允许一个 Air 进程。
+
+Air 监听所选服务、共享 `api/` 与 `pkg/`、模块文件，包含 Go、SQL、模板及开发配置；
+排除其它服务、测试文件、部署和构建输出、日志、隐藏目录。一次变化只编译该服务的
+`cmd/server`，使用已有 Go module/build 缓存。SQL 或 proto 源变动触发重新构建，
+但已生成 Go 文件仍须按原有 `make sqlc` / `make api` 生成；不会自动执行数据库迁移。
+外部路径配置不在监听根中，修改后需要手动重新启动 Air。构建失败时旧进程停止，修复后
+自动继续；Ctrl+C 使 Air 先发中断并等待服务退出，再清理本会话临时目录和锁。
+如被强制杀死留下锁，先确认旧进程已经退出，不自动抢占或清除其它会话。
+
+Air v1.65.1 的 `stop_on_error` 会清理 entrypoint；因此入口必须是本会话生成的
+服务二进制，不能指向源码或共享启动脚本。仓库固定以 `full_bin` 启动服务包装器保持工作目录，
+避免重载时删除源码。真实浏览器或 API 业务验收仍需对应开发依赖，本机合成夹具只验收热重载机制。
+
+离线机制回归（需要本机已安装该 checkout 的固定 Air；不访问服务真实配置/数据库）：
+
+```bash
+python3 backend/tools/air/verify.py
+```
+
 
 ### AI 编码助手与 MCP
 

@@ -24,8 +24,8 @@ docker-deployx:
 	@echo "平台1: $(ARM64)"
 	@echo "平台2: $(AMD64)"
 	@echo "镜像名: $(REPOSITORY):$(VERSION)"
-	docker buildx build . \
-	  -f ./Dockerfile \
+	docker buildx build ../.. \
+	  -f ../../apps/consumer/Dockerfile \
 	  --progress=plain \
 	  -t $(REGISTER)/$(REPOSITORY):$(VERSION) \
 	  --build-arg SERVICE=$(SERVICE) \

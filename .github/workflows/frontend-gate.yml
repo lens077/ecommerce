@@ -105,6 +105,12 @@ jobs:
       - name: Workspace builds
         run: pnpm exec vp run -r build
 
+      - name: Verify public web artifacts
+        run: |
+          python3 scripts/web-security-check.py artifact apps/consumer/dist
+          python3 scripts/web-security-check.py artifact apps/consumer-next/public
+          python3 scripts/web-security-check.py artifact apps/consumer-next/.next/static
+
       # hygiene 棘轮：knip 只拦新增，存量由 .lint-baseline/knip.txt 冻结；与 GitLab 版同一脚本，
       # 用 git rev-parse 定位仓库根，无平台依赖。崩溃哨兵见 scripts/lint-baseline.sh 文件头。
       - name: knip baseline ratchet

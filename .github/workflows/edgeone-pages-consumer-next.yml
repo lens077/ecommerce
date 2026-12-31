@@ -39,6 +39,7 @@ on:
       - 'frontend/package.json'
       - 'frontend/apps/consumer-next/edgeone.json'
       - '.github/workflows/edgeone-pages-consumer-next.yml'
+      - 'frontend/scripts/web-security-check.py'
   workflow_dispatch:
 
 permissions:
@@ -84,6 +85,11 @@ jobs:
 
       - name: Build consumer-next
         run: pnpm --filter @ecommerce/consumer-next build
+
+      - name: Verify public SSR asset directories
+        run: |
+          python3 scripts/web-security-check.py artifact apps/consumer-next/public
+          python3 scripts/web-security-check.py artifact apps/consumer-next/.next/static
 
       - name: Note deployment path
         run: |

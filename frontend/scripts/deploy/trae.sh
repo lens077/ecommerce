@@ -142,6 +142,7 @@ deploy_consumer() {
 
   mkdir -p "$consumer_tmp/public"
   cp -R "$FRONTEND_DIR/apps/consumer/dist/." "$consumer_tmp/public/"
+  python3 "$FRONTEND_DIR/scripts/web-security-check.py" artifact "$consumer_tmp/public"
   consumer_file_count=$(find "$consumer_tmp/public" -type f | wc -l | tr -d ' ')
   echo "静态产物：$consumer_file_count 个文件" >&2
 
@@ -183,6 +184,7 @@ deploy_consumer_next() {
   rsync -a --exclude node_modules --exclude .next --exclude dist --exclude '.env*' --exclude tsconfig.tsbuildinfo \
     "$FRONTEND_DIR/apps/consumer-next/" "$next_tmp/apps/consumer-next/"
   rsync -a --exclude node_modules "$FRONTEND_DIR/packages/lantern/" "$next_tmp/packages/lantern/"
+  python3 "$FRONTEND_DIR/scripts/web-security-check.py" artifact "$next_tmp/apps/consumer-next/public"
 
   cat > "$next_tmp/build.sh" <<'BUILD'
 #!/bin/sh
