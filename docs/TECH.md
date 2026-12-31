@@ -912,9 +912,8 @@ cfg.GetServiceAddr("inventory-service") // 从 K8s DNS 解析
 |---|---|---|---|
 | EdgeOne Pages | 静态直传（`edgeone makers deploy`） | 不支持：直传型项目不识别 SSR 运行时 | `make deploy-edgeone` / `deploy-edgeone-dist` |
 | EdgeOne Git 集成 | 不用 | 控制台 Git 集成云端构建，项目根目录须指向应用目录，否则框架识别失败、全站 404 | push `main` 自动构建；`make deploy-edgeone-next` 仅构建校验 + 打印上线指引 |
-| Trae 托管 | 本地构建 `dist`，超静态文件上限时自动改走大静态适配器 | 上传最小 workspace 包，远端 nodejs20 构建 Next standalone（function-web） | `make deploy-trae-consumer` / `deploy-trae-consumer-next` / `deploy-trae` |
 
-统一约束：① consumer-next 不得走任何静态直传通路，SSR 运行时是硬边界；② 运行期 `CONSUMER_NEXT_GATEWAY_URL` 在托管平台侧配置，凭据与网关地址不进仓库；③ Trae 部署脚本每次先跑 `make deploy-trae-check` 校验登录与项目权限，站点按名字复用、不存在时按 `public` 新建，生产可见性按需收窄，提交前检查无进行中部署以防并发覆盖；④ 脚本与 make targets 位于 `frontend/scripts/deploy/trae.sh` 与 `frontend/Makefile`，具体用法见两处注释。三条通路的真实上线验收（域名、缓存、SSR 响应头、网关连通）不在本节登记，进度归 [TODO.md](../TODO.md#前端技术栈与工程化)。
+统一约束：① consumer-next 不得走任何静态直传通路，SSR 运行时是硬边界；② 运行期 `CONSUMER_NEXT_GATEWAY_URL` 在托管平台侧配置，凭据与网关地址不进仓库。2026-12-31 按用户决策退役 Trae 托管，不再提供部署脚本或命令。EdgeOne 两条通路的真实上线验收（域名、缓存、SSR 响应头、网关连通）不在本节登记，进度归 [任务中心](../plan/TODO.md)。
 
 ## 12. 实施路线图
 
