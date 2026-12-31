@@ -71,7 +71,9 @@ audit: audit-vuln audit-static audit-deadcode
 
 .PHONY: sqlc
 sqlc:
-	sqlc generate
+	@set -e; for s in $(SERVICES); do \
+	  if [ -f services/$$s/sqlc.yaml ]; then (cd services/$$s && sqlc generate); fi; \
+	done
 
 # ── 数据库迁移与种子（goose 以库形态内嵌在 tools/dbmigrate，无外部 CLI 依赖）────
 # 常用: make migrate-up / migrate-status / seed;单服务: make migrate-up MIGRATE_SVC=cart
@@ -150,14 +152,8 @@ api:
 # buf.gen.yaml → api/<svc>/v1/{*.pb.go,*.connect.go}
 .PHONY: api-go
 api-go:
-	@command -v protoc-gen-go >/dev/null 2>&1 || { \
-		echo "缺少 protoc-gen-go；安装：go install google.golang.org/protobuf/cmd/protoc-gen-go@latest" >&2; \
-		exit 1; \
-	}
-	@command -v protoc-gen-connect-go >/dev/null 2>&1 || { \
-		echo "缺少 protoc-gen-connect-go；安装：go install connectrpc.com/connect/v2/cmd/protoc-gen-connect-go@latest" >&2; \
-		exit 1; \
-	}
+	@go tool protoc-gen-go --version
+	@go tool protoc-gen-connect-go --version
 	buf generate --template buf.gen.yaml --path api
 
 # buf.gen.openapi.yaml → api/<svc>/v1/<name>.openapi.json（OpenAPI 3.1，Connect 形态）
@@ -173,7 +169,7 @@ api-go:
 .PHONY: api-openapi
 api-openapi:
 	@command -v $(PROTOC_GEN_OPENAPI) >/dev/null 2>&1 || { \
-		echo "缺少 $(PROTOC_GEN_OPENAPI)；安装：go install github.com/sudorandom/protoc-gen-connect-openapi@v0.19.1" >&2; \
+		echo "缺少 $(PROTOC_GEN_OPENAPI)；安装：go install connectrpc.com/protoc-gen-connect-openapi@v0.31.0" >&2; \
 		exit 1; \
 	}
 	buf generate --template buf.gen.openapi.yaml --path api

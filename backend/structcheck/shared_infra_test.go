@@ -1,12 +1,25 @@
 package structcheck
 
 import (
+	"bytes"
+	"compress/gzip"
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/lens077/go-connect-kit/meta"
+	kitotel "github.com/lens077/go-connect-kit/otel"
+	apiotel "go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/sdk/resource"
+	"go.uber.org/fx"
+	"go.uber.org/zap"
 )
 
 // meta 自 2026-09-02 起来自独立模块 go-connect-kit，不再是本仓的 backend/pkg/meta。
@@ -183,5 +196,53 @@ func TestInfraAdaptersStayThin(t *testing.T) {
 					service, packageName, sharedImport)
 			}
 		}
+	}
+}
+
+// TestSharedOTelStart uses the application's selected SDK graph, not the kit's
+// own go.mod. It catches incompatible resource schemas before image release.
+func TestSharedOTelStart(t *testing.T) {
+	const service = "ecommerce-component-gate"
+	schema := resource.Default().SchemaURL()
+	var exported atomic.Bool
+	sink := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var reader io.Reader = r.Body
+		if r.Header.Get("Content-Encoding") == "gzip" {
+			decoded, err := gzip.NewReader(reader)
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			defer decoded.Close()
+			reader = decoded
+		}
+		body, err := io.ReadAll(reader)
+		if err == nil && r.URL.Path == "/v1/traces" &&
+			bytes.Contains(body, []byte(schema)) && bytes.Contains(body, []byte(service)) {
+			exported.Store(true)
+		}
+		w.Header().Set("Content-Type", "application/x-protobuf")
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer sink.Close()
+	previous := apiotel.GetTracerProvider()
+	defer apiotel.SetTracerProvider(previous)
+	ratio := 1.0
+	app := fx.New(fx.NopLogger, kitotel.Module,
+		fx.Supply(meta.AppInfo{ID: "component-test", Name: service, Host: "127.0.0.1", Environment: "test", Version: "test"},
+			kitotel.Options{Trace: &kitotel.TraceOptions{Endpoint: strings.TrimPrefix(sink.URL, "http://"), SampleRatio: &ratio}},
+			zap.NewNop()))
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	if err := app.Start(ctx); err != nil {
+		t.Fatalf("shared OTel startup: %v", err)
+	}
+	_, span := apiotel.Tracer("component-gate").Start(ctx, "resource-schema")
+	span.End()
+	if err := app.Stop(ctx); err != nil {
+		t.Fatalf("shared OTel shutdown: %v", err)
+	}
+	if schema == "" || !exported.Load() {
+		t.Fatalf("expected a real OTLP trace with selected schema %q and service name", schema)
 	}
 }

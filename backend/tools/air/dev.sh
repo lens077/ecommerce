@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-version=v1.65.1
+version=v1.69.0
 service=${1:-}
 name=${2:-}
 [[ "$service" =~ ^[a-z][a-z0-9-]*$ && "$name" =~ ^[a-z][a-z0-9-]*$ ]] || { echo "air: invalid service name" >&2; exit 2; }

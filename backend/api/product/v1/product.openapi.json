@@ -5,7 +5,8 @@
     "contact": {
       "name": "ecommerce"
     },
-    "title": "product.v1"
+    "title": "product.v1",
+    "description": "API documentation for product.v1"
   },
   "servers": [
     {
@@ -18,29 +19,93 @@
     }
   ],
   "paths": {
+    "/product.v1.ProductService/GetCatalogProduct": {
+      "post": {
+        "tags": [
+          "product.v1.ProductService"
+        ],
+        "summary": "GetCatalogProduct",
+        "operationId": "product.v1.ProductService.GetCatalogProduct",
+        "parameters": [
+          {
+            "name": "Connect-Protocol-Version",
+            "in": "header",
+            "description": "Define the version of the Connect protocol",
+            "schema": {
+              "$ref": "#/components/schemas/connect-protocol-version"
+            },
+            "example": 1
+          },
+          {
+            "name": "Connect-Timeout-Ms",
+            "in": "header",
+            "description": "Define the timeout, in ms",
+            "schema": {
+              "$ref": "#/components/schemas/connect-timeout-header"
+            },
+            "example": 1000
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/product.v1.GetCatalogProductRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/product.v1.GetCatalogProductResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/product.v1.ProductService/GetProductDetail": {
       "post": {
         "tags": [
           "product.v1.ProductService"
         ],
-        "summary": "GetProductDetail",
-        "description": "GetProductDetail 按 SPU 编码取商品详情。\n\n 属 anonymous_paths：商品详情页对未登录访客开放，无需 JWT。\n 返回的是 SPU 及其下全部 SKU，一次取完，避免详情页再逐 SKU 查询",
+        "summary": "GetProductDetail 按 SPU 编码取商品详情。",
+        "description": "属 anonymous_paths：商品详情页对未登录访客开放，无需 JWT。\n 返回的是 SPU 及其下全部 SKU，一次取完，避免详情页再逐 SKU 查询",
         "operationId": "product.v1.ProductService.GetProductDetail",
         "parameters": [
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -88,17 +153,20 @@
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -146,17 +214,20 @@
           {
             "name": "Connect-Protocol-Version",
             "in": "header",
-            "required": true,
+            "description": "Define the version of the Connect protocol",
             "schema": {
               "$ref": "#/components/schemas/connect-protocol-version"
-            }
+            },
+            "example": 1
           },
           {
             "name": "Connect-Timeout-Ms",
             "in": "header",
+            "description": "Define the timeout, in ms",
             "schema": {
               "$ref": "#/components/schemas/connect-timeout-header"
-            }
+            },
+            "example": 1000
           }
         ],
         "requestBody": {
@@ -192,125 +263,111 @@
           }
         }
       }
-    },
-    "/product.v1.ProductService/GetCatalogProduct": {
-      "post": {
-        "tags": [
-          "product.v1.ProductService"
-        ],
-        "summary": "GetCatalogProduct",
-        "operationId": "product.v1.ProductService.GetCatalogProduct",
-        "parameters": [
-          {
-            "name": "Connect-Protocol-Version",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/connect-protocol-version"
-            }
-          },
-          {
-            "name": "Connect-Timeout-Ms",
-            "in": "header",
-            "schema": {
-              "$ref": "#/components/schemas/connect-timeout-header"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/product.v1.GetCatalogProductRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/connect.error"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/product.v1.GetCatalogProductResponse"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
     "schemas": {
-      "google.protobuf.NullValue": {
-        "type": "string",
-        "title": "NullValue",
-        "enum": [
-          "NULL_VALUE"
+      "connect-protocol-version": {
+        "type": "number",
+        "examples": [
+          1
         ],
-        "description": "`NullValue` is a singleton enumeration to represent the null value for the\n `Value` type union.\n\n The JSON representation for `NullValue` is JSON `null`."
+        "title": "Connect-Protocol-Version",
+        "description": "Define the version of the Connect protocol",
+        "const": 1
       },
-      "product.v1.SPUStatus": {
-        "type": "string",
-        "title": "SPUStatus",
-        "enum": [
-          "STATUS_UNKNOWN",
-          "STATUS_DRAFT",
-          "STATUS_ONLINE",
-          "STATUS_OFFLINE",
-          "STATUS_DELETED"
+      "connect-timeout-header": {
+        "type": "number",
+        "examples": [
+          1000
         ],
-        "description": "SPU/SKU 状态机"
+        "title": "Connect-Timeout-Ms",
+        "description": "Define the timeout, in ms"
       },
-      "google.protobuf.ListValue": {
+      "connect.error": {
         "type": "object",
         "properties": {
-          "values": {
+          "code": {
+            "type": "string",
+            "examples": [
+              "not_found"
+            ],
+            "enum": [
+              "canceled",
+              "unknown",
+              "invalid_argument",
+              "deadline_exceeded",
+              "not_found",
+              "already_exists",
+              "permission_denied",
+              "resource_exhausted",
+              "failed_precondition",
+              "aborted",
+              "out_of_range",
+              "unimplemented",
+              "internal",
+              "unavailable",
+              "data_loss",
+              "unauthenticated"
+            ],
+            "description": "The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code]."
+          },
+          "message": {
+            "type": "string",
+            "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client."
+          },
+          "details": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/google.protobuf.Value"
+              "$ref": "#/components/schemas/connect.error_details.Any"
             },
-            "title": "values",
-            "description": "Repeated field of dynamically typed values."
+            "description": "A list of messages that carry the error details. There is no limit on the number of messages."
           }
         },
-        "title": "ListValue",
-        "additionalProperties": false,
-        "description": "`ListValue` is a wrapper around a repeated field of values.\n\n The JSON representation for `ListValue` is JSON array."
+        "title": "Connect Error",
+        "additionalProperties": true,
+        "description": "Error type returned by Connect: https://connectrpc.com/docs/go/errors/#http-representation"
+      },
+      "connect.error_details.Any": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URL that acts as a globally unique identifier for the type of the serialized message. For example: `type.googleapis.com/google.rpc.ErrorInfo`."
+          },
+          "value": {
+            "type": "string",
+            "format": "byte",
+            "description": "The Protobuf message, serialized as bytes and base64-encoded. The specific message type is identified by the `type` field."
+          },
+          "debug": {
+            "type": "object",
+            "title": "Debug",
+            "additionalProperties": true,
+            "description": "Deserialized error detail payload. The 'type' field indicates the schema. This field is for easier debugging and should not be relied upon for application logic."
+          }
+        },
+        "additionalProperties": true,
+        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message, with an additional debug field for ConnectRPC error details."
+      },
+      "google.protobuf.ListValue": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/google.protobuf.Value"
+        },
+        "description": "A JSON array whose elements may be any JSON value."
+      },
+      "google.protobuf.NullValue": {
+        "type": "null",
+        "title": "NullValue",
+        "description": "The JSON `null` value."
       },
       "google.protobuf.Struct": {
         "type": "object",
         "additionalProperties": {
           "$ref": "#/components/schemas/google.protobuf.Value"
         },
-        "description": "`Struct` represents a structured data value, consisting of fields\n which map to dynamically typed values. In some languages, `Struct`\n might be supported by a native representation. For example, in\n scripting languages like JS a struct is represented as an\n object. The details of that representation are described together\n with the proto support for the language.\n\n The JSON representation for `Struct` is JSON object."
-      },
-      "google.protobuf.Struct.FieldsEntry": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string",
-            "title": "key"
-          },
-          "value": {
-            "title": "value",
-            "$ref": "#/components/schemas/google.protobuf.Value"
-          }
-        },
-        "title": "FieldsEntry",
-        "additionalProperties": false
+        "description": "A JSON object whose property values may be any JSON value."
       },
       "google.protobuf.Value": {
         "oneOf": [
@@ -334,7 +391,7 @@
             "additionalProperties": true
           }
         ],
-        "description": "`Value` represents a dynamically typed value which can be either\n null, a number, a string, a boolean, a recursive struct value, or a\n list of values. A producer of value is expected to set one of these\n variants. Absence of any variant indicates an error.\n\n The JSON representation for `Value` is JSON value."
+        "description": "Any JSON value: `null`, number, string, boolean, array, or object."
       },
       "google.type.Money": {
         "type": "object",
@@ -345,10 +402,7 @@
             "description": "The three-letter currency code defined in ISO 4217."
           },
           "units": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "units",
             "format": "int64",
             "description": "The whole units of the amount.\n For example if `currencyCode` is `\"USD\"`, then 1 unit is one US dollar."
@@ -415,10 +469,7 @@
             "title": "icon_path"
           },
           "points": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "points",
             "format": "int64"
           },
@@ -584,14 +635,10 @@
         "type": "object",
         "properties": {
           "skuId": {
-            "exclusiveMinimum": 0,
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "sku_id",
             "format": "int64",
-            "description": "SKU 自增 ID"
+            "description": "SKU 自增 ID\nint64.gt = 0\n"
           },
           "skuCode": {
             "type": "string",
@@ -617,13 +664,10 @@
             "$ref": "#/components/schemas/google.type.Money"
           },
           "stockLocked": {
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "stock_locked",
             "format": "int64",
-            "description": "已锁库存（下单未支付部分），≥ 0"
+            "description": "已锁库存（下单未支付部分），≥ 0\nint64.gte = 0\n"
           },
           "attributes": {
             "title": "attributes",
@@ -635,9 +679,7 @@
             "items": {
               "type": "string",
               "maxLength": 128,
-              "minLength": 1,
-              "maxItems": 50,
-              "uniqueItems": true
+              "minLength": 1
             },
             "title": "spec_template",
             "maxItems": 50,
@@ -677,14 +719,10 @@
         "type": "object",
         "properties": {
           "spuId": {
-            "exclusiveMinimum": 0,
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "string",
             "title": "spu_id",
             "format": "int64",
-            "description": "SPU 自增 ID"
+            "description": "SPU 自增 ID\nint64.gt = 0\n"
           },
           "spuName": {
             "type": "string",
@@ -723,77 +761,17 @@
         "additionalProperties": false,
         "description": "SPU 维度详情 + 其下 SKU 列表"
       },
-      "connect-protocol-version": {
-        "type": "number",
-        "title": "Connect-Protocol-Version",
+      "product.v1.SPUStatus": {
+        "type": "string",
+        "title": "SPUStatus",
         "enum": [
-          1
+          "STATUS_UNKNOWN",
+          "STATUS_DRAFT",
+          "STATUS_ONLINE",
+          "STATUS_OFFLINE",
+          "STATUS_DELETED"
         ],
-        "description": "Define the version of the Connect protocol",
-        "const": 1
-      },
-      "connect-timeout-header": {
-        "type": "number",
-        "title": "Connect-Timeout-Ms",
-        "description": "Define the timeout, in ms"
-      },
-      "connect.error": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "examples": [
-              "not_found"
-            ],
-            "enum": [
-              "canceled",
-              "unknown",
-              "invalid_argument",
-              "deadline_exceeded",
-              "not_found",
-              "already_exists",
-              "permission_denied",
-              "resource_exhausted",
-              "failed_precondition",
-              "aborted",
-              "out_of_range",
-              "unimplemented",
-              "internal",
-              "unavailable",
-              "data_loss",
-              "unauthenticated"
-            ],
-            "description": "The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code]."
-          },
-          "message": {
-            "type": "string",
-            "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client."
-          },
-          "detail": {
-            "$ref": "#/components/schemas/google.protobuf.Any"
-          }
-        },
-        "title": "Connect Error",
-        "additionalProperties": true,
-        "description": "Error type returned by Connect: https://connectrpc.com/docs/go/errors/#http-representation"
-      },
-      "google.protobuf.Any": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string"
-          },
-          "value": {
-            "type": "string",
-            "format": "binary"
-          },
-          "debug": {
-            "type": "object",
-            "additionalProperties": true
-          }
-        },
-        "additionalProperties": true,
-        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message."
+        "description": "SPU/SKU 状态机"
       }
     }
   },

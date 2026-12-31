@@ -13,7 +13,7 @@
 # 的坑（见 buf.gen.jsonschema.yaml 的头注释），连接 require 本地二进制。
 #
 # 安装（版本钉住，版本变动会改变产出，别用 @latest）：
-#   go install github.com/sudorandom/protoc-gen-connect-openapi@v0.19.1
+#   go install connectrpc.com/protoc-gen-connect-openapi@v0.31.0
 #
 # 产出位置：out: . → 与 .pb.go 并列落到 api/<svc>/v1/<name>.openapi.json。
 # 与既有惯例一致（protoc-gen-go / protoc-gen-es 都是原地生成、随代码提交）。

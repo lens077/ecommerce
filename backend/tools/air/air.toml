@@ -1,4 +1,4 @@
-# Shared template, rendered per service by dev.sh. Air v1.65.1.
+# Shared template, rendered per service by dev.sh. Air v1.69.0.
 # The module root stays backend/; only the selected service's source is built.
 root = "."
 tmp_dir = "__SESSION__"
@@ -6,7 +6,7 @@ env_files = []
 
 [build]
 cmd = "go build -o __SESSION__/server ./services/__SERVICE__/cmd/server"
-# Air v1.65.1 removes its entrypoint on stop_on_error shutdown, including
+# Air v1.69.0 removes its entrypoint on stop_on_error shutdown, including
 # between successful rebuilds. It must point ONLY to the disposable binary,
 # never to a source-controlled launcher. full_bin preserves the service cwd.
 entrypoint = ["./__SESSION__/server"]

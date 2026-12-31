@@ -1,6 +1,6 @@
 # 默认值
 VERSION ?= dev
-GOIMAGE ?= golang:1.27.5-alpine3.24
+GOIMAGE ?= golang:1.27.5-alpine3.25
 GOOS ?= linux
 GOARCH ?= amd64
 CGOENABLED ?= 0
@@ -65,10 +65,6 @@ dev-file:
 .PHONY: test
 test:
 	go test -short -coverprofile=coverage.out ./...
-
-.PHONY: sqlc
-sqlc:
-	sqlc generate
 
 .PHONY: api
 api:

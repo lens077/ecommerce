@@ -48,6 +48,8 @@ affects:
 ```
 <!-- /env-check:toolchain -->
 
+后端依赖锁定在 `backend/go.mod` / `backend/go.sum`。Go protobuf 插件走模块选定的 `go tool`；Buf、SQLc、Air 与生成器版本按仓库入口选择。依赖升级必须以真实启动及 OTLP 资源 Schema 兼容性验收，不以编译成功代替。
+
 改版本后运行 `python3 scripts/env-check.py --print-contract` 替换这一块；`--check` 离线逐字比较，手改日期或空白不能掩盖版本漂移。构建与测试仍由 runbook 锚点验收，版本对上不等于构建成功。
 
 ## 3. 连接策略与配置来源
