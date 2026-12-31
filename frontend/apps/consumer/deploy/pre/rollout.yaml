@@ -59,7 +59,7 @@
         }],
         containers: [{
           name: "ecommerce-frontend",
-          image: "ccr.ccs.tencentyun.com/sumery/ecommerce-frontend:1.8.5@sha256:75b1184b53d44355e137768b68397705240d8334de3ed971ce5cd0fd0fb39d8d",
+          image: "ccr.ccs.tencentyun.com/sumery/ecommerce-frontend:1.8.8@sha256:7a531f5bbd18900e9588e7ddc4a7009b628bfec40ab285249c76228bc44fb820",
           imagePullPolicy: "Always",
           securityContext: {
             readOnlyRootFilesystem: true,

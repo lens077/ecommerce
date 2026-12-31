@@ -50,7 +50,7 @@
         },
         containers: [{
           name: "ecommerce-payment",
-          image: "ccr.ccs.tencentyun.com/sumery/payment:1.8.5@sha256:40127a3a03342ca5e1cd7e3c1cb0a8ed10a2dbf6e127c9b7835eccd68326a8bc",
+          image: "ccr.ccs.tencentyun.com/sumery/payment:1.8.8@sha256:8eab135e626d3a5b77626eb586c43ab088224bf045b2cb882c6c63cf36d845ce",
           imagePullPolicy: "Always",
           securityContext: {
             readOnlyRootFilesystem: true,

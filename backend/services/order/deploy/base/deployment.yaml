@@ -50,7 +50,7 @@
         },
         containers: [{
           name: "ecommerce-order",
-          image: "ccr.ccs.tencentyun.com/sumery/order:1.8.5@sha256:4f846a1fb858d8957c54d56d02274238fa61713f2b01954f166ea02e168dd0a4",
+          image: "ccr.ccs.tencentyun.com/sumery/order:1.8.8@sha256:ebe80afa3010b7ec56954fea1dff436124c3914e2a0229381426f05f81069ee7",
           imagePullPolicy: "Always",
           securityContext: {
             readOnlyRootFilesystem: true,
