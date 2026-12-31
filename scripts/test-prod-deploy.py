@@ -28,6 +28,17 @@ if 'create' in sys.argv:
 '''
 
 
+# Resolve only the deployment inventory aliases to documentation addresses.
+# CI has no personal SSH config; migration tests must never depend on it.
+FAKE_SSH = '''#!/usr/bin/env python3
+import sys
+addresses = {'node7': '203.0.113.2', 'node1': '203.0.113.3', 'node5': '203.0.113.4'}
+if len(sys.argv) != 3 or sys.argv[1] != '-G' or sys.argv[2] not in addresses:
+    sys.exit(2)
+print('hostname ' + addresses[sys.argv[2]])
+'''
+
+
 class ProdDeployTests(unittest.TestCase):
     def test_explicit_context_and_server_dry_run_on_both_paths(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -35,6 +46,8 @@ class ProdDeployTests(unittest.TestCase):
             fake = root / 'kubectl'
             fake.write_text(FAKE_KUBECTL)
             fake.chmod(0o755)
+            (root / 'ssh').write_text(FAKE_SSH)
+            (root / 'ssh').chmod(0o755)
             calls = root / 'calls'
             env = {**os.environ, 'PATH': str(root) + os.pathsep + os.environ['PATH'],
                    'KUBECTL_CALLS': str(calls), 'KUBE_CONTEXT': '', 'DEPLOY_ENV': 'prod',
