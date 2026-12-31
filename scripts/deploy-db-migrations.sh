@@ -18,7 +18,11 @@ work="$(mktemp -d "${TMPDIR:-/tmp}/ecommerce-db-migrate.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 render() {
   helm template ecommerce "$root/helm" --namespace "$namespace" "${values[@]}" \
-    --set-string global.postgresEgressCIDR=203.0.113.1/32 --show-only "templates/$1"
+    --set-string global.postgresEgressCIDR=203.0.113.1/32 \
+    --set-string global.edgeEgressCIDR=203.0.113.2/32 \
+    --set-string global.dragonflyEgressCIDR=203.0.113.3/32 \
+    --set-string global.elasticsearchEgressCIDR=203.0.113.4/32 \
+    --show-only "templates/$1"
 }
 render db-migrate.yaml | yq -o=json '.' >"$work/job.json"
 render db-migrate-network.yaml | yq -o=json '.' >"$work/network.json"
