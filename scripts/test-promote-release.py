@@ -36,6 +36,23 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn('>> docs/progress-archive/', workflow)
         self.assertNotIn('git add docs/progress-archive/', workflow)
 
+    def test_release_go_container_matches_module_toolchain(self):
+        module = (promote.ROOT / 'backend/go.mod').read_text()
+        version = re.search(r"^go (\d+\.\d+\.\d+)$", module, re.MULTILINE)
+        self.assertIsNotNone(version)
+        toolchain = re.search(r"^toolchain go(\d+\.\d+\.\d+)$", module, re.MULTILINE)
+        required = max((version.group(1), toolchain.group(1)) if toolchain else (version.group(1),),
+                       key=lambda v: tuple(map(int, v.split('.'))))
+        files = [promote.ROOT / 'backend/services' / service / 'Dockerfile'
+                 for service in promote.inventory()]
+        files.append(promote.ROOT / 'backend/tools/dbmigrate/Dockerfile')
+        for path in files:
+            with self.subTest(dockerfile=path):
+                match = re.search(r"^ARG GO_IMAGE=golang:(\d+\.\d+\.\d+)-alpine[\d.]+$",
+                                  path.read_text(), re.MULTILINE)
+                self.assertIsNotNone(match)
+                self.assertEqual(match.group(1), required)
+
     def test_release_build_matrix_matches_promotable_local_services(self):
         workflow = (promote.ROOT / '.github/workflows/backend.yml').read_text()
         query = re.search(r"ALL_SERVICES=\$\(yq -r '([^']+)' \.service-matrix\.yaml\)", workflow)
