@@ -122,6 +122,17 @@ specs:
         toPorts:
           - ports: [{ port: "30001", protocol: TCP }]
     egress:
+      # 2026-12-31: Cilium 重启后 IP cache 短暂丢失 kube-dns 身份（toEndpoints 匹配不到），
+      # 带 CNP 的 Pod 会 DNS 超时。保留 kube-dns 身份规则（正常路径），另加
+      # 10.244.0.0/16:53 CIDR 兜底（仅 DNS 端口）。同时去掉 L7 dns 规则：
+      # 原 matchPattern "*" 语义等价于允许全部 DNS，去掉后少依赖一层 cilium-dnsproxy。
+      - &dns_cidr
+        toCIDR:
+          - 10.244.0.0/16
+        toPorts:
+          - ports:
+              - { port: "53", protocol: UDP }
+              - { port: "53", protocol: TCP }
       - &dns
         toEndpoints:
           - matchLabels:
@@ -131,9 +142,6 @@ specs:
           - ports:
               - { port: "53", protocol: UDP }
               - { port: "53", protocol: TCP }
-            rules:
-              dns:
-                - matchPattern: "*"
       - &config_center
         toServices:
           - k8sService:
@@ -165,9 +173,12 @@ specs:
               serviceName: pg-main-rw
         toPorts:
           - ports: [{ port: "5432", protocol: TCP }]
+      # 2026-12-31: casdoor/gorse/minio 均解析到 node7 边缘入口（固定公网 IP，运行时注入
+      # global.edgeEgressCIDR；仓库禁公网 IP 字面量）。toFQDNs 依赖 DNS 代理与 FQDN 缓存，
+      # Cilium/CoreDNS 重启后可能短时失效导致业务全挂，改为固定 CIDR。
       - &casdoor
-        toFQDNs:
-          - matchName: casdoor.apikv.com
+        toCIDR:
+          - '{{ required "global.edgeEgressCIDR is required" .Values.global.edgeEgressCIDR }}'
         toPorts:
           - ports: [{ port: "443", protocol: TCP }]
       - &dragonfly
@@ -197,6 +208,7 @@ specs:
         toPorts:
           - ports: [{ port: "8080", protocol: TCP }]
     egress:
+      - *dns_cidr
       - *dns
       - *config_center
       - *consul
@@ -274,6 +286,7 @@ specs:
         toPorts:
           - ports: [{ port: "30002", protocol: TCP }]
     egress:
+      - *dns_cidr
       - *dns
       - *config_center
       - *consul
@@ -301,6 +314,7 @@ specs:
         toPorts:
           - ports: [{ port: "30003", protocol: TCP }]
     egress:
+      - *dns_cidr
       - *dns
       - *config_center
       - *consul
@@ -308,8 +322,8 @@ specs:
       - *postgres
       - *dragonfly
       - &gorse
-        toFQDNs:
-          - matchName: gorse.apikv.com
+        toCIDR:
+          - '{{ required "global.edgeEgressCIDR is required" .Values.global.edgeEgressCIDR }}'
         toPorts:
           - ports: [{ port: "443", protocol: TCP }]
   - description: "order: gateway-only ingress; Postgres and Dragonfly dependencies"
@@ -328,6 +342,7 @@ specs:
         toPorts:
           - ports: [{ port: "30004", protocol: TCP }]
     egress:
+      - *dns_cidr
       - *dns
       - *config_center
       - *consul
@@ -349,7 +364,7 @@ specs:
       - fromEndpoints: *consul_checker
         toPorts:
           - ports: [{ port: "30005", protocol: TCP }]
-    egress: [*dns, *config_center, *consul, *otlp, *postgres, *dragonfly]
+    egress: [*dns_cidr, *dns, *config_center, *consul, *otlp, *postgres, *dragonfly]
   - description: "cart: gateway-only ingress; Postgres, Dragonfly and S3 dependencies"
     endpointSelector:
       matchLabels:
@@ -366,6 +381,7 @@ specs:
         toPorts:
           - ports: [{ port: "30006", protocol: TCP }]
     egress:
+      - *dns_cidr
       - *dns
       - *config_center
       - *consul
@@ -373,8 +389,8 @@ specs:
       - *postgres
       - *dragonfly
       - &minio
-        toFQDNs:
-          - matchName: minio.apikv.com
+        toCIDR:
+          - '{{ required "global.edgeEgressCIDR is required" .Values.global.edgeEgressCIDR }}'
         toPorts:
           - ports: [{ port: "443", protocol: TCP }]
   - description: "merchant: gateway-only ingress; Postgres and Dragonfly dependencies"
@@ -392,7 +408,7 @@ specs:
       - fromEndpoints: *consul_checker
         toPorts:
           - ports: [{ port: "30007", protocol: TCP }]
-    egress: [*dns, *config_center, *consul, *otlp, *postgres, *dragonfly]
+    egress: [*dns_cidr, *dns, *config_center, *consul, *otlp, *postgres, *dragonfly]
   - description: "payment: gateway-only ingress; Alipay remains blocked until configured"
     endpointSelector:
       matchLabels:
@@ -408,7 +424,7 @@ specs:
       - fromEndpoints: *consul_checker
         toPorts:
           - ports: [{ port: "30008", protocol: TCP }]
-    egress: [*dns, *config_center, *consul, *otlp, *postgres]
+    egress: [*dns_cidr, *dns, *config_center, *consul, *otlp, *postgres]
   - description: "address: gateway-only ingress; Postgres and Dragonfly dependencies"
     endpointSelector:
       matchLabels:
@@ -424,7 +440,7 @@ specs:
       - fromEndpoints: *consul_checker
         toPorts:
           - ports: [{ port: "30009", protocol: TCP }]
-    egress: [*dns, *config_center, *consul, *otlp, *postgres, *dragonfly]
+    egress: [*dns_cidr, *dns, *config_center, *consul, *otlp, *postgres, *dragonfly]
   - description: "behavior/telemetry: gateway-only ingress; Postgres, Dragonfly and Gorse dependencies"
     endpointSelector:
       matchLabels:
@@ -440,7 +456,7 @@ specs:
       - fromEndpoints: *consul_checker
         toPorts:
           - ports: [{ port: "30011", protocol: TCP }]
-    egress: [*dns, *config_center, *consul, *otlp, *postgres, *dragonfly, *gorse]
+    egress: [*dns_cidr, *dns, *config_center, *consul, *otlp, *postgres, *dragonfly, *gorse]
   - description: "consumer-next SSR: Cilium Gateway ingress; gateway-only runtime egress"
     endpointSelector:
       matchLabels:
@@ -454,6 +470,7 @@ specs:
         toPorts:
           - ports: [{ port: "3004", protocol: TCP }]
     egress:
+      - *dns_cidr
       - *dns
       - toEndpoints: *gateway
         toPorts:
@@ -471,4 +488,66 @@ specs:
         toPorts:
           - ports: [{ port: "80", protocol: TCP }]
     egress: []
+---
+# 2026-12-31: Dragonfly 与 Elasticsearch 迁出集群（node1 / node5 云主机，CIDR 运行时注入
+# global.dragonflyEgressCIDR / global.elasticsearchEgressCIDR），原 toEndpoints 身份规则失效。
+# 本策略只追加允许、不引入默认拒绝（enableDefaultDeny false；ecommerce-api-default-deny
+# 仍是唯一默认拒绝策略），同时保留 toCIDR（DNAT 后后端 IP）与 toServices（ClusterIP）。
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ecommerce-migrated-middleware-egress
+  namespace: ecommerce
+  labels:
+    app.kubernetes.io/part-of: ecommerce
+  annotations:
+    description: "Allow egress to migrated Dragonfly (node1:6379) and Elasticsearch (node5:9200) after 2026-12-31 migration. enableDefaultDeny=false: only adds allow rules."
+spec:
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  endpointSelector:
+    matchLabels:
+      k8s:io.kubernetes.pod.namespace: ecommerce
+  egress:
+    # 与 ecommerce-api-default-deny 同款 DNS 兜底（本策略 ns 级；Cilium 重启后
+    # identity 短暂丢失时靠 10.244.0.0/16:53 CIDR 保证 DNS 不被拦）。
+    - toCIDR:
+        - 10.244.0.0/16
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    - toCIDR:
+        - '{{ required "global.dragonflyEgressCIDR is required" .Values.global.dragonflyEgressCIDR }}'
+      toPorts:
+        - ports:
+            - { port: "6379", protocol: TCP }
+    - toCIDR:
+        - '{{ required "global.elasticsearchEgressCIDR is required" .Values.global.elasticsearchEgressCIDR }}'
+      toPorts:
+        - ports:
+            - { port: "9200", protocol: TCP }
+    - toServices:
+        - k8sService:
+            namespace: dragonfly
+            serviceName: dragonfly
+      toPorts:
+        - ports:
+            - { port: "6379", protocol: TCP }
+    - toServices:
+        - k8sService:
+            namespace: elasticsearch
+            serviceName: elasticsearch
+      toPorts:
+        - ports:
+            - { port: "9200", protocol: TCP }
 # {{- end }}

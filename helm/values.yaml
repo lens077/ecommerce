@@ -21,6 +21,12 @@
     # Runtime-only value. scripts/deploy-k8s.sh resolves node1 from ~/.ssh/config,
     # or callers pass POSTGRES_EGRESS_CIDR / --set-string explicitly.
     postgresEgressCIDR: "",
+    # Runtime-only egress CIDRs（仓库禁公网 IP 字面量，由 scripts/* 以 SSH 别名解析后注入）：
+    # edgeEgressCIDR=node7（casdoor/gorse/minio 共用边缘入口）、
+    # dragonflyEgressCIDR=node1、elasticsearchEgressCIDR=node5（2026-12-31 迁出的中间件）。
+    edgeEgressCIDR: "",
+    dragonflyEgressCIDR: "",
+    elasticsearchEgressCIDR: "",
     # 2026-09-15 起环境只有 pre / prod:本文件即 pre 基线,prod 差异在 values-prod.yaml。
     # 原 dev 集群(192.168.3.x)已删除,dev 层与随之而来的局域网直连(directAccess)一并移除。
     deploymentMode: "pre",

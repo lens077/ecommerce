@@ -9,6 +9,10 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "${script_dir}/.." && pwd)"
 namespace="${NAMESPACE:-ecommerce}"
 postgres_egress_cidr="$("${script_dir}/resolve-postgres-egress-cidr.sh")"
+# 2026-12-31: 迁出到云主机的中间件/边缘入口 CIDR（不入 Git，按 SSH 别名解析）。
+edge_egress_cidr="$("${script_dir}/resolve-ssh-alias-cidr.sh" node7)"
+dragonfly_egress_cidr="$("${script_dir}/resolve-ssh-alias-cidr.sh" node1)"
+elasticsearch_egress_cidr="$("${script_dir}/resolve-ssh-alias-cidr.sh" node5)"
 
 command -v helm >/dev/null 2>&1 || {
   echo "缺少 helm,无法渲染共享清单" >&2
@@ -26,4 +30,7 @@ show_only=(--show-only templates/zero-trust.yaml)
 helm template ecommerce "${repo_root}/helm" "${values[@]}" \
   --namespace "${namespace}" \
   "${show_only[@]}" \
-  --set-string "global.postgresEgressCIDR=${postgres_egress_cidr}"
+  --set-string "global.postgresEgressCIDR=${postgres_egress_cidr}" \
+  --set-string "global.edgeEgressCIDR=${edge_egress_cidr}" \
+  --set-string "global.dragonflyEgressCIDR=${dragonfly_egress_cidr}" \
+  --set-string "global.elasticsearchEgressCIDR=${elasticsearch_egress_cidr}"

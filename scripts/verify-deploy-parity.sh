@@ -46,7 +46,10 @@ helm_render() { # helm_render <env> [extra helm args...]
   local values=(-f "${repo_root}/helm/values.yaml")
   [[ "${env}" != "pre" ]] && values+=(-f "${repo_root}/helm/values-${env}.yaml")
   helm template ecommerce "${repo_root}/helm" --namespace "${namespace}" "${values[@]}" \
-    --set-string "global.postgresEgressCIDR=${placeholder_cidr}" "$@"
+    --set-string "global.postgresEgressCIDR=${placeholder_cidr}" \
+    --set-string "global.edgeEgressCIDR=203.0.113.2/32" \
+    --set-string "global.dragonflyEgressCIDR=203.0.113.3/32" \
+    --set-string "global.elasticsearchEgressCIDR=203.0.113.4/32" "$@"
 }
 
 # 环境无关的裸 manifest(VPA 与两个前端);后端服务走各自的 kustomize overlay
