@@ -70,7 +70,7 @@ GitHub/GitLab 轻门禁显式传事件 base，不偷偷退到 `HEAD~1`；事件 
 
 ## 机器可判定部分强制相等
 
-- `env-check.py --check`：工具要求从 go.mod/package.json 投影，逐字比较；`--print-contract` 打印新块，不隐式改文件。
+- `env-check.py --check`：工具要求从 go.mod/package.json 投影，逐字比较；`--print-contract` 打印新块，不隐式改文件。GitLab Go 镜像、发布 Dockerfile 和本地 Makefile 覆盖值与模块工具链要求一起校验；2026-12-31 实际镜像构建已证明普通 Go 门禁成功不能代替容器版本验证，镜像漏洞门禁绿色仍是独立验收。
 - `doc-embed.py --check`：DDL/proto/函数摘录与源相等。生成器失败必须使调用方失败，不能只过滤特定错误文字。
 - `generate-alerting-catalog.py --verify-body`：告警目录的正文与自带摘要相等，纯标准库，CI 可跑，只证明没被手改。源在同级 kubernetes 仓，源码漂移只有本地 `--check` 能发现；改了上游规则或探针，就在本仓再生成。
 - `verify-context.sh`：链接、路径、索引、格式、预算等结构条件；根 TODO.md 以迁移前 SHA-256 固定，防止第二个进度写入口；**没有 `[LIVE-FACT]` 日期门禁**。

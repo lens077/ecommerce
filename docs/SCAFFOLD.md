@@ -613,7 +613,7 @@ sql:
 
 ```dockerfile
 # ⚠️ 快照值——生成新项目时改为源仓 backend/go.mod 当前的 Go 版本，勿照抄
-ARG GO_IMAGE=golang:1.27.0-alpine3.24
+ARG GO_IMAGE=golang:1.27.5-alpine3.24
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS compile
 ARG TARGETOS=linux
 ARG TARGETARCH
