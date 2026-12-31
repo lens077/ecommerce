@@ -28,7 +28,7 @@
     migrations: {
       image: {
         repository: "ccr.ccs.tencentyun.com/sumery/dbmigrate",
-        tag: "1.8.1@sha256:0d17a9590b8b6af5a733572cb433422daf12e9200c43a8fadcbffc1a3ee66972",
+        tag: "1.8.5@sha256:f121134b92feb8f2afefad794df38449b660e428fdf8dd819ecc53f1d566154d",
       },
       secretName: "ecommerce-db-migrate",
     },
@@ -81,7 +81,7 @@
     port: 30001,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/user",
-      tag: "1.8.1@sha256:e21839736538c604e281dcfda13d960143351049271cc5227f410f9afb2512fd",
+      tag: "1.8.5@sha256:07ffd191c96b9391d6e0eb99e78edf196862a318bfa523b0326ec96797c13bec",
     },
   },
   search: {
@@ -91,7 +91,7 @@
     port: 30002,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/search",
-      tag: "1.8.1@sha256:2fee4c724aa1646eedbacc7c6469cee3d3b7e7a2711715c19b89453637c200d4",
+      tag: "1.8.5@sha256:904a9679c51922347e138abfe365ac3e47687d90c9ee70af81a83bf5f0dde1ad",
     },
   },
   product: {
@@ -101,7 +101,7 @@
     port: 30003,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/product",
-      tag: "1.8.1@sha256:28d9313758555cdfbdbd66d3c041079910a4622e9eb892135228b641ea7fc022",
+      tag: "1.8.5@sha256:0cf5199309c9092b6b6c535ae8d6686be2da7542c2b81221a109bc86f58a88bd",
     },
   },
   order: {
@@ -111,7 +111,7 @@
     port: 30004,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/order",
-      tag: "1.8.1@sha256:865935ca66aaaf553ad82d0455841f56f73e73da0579ef4d1f183e625d5b4353",
+      tag: "1.8.5@sha256:4f846a1fb858d8957c54d56d02274238fa61713f2b01954f166ea02e168dd0a4",
     },
   },
   inventory: {
@@ -121,7 +121,7 @@
     port: 30005,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/inventory",
-      tag: "1.8.1@sha256:41ea056448fad131ca85bd8916dfa8052e118bae7af625e23bc81cf9bf59c7bb",
+      tag: "1.8.5@sha256:aa4f33e9136e1e6b7b9f2c4ea8a94f581d6a4d841e5a70d2ff54ed8e829e3103",
     },
   },
   cart: {
@@ -131,7 +131,7 @@
     port: 30006,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/cart",
-      tag: "1.8.1@sha256:6dd8d7a635c68acf03d736c1835f12ef5f809cfdc3fa8abaf0d2b7cdaf311c2c",
+      tag: "1.8.5@sha256:e3bc5e691bd1d76c5458293759cd22b1460c1a21aaee067bc3fc94538a9e8cc2",
     },
   },
   merchant: {
@@ -141,7 +141,7 @@
     port: 30007,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/merchant",
-      tag: "1.8.1@sha256:4d7d1108e817083fb69ff41705887b86a5f8a37ef881dfa38bff49e75f526250",
+      tag: "1.8.5@sha256:80e1f3b70bf7d35d352718090dbc050a9af5b995f3ad0bec55aa2c25e325efc9",
     },
   },
   payment: {
@@ -151,7 +151,7 @@
     port: 30008,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/payment",
-      tag: "1.8.1@sha256:6691e11ad502a8382d581d3d35730b1c26fa050399e41e536331b9dc193e44cd",
+      tag: "1.8.5@sha256:40127a3a03342ca5e1cd7e3c1cb0a8ed10a2dbf6e127c9b7835eccd68326a8bc",
     },
   },
   address: {
@@ -161,7 +161,7 @@
     port: 30009,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/address",
-      tag: "1.8.1@sha256:2f11977c4008de93bd3db26ca0846e2346a73ec55928d91c3443998561330c76",
+      tag: "1.8.5@sha256:fa78a877ef416ae56121d580639eaff08b981f8b1e6cd935fbb1572c18e2d694",
     },
   },
   behavior: {
@@ -174,7 +174,7 @@
     readinessTimeoutSeconds: 3,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/behavior",
-      tag: "1.8.1@sha256:4b5361d97f8b1541813814912bb23a0a22e9cfbdf8c99fe983308c2bd6afc00e",
+      tag: "1.8.5@sha256:840cb4d4e2d9cbb448f2d748a55ce501369bfd0e0691d00b5ca88777002e482b",
     },
   },
   # 前端两个工作负载。裸 manifest 在 frontend/apps/consumer/deploy/pre/ 与
@@ -184,7 +184,7 @@
     replicaCount: 1,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/ecommerce-frontend",
-      tag: "1.8.1@sha256:ab856ea115ee2348ee43d7617acd4494cb19b9bf64e16c709ce16da1fc2d6eda",
+      tag: "1.8.5@sha256:75b1184b53d44355e137768b68397705240d8334de3ed971ce5cd0fd0fb39d8d",
     },
     # Caddy 监听端口。⚠️ 仓库 Dockerfile 现写 :30080,而线上镜像 sha-bf8dae2 实测监听 :80;
     # 下次重建镜像前必须先把两者对齐,否则 Service 的 targetPort 会指向一个没人听的口。
@@ -205,7 +205,7 @@
     replicaCount: 2,
     image: {
       repository: "ccr.ccs.tencentyun.com/sumery/consumer-next",
-      tag: "1.8.1@sha256:6bb7e1160cd12a002dec0faa7479485ccb6a15d1235cae3c14c05df56efe51f2",
+      tag: "1.8.5@sha256:c4d5b70512e37e886201c61b3f484621fa11c25c3a97c6420c1e54887f868dea",
     },
     port: 3004,
     gatewayURL: "http://ecommerce-gateway-service.ecommerce.svc.cluster.local:8080",
