@@ -11,7 +11,7 @@
   ],
   images: [{
     name: "ccr.ccs.tencentyun.com/sumery/ecommerce-frontend",
-    newTag: "1.8.5",
-    digest: "sha256:75b1184b53d44355e137768b68397705240d8334de3ed971ce5cd0fd0fb39d8d",
+    newTag: "1.7.13",
+    digest: "sha256:1fdd641b892c04c40c06778222d099a4b44e11eb963a2f01f0cae68d829ca487",
   }],
 }

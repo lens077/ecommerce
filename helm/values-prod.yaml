@@ -5,7 +5,7 @@
     deploymentMode: "prod",
     migrations: {
       image: {
-        tag: "1.8.5@sha256:f121134b92feb8f2afefad794df38449b660e428fdf8dd819ecc53f1d566154d",
+        tag: "migration-preflight-20260926@sha256:2aff5293162f5003f8f213f6fb5c7c317d4165c6a4f61284af12bc2d629f1946",
       },
       secretName: "ecommerce-db-migrate-prod",
     },
@@ -23,52 +23,52 @@
   },
   user: {
     image: {
-      tag: "1.8.5@sha256:07ffd191c96b9391d6e0eb99e78edf196862a318bfa523b0326ec96797c13bec",
+      tag: "1.8.1@sha256:e21839736538c604e281dcfda13d960143351049271cc5227f410f9afb2512fd",
     },
   },
   search: {
     image: {
-      tag: "1.8.5@sha256:904a9679c51922347e138abfe365ac3e47687d90c9ee70af81a83bf5f0dde1ad",
+      tag: "1.8.1@sha256:2fee4c724aa1646eedbacc7c6469cee3d3b7e7a2711715c19b89453637c200d4",
     },
   },
   behavior: {
     image: {
-      tag: "1.8.5@sha256:840cb4d4e2d9cbb448f2d748a55ce501369bfd0e0691d00b5ca88777002e482b",
+      tag: "1.8.1@sha256:4b5361d97f8b1541813814912bb23a0a22e9cfbdf8c99fe983308c2bd6afc00e",
     },
   },
   product: {
     image: {
-      tag: "1.8.5@sha256:0cf5199309c9092b6b6c535ae8d6686be2da7542c2b81221a109bc86f58a88bd",
+      tag: "1.8.1@sha256:28d9313758555cdfbdbd66d3c041079910a4622e9eb892135228b641ea7fc022",
     },
   },
   cart: {
     image: {
-      tag: "1.8.5@sha256:e3bc5e691bd1d76c5458293759cd22b1460c1a21aaee067bc3fc94538a9e8cc2",
+      tag: "1.8.1@sha256:6dd8d7a635c68acf03d736c1835f12ef5f809cfdc3fa8abaf0d2b7cdaf311c2c",
     },
   },
   address: {
     image: {
-      tag: "1.8.5@sha256:fa78a877ef416ae56121d580639eaff08b981f8b1e6cd935fbb1572c18e2d694",
+      tag: "1.8.1@sha256:2f11977c4008de93bd3db26ca0846e2346a73ec55928d91c3443998561330c76",
     },
   },
   order: {
     image: {
-      tag: "1.8.5@sha256:4f846a1fb858d8957c54d56d02274238fa61713f2b01954f166ea02e168dd0a4",
+      tag: "1.8.1@sha256:865935ca66aaaf553ad82d0455841f56f73e73da0579ef4d1f183e625d5b4353",
     },
   },
   inventory: {
     image: {
-      tag: "1.8.5@sha256:aa4f33e9136e1e6b7b9f2c4ea8a94f581d6a4d841e5a70d2ff54ed8e829e3103",
+      tag: "1.8.1@sha256:41ea056448fad131ca85bd8916dfa8052e118bae7af625e23bc81cf9bf59c7bb",
     },
   },
   merchant: {
     image: {
-      tag: "1.8.5@sha256:80e1f3b70bf7d35d352718090dbc050a9af5b995f3ad0bec55aa2c25e325efc9",
+      tag: "1.8.1@sha256:4d7d1108e817083fb69ff41705887b86a5f8a37ef881dfa38bff49e75f526250",
     },
   },
   payment: {
     image: {
-      tag: "1.8.5@sha256:40127a3a03342ca5e1cd7e3c1cb0a8ed10a2dbf6e127c9b7835eccd68326a8bc",
+      tag: "1.8.1@sha256:6691e11ad502a8382d581d3d35730b1c26fa050399e41e536331b9dc193e44cd",
     },
   },
   frontend: {
@@ -81,12 +81,12 @@
     },
     replicaCount: 1,
     image: {
-      tag: "1.8.5@sha256:75b1184b53d44355e137768b68397705240d8334de3ed971ce5cd0fd0fb39d8d",
+      tag: "1.7.13@sha256:1fdd641b892c04c40c06778222d099a4b44e11eb963a2f01f0cae68d829ca487",
     },
   },
   consumer-next: {
     image: {
-      tag: "1.8.5@sha256:c4d5b70512e37e886201c61b3f484621fa11c25c3a97c6420c1e54887f868dea",
+      tag: "1.7.13@sha256:a792ff5092c334e1f8d057363c5103cfb083c4fcff0c1e8cef6cc5523068958c",
     },
     publicURL: "https://shop.apikv.com",
   },
