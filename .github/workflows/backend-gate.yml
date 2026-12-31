@@ -22,16 +22,27 @@ on:
       - ".lint-baseline/**"
       - "scripts/lint-baseline.sh"
       - "scripts/ci-install-golangci-lint.sh"
+  # PR 原路径白名单漏掉跨端生成契约、CI/安全配置和未知根路径。
+  # 已知纯文档/独立另一端才排除；共享 API 最后重新纳入。
+  # 非 required gate 保留路径过滤，唯一 required verify-context 仍无条件触发。
   pull_request:
     paths:
-      - "backend/**/*"
-      - "helm/**/*"
-      - ".service-matrix.yaml"
-      - ".network-topology.yaml"
-      - ".github/workflows/backend-gate.yml"
-      - ".lint-baseline/**"
-      - "scripts/lint-baseline.sh"
-      - "scripts/ci-install-golangci-lint.sh"
+      - "**"
+      - "!AGENTS.md"
+      - "!DESIGN.md"
+      - "!JEV-AND-AUDIT-RESULT.md"
+      - "!PRODUCT.md"
+      - "!README.md"
+      - "!README.zh-CN.md"
+      - "!STACK.md"
+      - "!TODO.md"
+      - "!THIRD_PARTY_NOTICES.md"
+      - "!env.md"
+      - "!LICENSE"
+      - "!docs/**.md"
+      - "!context/**.md"
+      - "!frontend/**"
+      - "frontend/packages/api/**"
   workflow_dispatch: {}
 
 # 所有 job 只读仓库（与 frontend-gate.yml / context-gate.yml 同一收窄口径）。

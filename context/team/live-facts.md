@@ -82,3 +82,5 @@ GitHub/GitLab 轻门禁显式传事件 base，不偷偷退到 `HEAD~1`；事件 
 红测验门禁会拒绝，绿测验正常工作不会被误拦。不能靠删断言、放宽基线或把未知当成功让门禁变绿。取舍见 [决策记录](../decisions/implemented/2026-09-26-doc-contracts-and-runtime-evidence.md)。
 
 **强制边界在托管平台**：本地 hook 可被 `--no-verify` 跳过。要阻止不合规合入，须在实际接收变更的远端要求 `verify-context`/`context-gate` 成功，限制绕过与直推，并审查门禁脚本和 `doc-sync/affects` 范围的改动。仓库接线不等于这些仓外保护已经配置；本轮未修改或验证远端分支保护。
+
+Web 门禁验收读取对应分支和提交的 `web-public-artifacts` job 记录。没有可用 runner 时记 UNKNOWN。发布后从生产路由复核实际的 HTTPS 安全头与版本。

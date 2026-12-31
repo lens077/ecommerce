@@ -112,6 +112,20 @@ cd backend/services/<service>
 make dev        # 读取被 gitignore 的 configs/source.dev.yaml，再从 Config Center 拉 Bootstrap
 ```
 
+日常修改 Go、SQL 或模板时，可启动单个服务的实时重载：
+
+```bash
+# 在服务目录，使用本地忽略的 configs/dev.yml
+make air
+# 或从仓库根目录指定服务
+make -C backend air SVC=product
+```
+
+如需沿用 Config Center 的 dev selector，显式指定 `AIR_MODE=source AIR_LISTEN_ADDR=<实际监听地址>`。
+Air 不自动创建配置、不启动其它服务、不执行迁移或代码生成；详见
+[Go 工具链的实时重载说明](docs/GO-TOOLCHAIN.md#调试现代化重构实时重载)。
+
+
 所有服务都由 `CONFIG_SOURCE_FILE` 指向 SDK selector，且 selector 的 `type` 必须是
 `config_center`。selector 缺失、token 无效或远端 key 不存在时直接启动失败，不回退到
 Consul KV。本地单测可显式使用 `CONFIG_SOURCE=file`。
