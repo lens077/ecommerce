@@ -32,6 +32,16 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Only generated content-addressed WebP files are immutable; legacy URLs
+      // may change in place and remain eligible for conditional revalidation.
+      {
+        source: "/pal-catalog/icons/hashed/:hash([0-9a-f]{64})\\.webp",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/pal-catalog/icons/:kind(items|pals)/:file([A-Za-z0-9_.-]+\\.(?:webp|png))",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }],
+      },
     ];
   },
   async rewrites() {

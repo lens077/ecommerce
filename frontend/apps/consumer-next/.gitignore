@@ -1,3 +1,6 @@
 .next/
 node_modules/
 *.log
+
+# Reproducible content-addressed artwork generated before dev/build.
+/public/pal-catalog/icons/hashed/

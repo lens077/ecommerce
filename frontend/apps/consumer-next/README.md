@@ -1,6 +1,6 @@
 # PalCommerce · Next 游戏商城
 
-/zh、/en 的商城目录从本店 Product API 和已发布的 PostgreSQL 版本读取；失败不回退到 store.json。只有游戏资料库仍读取 library.json，图标是首版已纳入的本地资源。积分是整数，不除以 100；不开放购买或兑换。数据来源、AI 修改、验收和回退见 [目录运行手册](../../../docs/design/platform/published-catalog.md)。
+/zh、/en 提供统一只读目录，按物品/帕鲁与精确编码合并 Product 发布记录和仓库 library.json。只有发布记录显示原整数积分，不开放购买或兑换；仅资料条目没有假价格。首页由新 unified-catalog API 提供全局分类、搜索、排序和 24 条滚动追加；旧 catalog-api 保留兼容。构建期生成内容哈希 160/320 WebP，未匹配图片保留占位，不运行时转码。数据与回退见 [目录运行手册](../../../docs/design/platform/published-catalog.md)。
 
 ## 上一版首页与详情回退参考
 
@@ -19,3 +19,10 @@ pnpm --filter @ecommerce/consumer-next dev --hostname 127.0.0.1
 开发预览需要指向真实隔离 Product 的 CONSUMER_NEXT_GATEWAY_URL。验证时用[隔离验收命令](../../../docs/design/platform/published-catalog.md#隔离验收)自动启动一次性 Product 和 Next，不要另启开发实例。保留旧的静态导出脚本只作历史资料，不用它更新在售目录。
 
 生产式预览使用 `pnpm --filter @ecommerce/consumer-next build`，依照 [Dockerfile](Dockerfile) 将 `.next/static` 和 `public` 放入 standalone 对应应用目录后再运行生成的服务端入口。不要在同一应用目录同时执行 dev 和 build。回退时停止本分支的预览，切回原工作树；不要重置原工作区或删除未提交的学习材料。
+
+
+## R01 验证
+
+- `pnpm test`：精确分组编码去重、独立 listing ID、歧义/漂移、分类、BigInt 排序。
+- `pnpm verify:catalog-icons`：实际生成图像 SHA、尺寸与清洁构建一致性。
+- `pnpm build`：生成图像与正式 standalone。使用私有本地联调 Go Product 或已授权的只读生产快照，按运行手册执行 `verify:storefront`；不连接真实生产数据库。
