@@ -112,6 +112,13 @@ cd backend/services/<service>
 make dev        # reads the gitignored configs/source.dev.yaml, then pulls Bootstrap from Config Center
 ```
 
+For live reload of one service, run `make air` from its directory (local
+`configs/dev.yml`), or `make -C backend air SVC=product` from the repository
+root. Config Center dev mode is an explicit opt-in with
+`AIR_MODE=source AIR_LISTEN_ADDR=<actual-listen-address>`.
+See [Go tooling](docs/GO-TOOLCHAIN.md#调试现代化重构实时重载) for preflight and scope.
+
+
 Every service is pointed at the SDK selector through `CONFIG_SOURCE_FILE`, and the selector's `type` must be
 `config_center`. A missing selector, an invalid token, or a missing remote key fails startup immediately with no
 fallback to Consul KV. Local unit tests may explicitly use `CONFIG_SOURCE=file`.

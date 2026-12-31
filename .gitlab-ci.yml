@@ -278,3 +278,29 @@ backend-gate:
     - changes:
         - frontend/**/*
         - .gitlab-ci.yml
+
+# 公开产物门禁。保留独立的构建入口，避免恢复因 type-aware lint 在 node5 崩溃而暂停的门禁。
+web-public-artifacts:
+  stage: test
+  image: node:26
+  variables:
+    CI_LOW_MEMORY: "1"
+    NODE_OPTIONS: "--max-old-space-size=1536"
+    KUBERNETES_MEMORY_REQUEST: "1Gi"
+    KUBERNETES_MEMORY_LIMIT: "2Gi"
+  before_script:
+    - command -v python3 || (apt-get update && apt-get install -y --no-install-recommends python3)
+  script:
+    - cd frontend
+    - |
+      npm install -g "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
+    - pnpm install --frozen-lockfile --ignore-scripts
+    - pnpm --filter @ecommerce/consumer build
+    - pnpm --filter @ecommerce/consumer-next build
+    - python3 scripts/web-security-check.py artifact apps/consumer/dist
+    - python3 scripts/web-security-check.py artifact apps/consumer-next/public
+    - python3 scripts/web-security-check.py artifact apps/consumer-next/.next/static
+  rules:
+    - changes:
+        - frontend/**/*
+        - .gitlab-ci.yml

@@ -33,6 +33,16 @@ COPY apps/consumer-next apps/consumer-next
 COPY packages/lantern packages/lantern
 RUN pnpm --filter @ecommerce/consumer-next build
 
+# Check only the directories served to browsers. The standalone server bundle
+# stays outside the artifact policy, and the runtime image does not need Python.
+FROM python:3.13-slim-bookworm AS web-artifact-check
+WORKDIR /verify
+COPY scripts/web-security-check.py ./
+COPY --from=builder /workspace/apps/consumer-next/public ./public
+COPY --from=builder /workspace/apps/consumer-next/.next/static ./static
+RUN python3 web-security-check.py artifact public \
+    && python3 web-security-check.py artifact static
+
 FROM ${BASE_IMAGE} AS runner
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -44,8 +54,8 @@ RUN groupadd --system --gid 1001 nodejs \
 
 WORKDIR /app
 COPY --from=builder --chown=nextjs:nodejs /workspace/apps/consumer-next/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /workspace/apps/consumer-next/.next/static ./apps/consumer-next/.next/static
-COPY --from=builder --chown=nextjs:nodejs /workspace/apps/consumer-next/public ./apps/consumer-next/public
+COPY --from=web-artifact-check --chown=nextjs:nodejs /verify/static ./apps/consumer-next/.next/static
+COPY --from=web-artifact-check --chown=nextjs:nodejs /verify/public ./apps/consumer-next/public
 
 USER nextjs
 WORKDIR /app/apps/consumer-next

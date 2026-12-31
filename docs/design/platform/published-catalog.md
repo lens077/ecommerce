@@ -34,7 +34,7 @@ go test -short ./services/product/...
 
 ## 操作手册（发布准备，不是自动部署脚本）
 
-1. 确认权限、磁盘、K3 I/O、Argo、网关和备份恢复演练安全。记录 Product/Next 镜像 digest、实际 DB、既有 active revision、路由配置版本和恢复点。不在繁忙唯一主库跑导出；优先只读副本。有任一步失败，就保持旧现场。
+1. 确认权限、磁盘、K3 I/O、Argo、网关和备份恢复演练安全。先核对 Product 实际 Config Center 数据库与迁移 Secret 中的目标库相同（2026-12-31 实测 pre 为 app、prod 为 ecommerce；prod Secret 曾错误地指向 app）。不要把迁移到另一个库误判为生产就绪。 记录 Product/Next 镜像 digest、实际 DB、既有 active revision、路由配置版本和恢复点。不在繁忙唯一主库跑导出；优先只读副本。有任一步失败，就保持旧现场。
 2. 从 backend 构建单个命令：`go build -o ./catalogctl ./services/product/cmd/catalogctl`。工具没有内建源账号和生产主机。已核实源连接后用 `psql -X -qAt -v ON_ERROR_STOP=1 -f services/product/cmd/catalogctl/export.sql > batch.json` 导出。来源必须为 Pal 的 catalog 数据库；连接通过既有安全机制提供，不把密码写入命令行、日志或 Git。导出只读事务、固定时点、超时 5 秒；仅指定公开字段，不读钱包、订单、密钥或发货参数。版本指针冲突会拒绝；无价格/窗口不符不作公开条目。单批限 32 MiB。
 3. `./catalogctl check < batch.json` 不连接数据库，输出规范化内容 SHA、分类/分组、上下架排除、积分合计和范围。复核源变动与图标授权。历史数量不能充当验收标准。缺图显示占位，不抓取未知外部图片。
 4. 先在隔离 Product 数据库执行正式 Goose 迁移和发布演练。通过现有秘密注入设置 CATALOG_TARGET_DSN；每次显式指定 `--database <目标库名>` 并校验 current_database()。已建表后 `catalogctl plan --database <目标库名> < batch.json` 是只读计划。审核后 `catalogctl import --database <目标库名> < batch.json` 只写新候选，不切流；idempotent 重跑返回 changed=false。

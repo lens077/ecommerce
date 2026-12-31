@@ -298,6 +298,15 @@
           value: "/pal-catalog/library.json",
         },
       }],
+      filters: [{
+        type: "ResponseHeaderModifier",
+        responseHeaderModifier: {
+          set: [{
+            name: "Strict-Transport-Security",
+            value: "max-age=31536000",
+          }],
+        },
+      }],
       backendRefs: [{
         group: "",
         kind: "Service",

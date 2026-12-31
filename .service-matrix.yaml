@@ -129,6 +129,9 @@ gateway:
   anonymous_paths:
     - /search.v1.SearchService/Search
     - /product.v1.ProductService/GetProductDetail
+    - /product.v1.ProductService/ListCatalogCategories
+    - /product.v1.ProductService/ListCatalogProducts
+    - /product.v1.ProductService/GetCatalogProduct
     - /user.v1.UserService/SignIn
     - /payment.v1.PaymentService/HandlePaymentNotify
     - /payment.v1.PaymentService/HandlePaymentCallback
@@ -140,6 +143,10 @@ gateway:
     - /shop.v1.shopService/GetPalOptions
     - /shop.v1.shopService/ListPalPassives
     - /shop.v1.shopService/ListTopUpPackages
+    - /shop.v1.shopService/GetActivePromotions
+  # 现网 pre 保留公开目录水位；dev 未暴露该历史路径。与 CT v0.4.4 原有模板精确对齐。
+  anonymous_paths_pre_only:
+    - /shop.v1.shopService/GetShopRevision
   # B 级：访客身份（当前只有购物车——访客唯一该拥有的资源）
   guest_paths:
     - /cart.v1.CartService/GetCart
