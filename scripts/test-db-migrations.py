@@ -22,6 +22,17 @@ elif 'get' in args and 'job' in args:
 '''
 
 
+# Resolve only the deployment inventory aliases to documentation addresses.
+# CI has no personal SSH config; migration tests must never depend on it.
+FAKE_SSH = '''#!/usr/bin/env python3
+import sys
+addresses = {'node7': '203.0.113.2', 'node1': '203.0.113.3', 'node5': '203.0.113.4'}
+if len(sys.argv) != 3 or sys.argv[1] != '-G' or sys.argv[2] not in addresses:
+    sys.exit(2)
+print('hostname ' + addresses[sys.argv[2]])
+'''
+
+
 class MigrationTests(unittest.TestCase):
     def run_script(self, state='Complete', dry='', env='pre', command=None):
         directory = tempfile.TemporaryDirectory()
@@ -29,6 +40,8 @@ class MigrationTests(unittest.TestCase):
         path = Path(directory.name)
         (path / 'kubectl').write_text(FAKE)
         (path / 'kubectl').chmod(0o755)
+        (path / 'ssh').write_text(FAKE_SSH)
+        (path / 'ssh').chmod(0o755)
         calls = path / 'calls'
         values = {**os.environ, 'PATH': str(path) + os.pathsep + os.environ['PATH'],
                   'CALLS': str(calls), 'JOB_STATE': state, 'KUBE_CONTEXT': 'explicit-context',
