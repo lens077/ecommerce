@@ -867,7 +867,7 @@ cfg.GetServiceAddr("inventory-service") // 从 K8s DNS 解析
 
 `consumer-next` 中英文首页静态生成页面骨架；商城通过同源 `/[lang]/catalog-api/{categories,products,product}` 读取 Product 服务发布的只读目录，原积分及目录版本语义见 [自营积分目录](design/platform/published-catalog.md)。独立游戏资料库仍读取本地原始物品和帕鲁资料；目录不接入兑换、支付、身份绑定或发货。
 
-目录 API 的匿名 unary JSON 上游调用使用 Node fetch-based Connect transport，由运行时按实际字节生成 `Content-Length`。网关请求边界守门拒绝 chunked/不确定长度请求；不伪造长度、不放宽策略，并保持匿名 scope、5 秒超时、原错误映射。原商品详情 SSR transport 独立保留。回归命令：在 `frontend/apps/consumer-next` 执行 `pnpm verify:catalog-boundary`；已构建 standalone 后可用 `CATALOG_BOUNDARY_STANDALONE=1 pnpm verify:catalog-boundary` 在本机严格网关替身上验证三 RPC、UTF-8 搜索/分页、详情、错误和超时。
+目录 API 的匿名 unary JSON 上游调用使用 Node fetch-based Connect transport，由运行时按实际字节生成 `Content-Length`。网关请求边界守门拒绝 chunked/不确定长度请求；不伪造长度、不放宽策略，并保持匿名 scope、5 秒超时、原错误映射。原商品详情 SSR transport 独立保留。 2027-01-01 用户批准一次性 Consumer Next 独立热修复：以已通过 PR #18 的提交 `630dd198fa917c3af0f62d8c64ad0992cebcb150` 构建双架构不可变 `sha-630dd19` 镜像并钉定 OCI index digest。仅替换该部署与 Helm/裸清单引用，后端仍为 1.8.8；不改变日常完整语义版本发布门禁。回归命令：在 `frontend/apps/consumer-next` 执行 `pnpm verify:catalog-boundary`；已构建 standalone 后可用 `CATALOG_BOUNDARY_STANDALONE=1 pnpm verify:catalog-boundary` 在本机严格网关替身上验证三 RPC、UTF-8 搜索/分页、详情、错误和超时。
 
 - **构建**：vite-plus（`vp`）
 - **API 通信**：Connect Query ES + Connect Web
