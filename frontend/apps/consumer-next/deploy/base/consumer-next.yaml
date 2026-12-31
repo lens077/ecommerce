@@ -1,9 +1,8 @@
 ---
 {
   # consumer-next 部署（公开可收录页：Next.js App Router）。base 即 pre 基线，prod 差异在 overlays/prod。
-  # 架构：shop.* 域名下分流——首页 `/`（Exact，2026-09-14 起 SSR）与 /zh、/en、/_next（PathPrefix）→ consumer-next；
-  #       其余（/cart、/checkout、/profile、/assets…）继续由 ecommerce-frontend（Vite SPA）承载。
-  #       Gateway API 规定 Exact 优先于 PathPrefix，所以 `/` Exact 能从 frontend 的 PathPrefix `/` 里抢走根路径。
+  # shop.* 首页、双语目录/详情、Next 静态资源、同源 /api 与站点图标由 consumer-next 承载。
+  # 旧 SPA 只在 pre 保留；prod 未支持的交易/账户旧路径不再由旧站兜底。
   # 缓存一致性拍板：短 TTL（页面 revalidate=60s，各 Pod 独立 ISR 缓存的最大不一致窗口 60s）；
   #       需要严格一致时升级共享 cacheHandler（见 docs/reports/2026-08-28-nextjs-poc.md）。
   apiVersion: "v1",
@@ -288,6 +287,16 @@
       }, {
         path: {
           type: "PathPrefix",
+          value: "/api",
+        },
+      }, {
+        path: {
+          type: "Exact",
+          value: "/icon.svg",
+        },
+      }, {
+        path: {
+          type: "PathPrefix",
           value: "/pal-catalog/icons",
         },
       }, {
@@ -311,6 +320,45 @@
         name: "consumer-next-service",
         port: 3004,
         weight: 1,
+      }],
+    }],
+  },
+}
+---
+{
+  # 80 → 443 跳转(局域网直连 Cilium Gateway 时)。公网那段由 Pangolin/Traefik 的
+  # redirect-to-https 中间件负责(node1 traefik-config 实查 15-shop-router-redirect,2026-09-06),
+  # 80 不会到达集群;这条只补局域网 http://shop.dev.test 的缺口,与 argocd/consul 的 *-redirect 同款。
+  apiVersion: "gateway.networking.k8s.io/v1",
+  kind: "HTTPRoute",
+  metadata: {
+    name: "ecommerce-frontend-redirect",
+    namespace: "ecommerce",
+  },
+  spec: {
+    parentRefs: [{
+      name: "cilium-gateway",
+      namespace: "default",
+      sectionName: "http",
+    }],
+    hostnames: [
+      "shop.dev.test",
+      "shop.apikv.com",
+    ],
+    rules: [{
+      matches: [{
+        path: {
+          type: "PathPrefix",
+          value: "/",
+        },
+      }],
+      filters: [{
+        type: "RequestRedirect",
+        requestRedirect: {
+          scheme: "https",
+          port: 443,
+          statusCode: 301,
+        },
       }],
     }],
   },
