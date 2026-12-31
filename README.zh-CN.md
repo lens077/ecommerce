@@ -4,14 +4,14 @@
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-blue.svg)](LICENSE) ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?logo=typescript&logoColor=white) ![Kubernetes](https://img.shields.io/badge/Kubernetes-Cilium%20Gateway%20API-326CE5?logo=kubernetes&logoColor=white) ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
-Golang + React 的 B2B2C 多商家电商实践项目：10 个后端微服务、control-tower 平台控制面与 pnpm monorepo 前端。消费者端已有部分业务，商家端和管理端仍以骨架为主；当前暂时没有独立物流端或仓储端。
+Go + React 的平台自营 B2C 电商工程学习项目。2026-12-30 用户取消第三方商家入驻；首批退役撤下商家 Web/桌面和后台入口；后端与网关仍保留 10 个服务（含待协调退役的 merchant）。优先完成真实数据库商品目录浏览，不表示交易或游戏商业收费已开放。先读 [产品范围](PRODUCT.md)、[自营迁移入口](docs/design/platform/self-operated-b2c.md)、[任务中心](plan/TODO.md)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/ecommerce-stack-diagram-dark.png">
   <img src="docs/architecture/ecommerce-stack-diagram.png" alt="ecommerce 系统架构图：客户端、control-tower 边缘、10 个 Go ConnectRPC 服务、数据面、平台与外部依赖">
 </picture>
 
-展示的是**现状**而非目标态。由 [stack-diagram](https://github.com/caru-ini/stack-diagram) 生成：[可交互 HTML（离线、明暗双主题）](docs/architecture/ecommerce-stack-diagram.html) · [浅色 PNG](docs/architecture/ecommerce-stack-diagram.png) · [深色 PNG](docs/architecture/ecommerce-stack-diagram-dark.png) · [服务拓扑事实表](.service-matrix.yaml)。
+图为商家客户端退役前的**历史快照**，当前候选源码请对照服务矩阵与工作区。由 [stack-diagram](https://github.com/caru-ini/stack-diagram) 生成：[可交互 HTML（离线、明暗双主题）](docs/architecture/ecommerce-stack-diagram.html) · [浅色 PNG](docs/architecture/ecommerce-stack-diagram.png) · [深色 PNG](docs/architecture/ecommerce-stack-diagram-dark.png) · [服务拓扑事实表](.service-matrix.yaml)。
 
 本项目的组成使用(或部分使用)了本人其他的仓库：
 
@@ -50,12 +50,12 @@ Golang + React 的 B2B2C 多商家电商实践项目：10 个后端微服务、c
 | 目录 | 内容 |
 |---|---|
 | `backend/` | 10 个微服务（user / product / cart / order / payment / inventory / search / address / merchant / behavior），`api/` 放 proto 契约，`structcheck/` 是结构性 CI 门禁 |
-| `frontend/` | pnpm monorepo：4 app（consumer / merchant / admin / desktop）+ 9 共享包，见 [`frontend/README.md`](frontend/README.md) |
-| `context/` | AI/团队三层知识库（团队级 / 框架级 / 服务级），入口 [`context/INDEX.md`](context/INDEX.md) |
+| `frontend/` | pnpm monorepo：4 app（consumer / consumer-next / admin / desktop），见 [`frontend/README.md`](frontend/README.md) |
+| `context/` | [规则、工作流、经验与决策](context/INDEX.md) · [工程文档地图](docs/README.md) |
 | `helm/`、`argocd-*.yml` | 待修复的 Helm/GitOps 描述；当前部署实况以各服务 `deploy/` 为准 |
-| `docs/` | 技术真相源（`docs/TECH.md`）、架构与领域设计（`docs/design/`，按微服务分目录）、可观测性方法论与看板脚本（`docs/observability/`）、agents 配置（`docs/agents/`）。待办明细在 `TODO.md`；不再维护过期的过程归档目录 |
+| `docs/` | 技术真相源（`docs/TECH.md`）、架构与领域设计（`docs/design/`，按微服务分目录）、可观测性方法论与看板脚本（`docs/observability/`）、agents 配置（`docs/agents/`）。待办明细在 [任务中心](plan/TODO.md)；不再维护过期的过程归档目录 |
 | `scripts/` | 验收锚点与门禁脚本（verify-quick / verify-context + canary / lint-baseline / harness-scars / gen-third-party-notices） |
-| `.scratch/` | 进行中的 spec / issue（本地 markdown 工作流） |
+| `.scratch/` | 临时研究；旧工单只读，不维护状态。 |
 
 > 网关与配置中心均由同级仓 control-tower 承载：本仓旧 `gateway/` 目录 2026-08-24 已删
 > （历史在 tag `backup/pre-control-tower-20260823`），原 `backend/services/config/` 目录已删除。
@@ -72,12 +72,11 @@ Golang + React 的 B2B2C 多商家电商实践项目：10 个后端微服务、c
 | [`production-scale-goal.md`](docs/design/platform/production-scale-goal.md) | 百万/千万级生产化目标、现有技术栈边界、证据门禁、分阶段路线和完成定义 |
 | [`STACK.md`](STACK.md) | 工程约束与现状边界：版本锁定、分层铁律、proto/sqlc 规则；选型冲突以 `docs/TECH.md` 为准 |
 | [`.service-matrix.yaml`](.service-matrix.yaml) | 服务拓扑事实表：注册名、网关前缀、依赖、Config Center 键（CI 强制对齐） |
-| [`TODO.md`](TODO.md) | **进度与待办的唯一真相源**：全局优先级视图 + 分类索引；任何待办变更都要落到它 |
+| [工程任务中心](plan/TODO.md) | 唯一工程状态来源，见[使用契约](plan/README.md)。 |
 | [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | **领域术语表**：189 个 B2B2C 电商与平台词条（SPU/SKU/商品快照/拆单/履约/OrderGroup/Saga Manager/PaymentIntent/StockLedger…）。读设计文档或写 proto 前遇到不认识的业务名词先查这里 |
 | [`docs/TECH-RADAR.md`](docs/TECH-RADAR.md) | CNCF Landscape 选型评估；新增基础设施必须由量化需求、容量或故障证据触发 |
 | [`PRODUCT.md`](PRODUCT.md) / [`DESIGN.md`](DESIGN.md) | 产品定义与「灯市」视觉设计系统（配色/字体/间距 token），前端设计工作流（impeccable）的真相源——与已拆分的旧架构 DESIGN.md 同名不同物 |
 | [`docs/DEVOPS.md`](docs/DEVOPS.md) / [`docs/observability/OBSERVABILITY.md`](docs/observability/OBSERVABILITY.md) | DevOps 与可观测性的**目标态**设计 |
-| [`docs/design/merchant/store-settings.md`](docs/design/merchant/store-settings.md) | Shopline 商店设置竞品调研；取舍与商家 MVP 路线见同目录 [`roadmap.md`](docs/design/merchant/roadmap.md) |
 | 网关与配置面设计 | 已随代码迁至同级仓 control-tower（`../control-tower/docs/design/`），本仓不再保留副本 |
 | [`docs/SCAFFOLD.md`](docs/SCAFFOLD.md) | 换领域复用本仓工程体系的新项目生成规范 |
 | [`context/harness-framework/graph-engineering.md`](context/harness-framework/graph-engineering.md) | 多闭环 AI 工作流方法论（冻结节点 + 锚点命令） |
@@ -165,9 +164,8 @@ Web 登录经 `/auth/login → Casdoor → /auth/callback` 建立 httpOnly cooki
 | app        | 端口 | 说明                                     | 启动                |
 | ---------- | ---- | ---------------------------------------- | ------------------- |
 | `consumer` | 3000 | 商品/购物车/地址部分可用；下单/支付/库存闭环未完成 | `pnpm dev` |
-| `merchant` | 3002 | 商家端路由与登录壳，业务 API 接线很少 | `pnpm dev:merchant` |
 | `admin` | 3003 | 管理端路由与登录壳，业务 API 接线很少 | `vp run admin#dev` |
-| `desktop` | — | Tauri 2 壳，可套 consumer 或 merchant | `pnpm desktop` / `pnpm desktop:merchant` |
+| `desktop` | — | Tauri 2 消费者端壳 | `pnpm desktop` |
 
 共享包：`api`（Connect 传输层与拦截器）、`configs`、`constants`、`i18n`、
 `perf`（Web Vitals 性能监控）、`tauri`（桌面端胶水）、`tracker`（行为埋点）、`ui`、`utils`。
@@ -201,7 +199,7 @@ pnpm ready    # vp fmt && vp lint && vp run -r test && vp run -r build，提 PR 
 ## 开发工作流
 
 - **提交规范**：Conventional Commits + 可选 gitmoji，commitlint + vite-plus 钩子强制；
-  提交前按改动类型更新对应真相源（进度 → `TODO.md`）。见 `context/team/git-commit.md`
+  提交前按改动类型更新对应真相源（进度 → [任务中心](plan/TODO.md)）。见 `context/team/git-commit.md`
 - **提交前验收锚点**（详见 [`AGENTS.md`](AGENTS.md)）：默认先跑 `scripts/verify-quick.sh`；修改服务矩阵再跑 `cd backend && go test -count=1 ./structcheck/...`；修改 context、设计索引或 STACK 再跑 `scripts/verify-context.sh`
 - **跨仓变更**：网关/config 代码在 `../control-tower` 独立提交；路由模板与本仓 structcheck 契约必须同版本升级
 
@@ -213,7 +211,7 @@ pnpm ready    # vp fmt && vp lint && vp run -r test && vp run -r build，提 PR 
 - **改动流程**：fork → 建分支 → 修改 → 按改动类型跑通 `AGENTS.md` 的验收锚点 → 提 PR；默认入口是 `scripts/verify-quick.sh`。
 - **改动前查真相源，别凭记忆**：技术栈与分层约束看 [`STACK.md`](STACK.md)、服务拓扑看
   [`.service-matrix.yaml`](.service-matrix.yaml)、架构设计看 [`docs/design/`](docs/design/README.md)；
-  按改动类型更新对应真相源（进度 → `TODO.md`，拓扑 → matrix，设计 → `docs/design/`）。
+  按改动类型更新对应真相源（进度 → [任务中心](plan/TODO.md)，拓扑 → matrix，设计 → `docs/design/`）。
 - **提交信息**：遵循 Conventional Commits，gitmoji 可选但带了就必须与 type 相符，
   由 commitlint 强制（细则见 `context/team/git-commit.md`）。
 - **文档与门禁变更**：修改 `context/`、`docs/design/README.md`、`STACK.md` 或门禁脚本后，运行 `scripts/verify-context.sh`；修改门禁本身再运行 canary。

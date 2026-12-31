@@ -1,14 +1,13 @@
 # @ecommerce/desktop
 
-consumer / merchant 两个前端应用共用的 Tauri 2 桌面外壳。
+消费者前端的 Tauri 2 桌面外壳。
 
-这里**不放前端代码** —— 窗口加载的是 `apps/{consumer,merchant}` 的 dev server 或 `dist` 产物。
-一份 Rust crate（`src-tauri/`）+ 两份配置覆盖层，产出两个独立的桌面 App：
+这里**不放前端代码** —— 窗口加载的是 `apps/consumer` 的 dev server 或 `dist` 产物。
+一份 Rust crate（`src-tauri/`）+ 消费者配置覆盖层，产出消费者桌面应用：
 
 | 命令                                                           | 加载的应用            | dev 端口 | bundle identifier        |
 | -------------------------------------------------------------- | --------------------- | -------- | ------------------------ |
 | `vp run -F @ecommerce/desktop dev:consumer` / `build:consumer` | `@ecommerce/consumer` | 3000     | `com.ecommerce.consumer` |
-| `vp run -F @ecommerce/desktop dev:merchant` / `build:merchant` | `@ecommerce/merchant` | 3002     | `com.ecommerce.merchant` |
 
 `src-tauri/tauri.conf.json` 是公共层，`tauri.<product>.conf.json` 只覆盖
 `productName / identifier / build / 窗口`。
@@ -27,14 +26,10 @@ source "$HOME/.cargo/env"
 # 起 consumer 桌面端（会自动拉起对应 app 的 vite dev server）
 vp run -F @ecommerce/desktop dev:consumer
 
-# 起 merchant 桌面端
-vp run -F @ecommerce/desktop dev:merchant
 
 # 出 consumer 包，产物在 src-tauri/target/release/bundle/
 vp run -F @ecommerce/desktop build:consumer
 
-# 出 merchant 包
-vp run -F @ecommerce/desktop build:merchant
 
 # 按项目 logo 重新生成整套图标
 vp run -F @ecommerce/desktop icon -- path/to/logo.png
@@ -58,7 +53,7 @@ vp run -F @ecommerce/desktop icon -- path/to/logo.png
 
 生产策略的几个要点：
 
-- `script-src 'self'`，**不开 `unsafe-inline` / `unsafe-eval`**。两个 app 的 `dist/index.html`
+- `script-src 'self'`，**不开 `unsafe-inline` / `unsafe-eval`**。消费者端的 `dist/index.html`
   里没有任何内联 `<script>`，chunk 全是同源的 `/assets/*.js`，所以够用。
   改动 index.html 时别塞内联脚本，塞了就得改这里。
 - `style-src` 必须留 `'unsafe-inline'`：emotion 运行时往 `<head>` 插 `<style>`，

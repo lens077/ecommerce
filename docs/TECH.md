@@ -23,7 +23,9 @@ affects:
   - .github/workflows
   - .gitlab-ci.yml
 ---
-# B2B2C 电商平台：生产级架构蓝图与实施纲领
+# 电商平台：生产级架构蓝图与实施纲领
+
+> **产品裁决更新（2026-12-30）**：目标已改为平台自营 B2C，见 [自营迁移入口](design/platform/self-operated-b2c.md)；此文件下方原 B2B2C 的多商家/店铺/成员关系、按商户拆单与结算、Merchant API 或授权方案均是待退役历史设计，不再作为新增功能依据。通用工程约束继续有效。未改变架构源码、部署或数据库。状态以 [任务中心](../plan/TODO.md) 为准。
 
 > **阅读边界**：本文中的架构、不变量和红线是目标契约，不代表代码已全部实现或线上已验收。仓库事实查源码、清单与 `.service-matrix.yaml`（应用服务拓扑；基础设施与网络拓扑另查 `.network-topology.yaml`）；剩余缺口只在 [TODO.md](../TODO.md) 维护；当前环境按 [local-env.md](../context/team/local-env.md) 查询，不从旧日期或「已部署」字样推断可用。
 > 例如订单持久化、库存释放仍有未完成实现；default-deny、恢复能力和业务 GitOps 也须分别验收。不要把这些差距通过改写目标为现状来消除。
@@ -859,6 +861,8 @@ cfg.GetServiceAddr("inventory-service") // 从 K8s DNS 解析
 
 ### 11.1 当前技术栈（保留）
 
+`consumer-next` 的中英文首页静态生成页面骨架，游戏商城界面读取本地只读的 PalCommerce 历史商城快照；游戏资料库读取原始物品和帕鲁资料，两者在界面上独立切换。商城快照保留原分组、有效分类及隐藏规则，以原积分口径展示，不接入兑换、支付、身份绑定或发货。详情页沿用服务端商品读取、元数据及现有水合边界。可运行入口、数据口径和本地回归范围见 [Next 应用说明](../frontend/apps/consumer-next/README.md)。
+
 - **构建**：vite-plus（`vp`）
 - **API 通信**：Connect Query ES + Connect Web
 - **API 契约**：Protobuf-ES 生成的类型安全客户端
@@ -887,7 +891,7 @@ cfg.GetServiceAddr("inventory-service") // 从 K8s DNS 解析
 
 与 §11.4 分工：a11y 管读屏与键盘可达，本节管**文档结构语义与机器可读性**（标题层级、地标、结构化数据、SEO）。代码约束包括：避免用 `div onClick` 代替语义元素，明确标题层级，使用 MUI 时分离 `variant`（视觉）与 `component`（语义），并为表单控件提供关联 label。consumer-next 商品详情页输出 `schema.org/Product` JSON-LD，服务端从同一份 query 生成内联首屏 HTML；展示价格与 `offers.price` 同源于 `lib/money.ts`。JSON-LD 只放 SSR 页，字段宁缺毋滥，不编造 proto 没有的 `description`/`brand`。
 
-**SEO/TDK 与 SSR 收录边界**：公开首页、商品、分类和列表以 `consumer-next` 的服务端渲染为主，可配合 SSG/ISR；交易页和 merchant/admin 保留 SPA。中英文文案、商品 metadata 生成、错误索引策略、验证结果与限制统一见 [灯市全站 TDK 优化总结](frontend/seo-tdk.md)。[SSR 与规范 URL 对齐目标](frontend/seo-tdk.md#五ssr-对齐方向与后续依赖)按设计采用中文商品裸路径、英文 `/en` 前缀；这是迁移目标，不表示当前旧 SPA 商品路由已替换。实现进度只维护在 [TODO.md](../TODO.md#前端技术栈与工程化)。
+**SEO/TDK 与 SSR 收录边界**：公开首页、商品、分类和列表以 `consumer-next` 的服务端渲染为主，可配合 SSG/ISR；交易页与自营管理端保留 SPA。中英文文案、商品 metadata 生成、错误索引策略、验证结果与限制统一见 [灯市全站 TDK 优化总结](frontend/seo-tdk.md)。[SSR 与规范 URL 对齐目标](frontend/seo-tdk.md#五ssr-对齐方向与后续依赖)按设计采用中文商品裸路径、英文 `/en` 前缀；这是迁移目标，不表示当前旧 SPA 商品路由已替换。实现进度只维护在 [TODO.md](../TODO.md#前端技术栈与工程化)。
 
 **`<script type="speculationrules">` 暂不引入**。consumer 是 TanStack Router SPA，优先用 Router `preload` + Query `prefetchQuery`；consumer-next 已有首页与商品详情，不能沿用「只有一页、零站内链接」的旧评估前提。待真实商品列表与详情导航链路、缓存策略和收益测量到位后重评；须防止 prerender 提前发出个性化请求及重复统计 PV。判据见 [semantic-html.md](frontend/semantic-html.md)，不以旧页面计数替代当前源码核对。
 

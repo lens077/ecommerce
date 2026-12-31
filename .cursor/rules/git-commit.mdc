@@ -1,6 +1,6 @@
 ---
-description: 提交前先更新 TODO.md（唯一进度真相源）；Conventional Commits 十一类 type；emoji 可选但必须与 type 相符；前端/后端/文档分开提交。
-globs: "{TODO.md,frontend/commitlint.config.mjs}"
+description: 提交前先更新 plan/TODO.md（唯一进度真相源）；Conventional Commits 十一类 type；emoji 可选但必须与 type 相符；前端/后端/文档分开提交。
+globs: "{plan/TODO.md,frontend/commitlint.config.mjs}"
 alwaysApply: false
 ---
 
@@ -8,7 +8,7 @@ alwaysApply: false
 
 完整规范：`context/team/git-commit.md`。
 
-提交前必须先更新 `TODO.md`（RPC 粒度 + `file:line`；唯一进度真相源，`PROGRESS.md` 已于 2026-08-13 废止）。声称「已完成」前先回扫代码——返回假成功或 panic 的方法按未实现计。文件名是大写 `TODO.md`。
+只在涉及任务时同步 `plan/TODO.md` 的 STATUS、勾选与下一步。按 `plan/README.md` 验收，假成功或 panic 不是完成。
 
 ```
 <type>(<scope>): [:emoji:] <subject>

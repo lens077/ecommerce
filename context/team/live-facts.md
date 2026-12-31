@@ -26,7 +26,7 @@ affects:
 |---|---|---|
 | 目标、约束、取舍 | TECH / 对应设计与决策 | 写应当满足的契约、前置条件和验收；不把目标写成已上线 |
 | 仓库实现 | 源码、proto、清单、锁文件 | 可提取部分用生成区 `--check` / embed；应用拓扑查 `.service-matrix.yaml`、基础设施拓扑查 `.network-topology.yaml`，清单双渲染用 parity |
-| 进度与缺口 | TODO | 只写尚需做什么；不复制 Pod、VIP、版本和部署流水账 |
+| 进度与缺口 | [任务中心](../../plan/TODO.md) | 只写尚需做什么；根 TODO.md 冻结为只读历史，不复制 Pod、VIP、版本和部署流水账 |
 | 本机/集群运行观测 | 该目标的实时查询 | 在会话/临时诊断输出带目标、时间、命令和结果，不进入 AGENTS/INDEX 的常驻上下文 |
 
 **节点数、CPU 架构、K8s 版本、组件是否安装、CA 指纹也会随重建变化**，不是永久结构事实。声明版本与实跑版本分开；依赖安装了不等于业务已接线；对象 Ready 不等于协议、权限、业务和恢复验收完成。
@@ -73,7 +73,7 @@ GitHub/GitLab 轻门禁显式传事件 base，不偷偷退到 `HEAD~1`；事件 
 - `env-check.py --check`：工具要求从 go.mod/package.json 投影，逐字比较；`--print-contract` 打印新块，不隐式改文件。
 - `doc-embed.py --check`：DDL/proto/函数摘录与源相等。生成器失败必须使调用方失败，不能只过滤特定错误文字。
 - `generate-alerting-catalog.py --verify-body`：告警目录的正文与自带摘要相等，纯标准库，CI 可跑，只证明没被手改。源在同级 kubernetes 仓，源码漂移只有本地 `--check` 能发现；改了上游规则或探针，就在本仓再生成。
-- `verify-context.sh`：链接、路径、索引、格式、预算等结构条件；**没有 `[LIVE-FACT]` 日期门禁**。
+- `verify-context.sh`：链接、路径、索引、格式、预算等结构条件；根 TODO.md 以迁移前 SHA-256 固定，防止第二个进度写入口；**没有 `[LIVE-FACT]` 日期门禁**。
   入口名与退出码不变，实现在 `harness-kit/checks/`（通用判定）与 `scripts/context-adapters/`
   （本仓专属判定），配置在 `harness.config.sh`；改判定窗口先读 `harness-kit/docs/adaptation.md`。
 - `verify-deploy-parity.sh` / structcheck：清单与结构事实一致；它们仍不证明 live 应用过清单。

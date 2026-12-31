@@ -4,7 +4,7 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { Box, Card, CardContent, Typography, Grid } from "@mui/material";
-import { ShoppingBag, DollarSign, Users, Store, TrendingUp, ArrowUpRight } from "@ecommerce/icons";
+import { ShoppingBag, DollarSign, Users, TrendingUp, ArrowUpRight } from "@ecommerce/icons";
 import { useFormat, useTranslation } from "@ecommerce/i18n";
 import { AdminLayout } from "@/components/AdminLayout";
 import { tokens } from "@/styles/tokens";
@@ -48,38 +48,23 @@ function DashboardPage() {
       icon: Users,
       color: tokens.colors.accent.yellow,
     },
-    {
-      labelKey: "dashboard.stats.totalMerchants",
-      value: formatNumber(256),
-      change: "+3",
-      icon: Store,
-      color: tokens.colors.accent.red,
-    },
   ] as const;
 
   const recentOrders: {
     id: string;
-    merchant: string;
     customer: string;
     amount: number;
     status: OrderStatus;
   }[] = [
-    { id: "ORD001", merchant: "优品数码", customer: "张先生", amount: 2999, status: "pending" },
-    { id: "ORD002", merchant: "苹果旗舰店", customer: "李女士", amount: 9999, status: "shipped" },
-    { id: "ORD003", merchant: "数码专营店", customer: "王先生", amount: 599, status: "completed" },
-    { id: "ORD004", merchant: "优品数码", customer: "赵女士", amount: 1299, status: "pending" },
-    { id: "ORD005", merchant: "苹果旗舰店", customer: "刘先生", amount: 3799, status: "shipped" },
-  ];
-
-  const pendingMerchants = [
-    { id: "m001", name: "华为官方旗舰店", category: "数码电子", applyTime: "2024-06-12 10:30" },
-    { id: "m002", name: "小米智能生活馆", category: "智能家居", applyTime: "2024-06-12 09:15" },
-    { id: "m003", name: "联想官方商城", category: "电脑办公", applyTime: "2024-06-11 16:45" },
+    { id: "ORD001", customer: "张先生", amount: 2999, status: "pending" },
+    { id: "ORD002", customer: "李女士", amount: 9999, status: "shipped" },
+    { id: "ORD003", customer: "王先生", amount: 599, status: "completed" },
+    { id: "ORD004", customer: "赵女士", amount: 1299, status: "pending" },
+    { id: "ORD005", customer: "刘先生", amount: 3799, status: "shipped" },
   ];
 
   const orderColumns = [
     "dashboard.table.orderNo",
-    "dashboard.table.merchant",
     "dashboard.table.customer",
     "dashboard.table.amount",
     "dashboard.table.status",
@@ -99,7 +84,7 @@ function DashboardPage() {
         {/* 统计卡片 */}
         <Grid container spacing={3} sx={{ mb: 4 }}>
           {stats.map((stat) => (
-            <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={stat.labelKey}>
+            <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={stat.labelKey}>
               <Card sx={{ height: "100%" }}>
                 <CardContent sx={{ p: 3 }}>
                   <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
@@ -148,7 +133,7 @@ function DashboardPage() {
 
         <Grid container spacing={3}>
           {/* 近期订单 */}
-          <Grid size={{ xs: 12, lg: 8 }}>
+          <Grid size={{ xs: 12 }}>
             <Card>
               <CardContent sx={{ p: 3 }}>
                 <Box
@@ -221,9 +206,6 @@ function DashboardPage() {
                             {order.id}
                           </Box>
                           <Box component="td" sx={{ py: 1.5, px: 2, color: "text.secondary" }}>
-                            {order.merchant}
-                          </Box>
-                          <Box component="td" sx={{ py: 1.5, px: 2, color: "text.secondary" }}>
                             {order.customer}
                           </Box>
                           <Box
@@ -258,83 +240,6 @@ function DashboardPage() {
                       ))}
                     </Box>
                   </Box>
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          {/* 待审核商家 */}
-          <Grid size={{ xs: 12, lg: 4 }}>
-            <Card>
-              <CardContent sx={{ p: 3 }}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 3,
-                  }}
-                >
-                  <Typography
-                    variant="h6"
-                    component="h2"
-                    sx={{ fontWeight: 600, color: "text.primary" }}
-                  >
-                    {t("dashboard.pendingMerchants")}
-                  </Typography>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: tokens.colors.accent.blue,
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 0.5,
-                    }}
-                  >
-                    {t("dashboard.viewAll")} <ArrowUpRight size={14} />
-                  </Typography>
-                </Box>
-                <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  {pendingMerchants.map((merchant) => (
-                    <Box
-                      key={merchant.id}
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        p: 2,
-                        bgcolor: tokens.colors.background.primary,
-                        borderRadius: 2,
-                      }}
-                    >
-                      <Box>
-                        <Typography
-                          variant="body2"
-                          sx={{ fontWeight: 500, color: "text.primary", mb: 0.5 }}
-                        >
-                          {merchant.name}
-                        </Typography>
-                        <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                          {merchant.category} · {merchant.applyTime}
-                        </Typography>
-                      </Box>
-                      <Box
-                        component="span"
-                        sx={{
-                          px: 1.5,
-                          py: 0.5,
-                          borderRadius: 1,
-                          fontSize: "0.75rem",
-                          fontWeight: 500,
-                          bgcolor: "rgba(245, 158, 11, 0.1)",
-                          color: tokens.colors.accent.yellow,
-                        }}
-                      >
-                        {t("dashboard.pendingBadge")}
-                      </Box>
-                    </Box>
-                  ))}
                 </Box>
               </CardContent>
             </Card>

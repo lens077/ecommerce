@@ -1,5 +1,7 @@
 # docs/design/ — 架构与领域设计
 
+> **当前首读**：[平台自营 B2C 迁移入口](platform/self-operated-b2c.md)。2026-12-30 用户取消多商家；纯商家设计文档已从工作树撤下，旧架构通过 Git 历史和退役清单追溯。通用交易与工程约束仍须保留，待逐项迁移验收。
+
 > 2026-08-08 由根目录旧架构总纲 `DESIGN.md`（985 行单文件）按微服务拆分而来，并收编了散落在
 > 根目录的领域设计文档（拆分后曾留桩兜旧引用，同日仓内引用清零后已删除）。
 > ⚠️ 注意同名不同物：现根目录的 [`DESIGN.md`](../../DESIGN.md) 是 2026-08-11 新增的「灯市」**视觉设计系统**
@@ -29,15 +31,13 @@
 | [platform/anonymous-shopping.md](platform/anonymous-shopping.md) | 匿名（访客）购物链路：RPC 三级分类、网关签发访客令牌、IAM 过滤边界、登录合并购物车语义、六步落地（**设计草案**） | 2026-08-31 由「匿名逛首页被强制跳登录」缺陷反推 |
 | [platform/i18n-routing.md](platform/i18n-routing.md) | i18n URL 与语言路由策略：公开页子目录 `/:lang/` 决策、方案对比、hreflang、SSR 前置、API 本地化（**设计草案**） | 2026-08-08 设计草案 |
 | [platform/i18n-lessons.md](platform/i18n-lessons.md) | 对照调研：Fluent/ICU4X 作者的 i18n 经验对本项目的适用性；已核实现状（语义 ID/Intl 已达标）与三个缺口（复数、后端错误、业务数据多语言）（**调研文档**） | 2026-08-31 基于 zed#7409 评论 + 本仓代码核查 |
-| [platform/admin-roadmap.md](platform/admin-roadmap.md) | 管理员角色技术形态（角色×独立 admin-service×专属页面，含边界铁律）与能力取舍、竞品差距 | 2026-08-12 基于 merchant/store-settings.md 反推 |
+| [platform/admin-roadmap.md](platform/admin-roadmap.md) | 自营运营管理端边界、现有能力和优先级 | 自营 B2C 产品范围 |
 | [product/listing.md](product/listing.md) | ListProducts 无限滚动/游标分页（**设计已定待落地**） | DESIGN.md §商品列表 |
 | [inventory/inventory.md](inventory/inventory.md) | 库存分层模型、状态机、高并发保障、库存表 | DESIGN.md §分布式库存状态机 |
 | [order/checkout.md](order/checkout.md) | **下单（CreateOrder）设计基线 v2**：报价 token、组原子预占、支付/订单接受分离、Outbox、超时自愈；6 轮对抗评审收敛 | 原 docs/design/order.md（v1 草稿已被 v2 推翻并删除） |
 | [order/consistency.md](order/consistency.md) | 跨服务一致性（Order Saga 编排 + Outbox/Inbox + Kafka 编舞） | 原 TODO.md §二 |
 | [order/schema.md](order/schema.md) | 订单表早期稿（被 checkout 终稿部分取代） | DESIGN.md §数据库设计 |
 | [search/search.md](search/search.md) | CQRS 搜索投影：`products.search_catalog` → Debezium → Kafka → Elasticsearch Sink 已切流，含 `SearchCatalog` 边界、字段契约、全量重建、alias/IK 与灾备入口 | DESIGN.md §搜索服务；2026-09 运行时切流与手顺固化 |
-| [merchant/store-settings.md](merchant/store-settings.md) | Shopline 商店设置 20 页竞品实录（含自研备注与服务映射） | 原 DESIGN-MERCHANT.md，2026-08-12 重写为实录调研 |
-| [merchant/roadmap.md](merchant/roadmap.md) | 商家角色功能取舍（引进/不引进）与 P0/P1/P2 路线图 | 2026-08-12 基于 store-settings.md 调研 |
 | [product/sales.md](product/sales.md) | 销量统计：PG 事实与预聚合 + Dragonfly 可丢加速层（**部分落地**，实况见文首横幅） | 原 product 服务 schema/design/ 目录，2026-08-13 移入 |
 | [copilot/copilot.md](copilot/copilot.md) | **页内智能助手设计草案（纯前端，无 LLM、无后端）**：对标腾讯云 KiKi「界面模式」的调研结论（未开源，只有零件）、`@ecommerce/copilot` 包（动作契约、正则意图匹配与未命中交互、执行器原语与 React/MUI 事件派发坑位、蒙层/渐变描边/大指针视觉规格、安全边界）、三条演示链路（用户搜商品 / 商家筛待发货 / 管理员开监控页）与分期验收 | 2026-09-10 用户需求，KiKi 界面模式截图对照 |
 | [cart/api-decisions.md](cart/api-decisions.md) | 购物车接口设计因果论证（**历史记录**）。2026-08-26 裁决：`cart_item_id` 为唯一条目标识（checkout v2 依赖此语义），proto 现行并行数组属未记录的翻转，迁移列 P1 | 原 backend/api/cart/v1/README.md，2026-08-13 移入 |

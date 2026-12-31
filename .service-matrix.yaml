@@ -289,9 +289,8 @@ frontend:
   workspace: "frontend" # pnpm workspace + vite-plus
   apps:
     consumer: { port: 3000, module_key: consumer }
-    merchant: { port: 3002, module_key: merchant }
     admin: { port: 3003, module_key: admin }
-    # desktop 是 Tauri 壳：按 src-tauri/tauri.{consumer,merchant}.conf.json 打包对应 app，无独立端口
+    # desktop 是 Tauri 壳：按 src-tauri/tauri.consumer.conf.json 打包消费者端，无独立端口
     desktop: { module_key: desktop }
   packages: [api, configs, constants, copilot, i18n, perf, tauri, tracker, ui, utils]
   transport: "Connect-RPC → VITE_GATEWAY_URL（默认 http://localhost:8080）"

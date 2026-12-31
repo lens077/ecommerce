@@ -11,6 +11,7 @@
     "font:text": "node --experimental-strip-types scripts/home-font-text.ts",
     "mock:gateway": "node scripts/mock-gateway.mjs",
     "verify:runtime": "node scripts/verify-runtime.mjs",
+    "verify:storefront": "node scripts/verify-storefront.mjs",
     "verify:browser": "pnpm build && node scripts/verify-browser.mjs"
   },
   "dependencies": {

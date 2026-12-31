@@ -1,6 +1,6 @@
 # 03 用户：把认证、会话与业务档案拆开理解
 
-[学习入口](../README.md) · 前置：[平台与 BFF](01-platform.md) · 关联：[地址](04-address.md)、[商家](05-merchant.md)
+[学习入口](../README.md) · 前置：[平台与 BFF](01-platform.md) · 关联：[地址](04-address.md)
 
 ## 0. Git 证据：自研认证 → Casdoor交换 → BFF迁责
 

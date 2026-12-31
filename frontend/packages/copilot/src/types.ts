@@ -5,7 +5,7 @@
  * 类型上就不给「用 CSS 选择器操作任意节点」留口子。
  */
 
-export type CopilotRole = "customer" | "merchant" | "admin";
+export type CopilotRole = "customer" | "admin";
 
 /** 正则命名捕获组 → 动作参数 */
 export type CopilotParams = Record<string, string>;

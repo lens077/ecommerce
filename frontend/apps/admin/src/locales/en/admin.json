@@ -8,7 +8,6 @@
     "brand": "Admin Console",
     "nav": {
       "dashboard": "Dashboard",
-      "merchants": "Merchants",
       "orders": "Orders",
       "products": "Product review",
       "users": "Users",
@@ -20,7 +19,7 @@
     "version": "Platform v{{version}}"
   },
   "header": {
-    "searchPlaceholder": "Search merchants, orders, products...",
+    "searchPlaceholder": "Search orders and products…",
     "notifications": "Notifications",
     "settings": "Settings",
     "avatarInitial": "A"
@@ -39,52 +38,19 @@
     "stats": {
       "todayOrders": "Orders today",
       "todaySales": "Sales today",
-      "activeUsers": "Active users",
-      "totalMerchants": "Total merchants"
+      "activeUsers": "Active users"
     },
     "recentOrders": "Recent orders",
     "table": {
       "orderNo": "Order no.",
-      "merchant": "Merchant",
       "customer": "Customer",
       "amount": "Amount",
       "status": "Status"
-    },
-    "pendingMerchants": "Merchants awaiting review",
-    "pendingBadge": "Pending review"
-  },
-  "merchants": {
-    "title": "Merchants",
-    "searchPlaceholder": "Search merchant name...",
-    "tabs": {
-      "all": "All merchants",
-      "active": "Active",
-      "pending": "Pending review",
-      "suspended": "Suspended"
-    },
-    "status": {
-      "active": "Active",
-      "pending": "Pending review",
-      "suspended": "Suspended"
-    },
-    "table": {
-      "info": "Merchant",
-      "category": "Category",
-      "owner": "Owner",
-      "contact": "Contact",
-      "status": "Status",
-      "joinTime": "Joined",
-      "actions": "Actions"
-    },
-    "action": {
-      "view": "View details",
-      "approve": "Approve",
-      "reject": "Reject"
     }
   },
   "orders": {
     "title": "Orders",
-    "searchPlaceholder": "Search order no. / merchant / customer...",
+    "searchPlaceholder": "Search order no. / customer…",
     "tabs": {
       "all": "All",
       "pending": "Pending",
@@ -102,7 +68,6 @@
     },
     "table": {
       "info": "Order",
-      "merchant": "Merchant",
       "customer": "Customer",
       "amount": "Order total",
       "status": "Status",
@@ -129,7 +94,6 @@
     },
     "table": {
       "info": "Product",
-      "merchant": "Merchant",
       "category": "Category",
       "price": "Price",
       "stock": "Stock",
@@ -186,8 +150,7 @@
     "stats": {
       "sales": "Sales",
       "orders": "Orders",
-      "visitors": "Visitors",
-      "merchants": "Merchants"
+      "visitors": "Visitors"
     },
     "salesTrend": "Sales trend",
     "categoryShare": "Category share",

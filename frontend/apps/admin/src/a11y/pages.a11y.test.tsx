@@ -10,7 +10,7 @@
  * `page-has-heading-one` 属 best-practice 标签，不在 WCAG A/AA runOnly 内；
  * 「整页无 h1」「数值/品牌字样混进标题树」在 axe 下全绿。
  *
- * admin 的 /reports 没挂 ECharts（与 merchant 不同），可以一并纳入。
+ * admin 的 /reports 没挂 ECharts，可以一并纳入。
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -151,7 +151,6 @@ const PAGES: Array<[string, string]> = [
   ["工作台", "/"],
   ["商品", "/products"],
   ["订单", "/orders"],
-  ["商家", "/merchants"],
   ["用户", "/users"],
   ["分类", "/categories"],
   ["报表", "/reports"],
@@ -167,4 +166,24 @@ describe("关键页：axe 零违规 + 唯一 h1 + 不跳级", () => {
       expectSaneOutline();
     }, 15000);
   }
+});
+
+describe("自营后台边界", () => {
+  it("不再注册第三方商家管理路由", () => {
+    const router = createRouter({ routeTree, history: createMemoryHistory() });
+    expect(
+      Object.keys(router.routesByPath).filter((path) => /^\/merchants(?:\/|$)/.test(path)),
+    ).toEqual([]);
+    expect(Object.keys(router.routesByPath)).toContain("/products");
+    expect(Object.keys(router.routesByPath)).toContain("/orders");
+  });
+
+  it("工作台保留订单，不再显示商家统计、审核和入口", async () => {
+    await renderPage("/", readyByH1);
+    expect(screen.getByRole("heading", { name: /recent orders|近期订单/i })).toBeTruthy();
+    expect(
+      screen.queryByText(/total merchants|商家总数|merchants awaiting review|待审核商家/i),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /^(merchants|商家管理)$/i })).toBeNull();
+  });
 });

@@ -36,7 +36,7 @@ import re
 import subprocess
 import sys
 
-ROOT_FILES = ["AGENTS.md", "README.md", "STACK.md", "TODO.md"]
+ROOT_FILES = ["AGENTS.md", "README.md", "STACK.md", "plan/TODO.md", "plan/README.md"]
 SCAN_DIRS = ["context", "docs"]
 SKIP_PREFIXES = ()
 CODE_SPAN = re.compile(r"`([^`\n]+)`")

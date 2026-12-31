@@ -39,7 +39,6 @@ README 内仍有不同时间的运行态叙述。阅读时以 TODO 的状态和�
 | 2 | [购物车 cart](markdown/02-cart.md) | 如何把本地交互变成持久化业务；为什么购物车价格不是最终成交价 |
 | 3 | [用户 user](markdown/03-user.md) | 认证、会话、档案为什么不能混成一件事 |
 | 4 | [地址 address](markdown/04-address.md) | 对象级授权、默认地址唯一性、下单快照 |
-| 5 | [商家 merchant](markdown/05-merchant.md) | 多租户隔离、审批状态机、协议版本 |
 | 6 | [商品 product](markdown/06-product.md) | SPU/SKU、目录读写、缓存、价格与销量真相 |
 | 7 | [搜索 search](markdown/07-search.md) | CQRS、CDC、最终一致性、搜索结果为何不能替代下单核验 |
 | 8 | [行为与推荐 behavior](markdown/08-behavior.md) | 尽力而为、背压、累加与覆盖、重试为何可能重复加分 |

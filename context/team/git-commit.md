@@ -13,10 +13,10 @@ affects:
 
 执行 `git commit` **之前**，先问一句：这次改动涉及哪个 TODO 项？
 
-- **涉及** → 先更新 `TODO.md`：完成就勾选/改状态，部分完成就改状态并写一句缺口，目标变了就改写该项，不再需要就删除；再提交。
-- **不涉及** → 不动 `TODO.md`。
+- **涉及** → 先同步 [任务中心](../../plan/TODO.md) 的 STATUS、勾选和下一步；完成后按[退出规则](../../plan/README.md)处理。
+- **不涉及** → 不动 [任务中心](../../plan/TODO.md)。
 
-**Why**：`TODO.md` 是 TODO 项的唯一真相源，它只记「有哪些待办、优先级、状态、明细在哪」。
+**Why**：[任务中心](../../plan/TODO.md) 是 TODO 项的唯一真相源，它只记「有哪些待办、优先级、状态、明细在哪」。
 不同步就会出现「代码已实现但文档还标 ⬜」或反过来，下一轮（尤其是新 AI 会话）会基于错误的进度做判断。
 反过来，把「做了什么」「实测数字」「处置过程」写进去，它就变成 changelog——2026-09-16 实测它
 82 KB 里堆了 25 条日期流水账和 2000+ 字节的单元格，每个提交回合都要整份读进上下文。
@@ -24,7 +24,7 @@ affects:
 
 TODO 更新可以和代码改动放**同一个提交**，也可以紧跟一个 `docs: 更新 TODO 进度` 提交。
 
-⚠️ 文件名是大写 `TODO.md`。git 曾误跟踪为小写 `todo.md`，已在 `b72eb7e7` 修正，不要再引入小写路径。
+⚠️ 文件名是大写 [任务中心](../../plan/TODO.md)。git 曾误跟踪为小写 `todo.md`，已在 `b72eb7e7` 修正，不要再引入小写路径。
 
 ## 提交信息格式
 
@@ -199,7 +199,7 @@ pnpm exec commitlint --from HEAD~7 --to HEAD   # 回放校验既有提交
    共享工作区里几乎总有别人的在途工作。
 2. **用显式文件列表暂存**，不用 `-A`、不用 `.`：
    ```bash
-   git add STACK.md TODO.md backend/services/*/Dockerfile
+   git add STACK.md plan/TODO.md backend/services/*/Dockerfile
    ```
 3. **`git diff --cached --name-only` 复核**，确认列表与第 1 步的判断一致，再 commit。
 

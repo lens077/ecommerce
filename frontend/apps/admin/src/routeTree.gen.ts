@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CategoriesIndexRouteImport } from './routes/categories/index'
-import { Route as MerchantsIndexRouteImport } from './routes/merchants/index'
 import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
 import { Route as OrdersIndexRouteImport } from './routes/orders/index'
 import { Route as ProductsIndexRouteImport } from './routes/products/index'
@@ -27,11 +26,6 @@ const IndexRoute = IndexRouteImport.update({
 const CategoriesIndexRoute = CategoriesIndexRouteImport.update({
   id: '/categories/',
   path: '/categories/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MerchantsIndexRoute = MerchantsIndexRouteImport.update({
-  id: '/merchants/',
-  path: '/merchants/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MonitorIndexRoute = MonitorIndexRouteImport.update({
@@ -68,7 +62,6 @@ const UsersIndexRoute = UsersIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/categories/': typeof CategoriesIndexRoute
-  '/merchants/': typeof MerchantsIndexRoute
   '/monitor/': typeof MonitorIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
@@ -79,7 +72,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/categories': typeof CategoriesIndexRoute
-  '/merchants': typeof MerchantsIndexRoute
   '/monitor': typeof MonitorIndexRoute
   '/orders': typeof OrdersIndexRoute
   '/products': typeof ProductsIndexRoute
@@ -91,7 +83,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/categories/': typeof CategoriesIndexRoute
-  '/merchants/': typeof MerchantsIndexRoute
   '/monitor/': typeof MonitorIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
@@ -104,7 +95,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/categories/'
-    | '/merchants/'
     | '/monitor/'
     | '/orders/'
     | '/products/'
@@ -115,7 +105,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/categories'
-    | '/merchants'
     | '/monitor'
     | '/orders'
     | '/products'
@@ -126,7 +115,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/categories/'
-    | '/merchants/'
     | '/monitor/'
     | '/orders/'
     | '/products/'
@@ -138,7 +126,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
-  MerchantsIndexRoute: typeof MerchantsIndexRoute
   MonitorIndexRoute: typeof MonitorIndexRoute
   OrdersIndexRoute: typeof OrdersIndexRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
@@ -161,13 +148,6 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/categories/'
       preLoaderRoute: typeof CategoriesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/merchants/': {
-      id: '/merchants/'
-      path: '/merchants'
-      fullPath: '/merchants/'
-      preLoaderRoute: typeof MerchantsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/monitor/': {
@@ -218,7 +198,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,
-  MerchantsIndexRoute: MerchantsIndexRoute,
   MonitorIndexRoute: MonitorIndexRoute,
   OrdersIndexRoute: OrdersIndexRoute,
   ProductsIndexRoute: ProductsIndexRoute,

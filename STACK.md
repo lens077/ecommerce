@@ -19,16 +19,15 @@
 
 ## 一、项目定位、业务边界与仓库形态
 
-这是一个**正在实现中的 B2B2C 多商家电商平台**，不是已经完成生产验收的全功能商城。业务代码以本仓为主，网关与配置控制面位于同级仓 `control-tower`，因此仓库形态是「业务单仓 + 平台控制面外置」的 hybrid，而不是纯 single-repo。
+这是一个**正在从多商家旧架构转向平台自营 B2C 的电商工程学习项目**，不是已验收的全功能商城。目标以 [PRODUCT.md](PRODUCT.md) 与 [自营迁移入口](docs/design/platform/self-operated-b2c.md) 为准；商家专属 Web/桌面与后台入口已从候选源码撤下；后端与网关仍保留旧 merchant 拓扑和兼容字段。业务代码以本仓为主，网关与配置控制面位于同级仓 `control-tower`，因此仓库形态是「业务单仓 + 平台控制面外置」的 hybrid，而不是纯 single-repo。
 
 ### 1.1 当前终端与领域边界
 
 | 终端或领域 | 当前事实 | 不应宣称的能力 |
 |---|---|---|
 | 消费者端 `consumer` | React 应用已存在，商品、购物车、地址等路径部分接线 | 下单、库存、支付链路仍有阻断项，尚不是可上线交易闭环 |
-| 商家端 `merchant` | React 应用与登录壳已存在，后端 merchant 仅少量 RPC 可用 | 完整店铺运营、商品管理、履约和结算后台 |
 | 管理端 `admin` | React 应用与通用登录能力已存在 | 完整平台运营、审核、仲裁和审计后台 |
-| 桌面端 `desktop` | Tauri 壳，复用 consumer 或 merchant 页面 | 独立业务前端 |
+| 桌面端 `desktop` | Tauri 壳，复用 consumer 页面 | 独立业务前端 |
 | 物流履约 | 存量由 order 域的 `OrderReadyForFulfillment` 触发；目标按 [`docs/TECH.md`](docs/TECH.md) §5.8 建独立 Fulfillment 限界上下文（`FulfillmentProvider` 抽象外部物流） | 已建成的独立履约服务或物流端 |
 | 库存 | 有 inventory 服务，但核心 RPC 当前不可用 | WMS、仓库作业端、多仓调拨和库内流程 |
 
@@ -53,11 +52,11 @@
 | 能力组 | 主要缺口 |
 |---|---|
 | 交易正确性 | 统一报价 token、订单组、库存全组原子预占/确认/释放、支付 capture/refund 双轴、幂等、对账与补偿 |
-| 商家经营 | 店铺资料、商品/价格/运费模板、订单履约、售后、结算单、佣金、经营报表、子账号与审计 |
-| 平台运营 | 商家审核、类目/品牌治理、争议仲裁、风控、操作审计、平台配置与数据级管理员授权 |
+| 自营商品运营 | 类目、商品、定价、库存和售后；不包含第三方店铺或商家结算 |
+| 平台运营 | 类目治理、用户/订单支持、风控、操作审计、平台配置与数据级管理员授权 |
 | 物流与仓储集成 | 承运商 adapter、电子面单、轨迹、退货物流；WMS 的库位、波次、拣配、盘点、调拨属于外部/后续边界，当前 inventory 不具备 |
 | 营销与内容 | 优惠券、满减、秒杀、会员/积分、评价/UGC、富文本消毒；是否独立成域取决于真实需求 |
-| 财务与合规 | 商家分账、发票/税务、退款对账、审计留痕、隐私删除/导出、数据保留策略 |
+| 财务与合规 | 发票/税务、退款对账、审计留痕、隐私删除/导出、数据保留策略 |
 | 通知与客服 | 邮件/短信/站内信/企业 IM adapter、模板、重试、退订、客服工单；当前无统一通知中心 |
 | 数据与分析 | 事件 schema 治理、数仓/BI、经营指标、数据质量与回溯；当前 behavior/Gorse 不是通用分析平台 |
 | 安全与韧性 | 默认拒绝网络策略、workload identity、对象级授权、防滥用、供应链签名、备份/PITR、灾备与容量演练 |
@@ -195,7 +194,7 @@ Client
 
 SSR：`consumer-next` 使用 Next.js 16.4.0-canary.18（本仓 A/B 后精确锁定）；Merchant/Admin 保持 Vite SPA，两者共享 API 契约。
 
-**Apps**：`consumer:3000` · `merchant:3002` · `admin:3003` · `desktop`（Tauri 壳，套 consumer/merchant）
+**Apps**：`consumer:3000` · `consumer-next:3004` · `admin:3003` · `desktop`（消费者 Tauri 壳）
 **Packages**（9 个）：`api`（拦截器 + 统一错误模型）· `configs` · `constants` · `i18n` · `perf`（Web Vitals 上报）· `tauri` · `tracker`（埋点 SDK）· `ui` · `utils`
 
 ### 2.4 数据、搜索、对象存储与事件流
@@ -530,7 +529,6 @@ Casdoor <── code exchange/refresh ───────┤
 
 ```bash
 pnpm dev            # vp run consumer#dev
-pnpm dev:merchant   # vp run merchant#dev
 pnpm ready          # vp fmt && vp lint && vp run test -r && vp run build -r
 ```
 
@@ -555,14 +553,14 @@ pnpm ready          # vp fmt && vp lint && vp run test -r && vp run build -r
 | 事项 | 现状 |
 |---|---|
 | **交易闭环** | order 仍有假成功路径，payment 多个 RPC 未实现，inventory 无可用核心 RPC；不能把消费者端称为可上线商城 |
-| **终端与领域覆盖** | merchant/admin 主要是壳；没有独立物流端、仓储端或 WMS。履约并入 order，但领域动作仍待实现 |
+| **终端与领域覆盖** | admin 主要是壳；没有独立物流端、仓储端或 WMS。履约并入 order，但领域动作仍待实现 |
 | **服务间调用** | 10 个服务的 `depends_on` 当前全部为空；order→inventory/product/address、payment→order 等只存在于 `depends_on_planned` |
 | **领域事件** | NATS、relay 和 search indexer 已退役；Product/Order 事务内 outbox producer、Debezium Outbox Event Router 路由、franz-go consumer 与 Inbox 尚未接线，order/behavior 仍有进程内路径。Kafka 已承载搜索行投影，但这不等于领域事件已经落地 |
 | **容量与 HA** | 没有固定数据集与 k6 结果；搜索、Kafka/Connect、PostgreSQL、对象存储和备份路径仍缺完整容量与远端故障注入证据；不能据组件 Ready 或一次低流量观察宣称百万/千万级验收 |
 | **安全边界** | gateway 已完成 BFF/JWT/Casbin 与身份头剥离，但业务服务没有统一 workload identity，10 个服务也没有完整默认拒绝 NetworkPolicy；数据级归属校验仍有缺口 |
 | **交付** | Helm 与运行实况不一致；业务 ArgoCD Application/ApplicationSet 归属未闭环，自动同步、自愈和回滚不能由 Ready workload 推断 |
 | **可观测性告警** | VM/VL/VT/Grafana/vmalert/Alertmanager 在用，但外部通知与 resolved 演练未闭环 |
-| **前端质量** | `pnpm ready` 已覆盖 lint/fmt/type/test/build，浏览器与端到端用例仍不足，merchant/admin 业务覆盖尤其薄弱 |
+| **前端质量** | `pnpm ready` 已覆盖 lint/fmt/type/test/build，浏览器与端到端用例仍不足，admin 业务覆盖尤其薄弱 |
 | **基础设施边界** | `config/log/otel/registry` 的共享实现已迁入 `go-connect-kit`；10 个服务只保留 protobuf、配置源和部署策略适配层，跨服务修复不再同构回填 |
 
 ### 继续补齐的优先顺序

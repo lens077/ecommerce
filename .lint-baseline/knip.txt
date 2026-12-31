@@ -13,17 +13,10 @@ knip	Unused dependencies	frontend/apps/admin/package.json	@ecommerce/utils
 knip	Unused dependencies	frontend/apps/consumer/package.json	@connectrpc/connect-web
 knip	Unused dependencies	frontend/apps/consumer/package.json	@ecommerce/constants
 knip	Unused dependencies	frontend/apps/consumer/package.json	@mui/utils
-knip	Unused dependencies	frontend/apps/merchant/package.json	@ecommerce/configs
-knip	Unused dependencies	frontend/apps/merchant/package.json	@ecommerce/constants
-knip	Unused dependencies	frontend/apps/merchant/package.json	@ecommerce/utils
-knip	Unused dependencies	frontend/apps/merchant/package.json	@fontsource/roboto
-knip	Unused dependencies	frontend/apps/merchant/package.json	echarts-for-react
-knip	Unused dependencies	frontend/apps/merchant/package.json	zod
 knip	Unused dependencies	frontend/packages/tauri/package.json	@tauri-apps/plugin-notification
 knip	Unused dependencies	frontend/packages/tauri/package.json	@tauri-apps/plugin-opener
 knip	Unused devDependencies	frontend/apps/admin/package.json	@vitejs/plugin-react
 knip	Unused devDependencies	frontend/apps/consumer/package.json	vitest-browser-react
-knip	Unused devDependencies	frontend/apps/merchant/package.json	@vitejs/plugin-react
 knip	Unused devDependencies	frontend/package.json	vite
 knip	Unused exported types	frontend/apps/consumer/src/api/users/types.ts	Permission
 knip	Unused exported types	frontend/apps/consumer/src/api/users/types.ts	Role
@@ -32,5 +25,3 @@ knip	Unused exported types	frontend/apps/consumer/src/styles/tokens.ts	Tokens
 knip	Unused exported types	frontend/packages/tracker/src/tracker.ts	EventType
 knip	Unused exports	frontend/apps/consumer/src/styles/tokens.ts	radius
 knip	Unused exports	frontend/apps/consumer/src/styles/tokens.ts	space
-knip	Unused exports	frontend/apps/merchant/src/styles/theme.ts	radius
-knip	Unused exports	frontend/apps/merchant/src/styles/theme.ts	space

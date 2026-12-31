@@ -1,5 +1,7 @@
 # 前端 monorepo
 
+当前迁移分支的 [consumer-next 首页](apps/consumer-next/README.md)使用森林绿主题及静态历史游戏目录。目标是 [平台自营 B2C](../docs/design/platform/self-operated-b2c.md)；首批退役移除旧商家 Web、专属后台入口和桌面配置。下文 app/端口是旧实现事实；前端 UI 未随本轮文档裁决修改。
+
 pnpm workspace + [vite-plus](https://viteplus.dev)（`vp`）。2026-03-18 从单体前端迁过来，
 迁移提交是 `75f57beb`。
 
@@ -16,16 +18,15 @@ frontend/
 
 ### apps
 
-| app             | 端口 | 说明                                                  | 启动                                        |
-| --------------- | ---- | ----------------------------------------------------- | ------------------------------------------- |
-| `consumer`      | 3000 | 消费者端：商品、购物车、下单、地址、订单              | `vp run -F consumer dev`                    |
-| `merchant`      | 3002 | 商家端：店铺、商品、订单、报表                        | `vp run -F merchant dev`                    |
-| `admin`         | 3003 | 管理端：用户、商家、品类、报表                        | `vp run -F admin dev`                       |
-| `consumer-next` | 3004 | Next.js 消费者端；独立于 Vite consumer app            | `vp run -F @ecommerce/consumer-next dev`    |
-| `desktop`       | —    | Tauri 壳，按配置文件套在 consumer / merchant 之一外面 | `vp run -F @ecommerce/desktop dev:consumer` |
+| app             | 端口 | 说明                                       | 启动                                        |
+| --------------- | ---- | ------------------------------------------ | ------------------------------------------- |
+| `consumer`      | 3000 | 消费者端：商品、购物车、下单、地址、订单   | `vp run -F consumer dev`                    |
+| `admin`         | 3003 | 管理端：用户、商品、订单、类目、报表       | `vp run -F admin dev`                       |
+| `consumer-next` | 3004 | Next.js 消费者端；独立于 Vite consumer app | `vp run -F @ecommerce/consumer-next dev`    |
+| `desktop`       | —    | Tauri 壳，加载 consumer                    | `vp run -F @ecommerce/desktop dev:consumer` |
 
-workspace 当前有 5 个 app。`desktop` 不是独立的页面应用，而是 Rust 侧的窗口 + 系统能力，页面仍然来自
-`consumer` / `merchant` 的 dev server（config app 已随配置中心迁出）。所以这两个 app 的
+workspace 当前有 4 个 app。`desktop` 不是独立的页面应用，而是 Rust 侧的窗口 + 系统能力，页面仍然来自
+`consumer` 的 dev server（config app 已随配置中心迁出）。所以该 app 的
 `server.strictPort` 必须是 `true`：端口被占时要报错，不能静默换号，否则壳会连到一个空窗口。
 `consumer-next` 使用 Next.js 独立构建和运行，不参与 Vite consumer app 的 dev server。
 
@@ -51,7 +52,7 @@ workspace 当前有 5 个 app。`desktop` 不是独立的页面应用，而是 R
 
 ## app 内部的四层
 
-这张表是从旧单体前端沿用下来的，适用于 `consumer`、`merchant` 和 `admin`：`desktop` 是 Rust 壳，不适用这套目录；`consumer-next` 使用 Next.js 的 `app/` 目录。
+这张表是从旧单体前端沿用下来的，适用于 `consumer` 和 `admin`：`desktop` 是 Rust 壳，不适用这套目录；`consumer-next` 使用 Next.js 的 `app/` 目录。
 
 | 目录        | 职责                                | 存活周期                           | 能否持有状态？                                    |
 | ----------- | ----------------------------------- | ---------------------------------- | ------------------------------------------------- |
@@ -71,14 +72,12 @@ workspace 当前有 5 个 app。`desktop` 不是独立的页面应用，而是 R
 ```bash
 vp install              # 安装；prepare 会跑 vp config 装 git 钩子
 vp run -F consumer dev   # consumer，端口 3000
-vp run -r build          # 构建 admin、consumer、consumer-next、merchant；desktop 需单独构建
-vp run -F @ecommerce/desktop dev:merchant  # desktop merchant，端口由 Tauri 配置决定
+vp run -r build          # 构建 admin、consumer、consumer-next；desktop 需单独构建
 vp run -w ready          # vp fmt && vp lint && vp run -r test && vp run -r build，提 PR 前跑它
 ```
 
 根目录没有 `build` script，因此不要在 `frontend/` 直接运行 `pnpm build`；全仓 Web 构建使用 `vp run -r build`。
-`desktop` 不参与这个递归任务，按目标平台单独运行 `vp run -F @ecommerce/desktop build:consumer`（consumer）或
-`vp run -F @ecommerce/desktop build:merchant`（merchant）。
+`desktop` 不参与这个递归任务，按目标平台单独运行 `vp run -F @ecommerce/desktop build:consumer`。
 
 单独跑某个包的任务用 `vp run -F <包名> <任务>`，全仓递归用 `vp run -r <任务>`。
 `-F` 用于筛选 workspace package；`-r` 要放在任务名**前面**，`vp run test -r` 会报 `Task "test" not found`。

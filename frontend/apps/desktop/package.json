@@ -5,9 +5,7 @@
   "type": "module",
   "scripts": {
     "dev:consumer": "tauri dev --config src-tauri/tauri.consumer.conf.json",
-    "dev:merchant": "tauri dev --config src-tauri/tauri.merchant.conf.json",
     "build:consumer": "tauri build --config src-tauri/tauri.consumer.conf.json",
-    "build:merchant": "tauri build --config src-tauri/tauri.merchant.conf.json",
     "icon": "tauri icon"
   },
   "devDependencies": {

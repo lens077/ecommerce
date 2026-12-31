@@ -5,17 +5,19 @@
 # 业务事实（服务名、集群、退役组件清单、预算）留在这里，不进 kit。
 
 # ── 扫描范围 ─────────────────────────────────────────────────────
-HARNESS_DOC_ROOTS="AGENTS.md README.md STACK.md TODO.md context docs"
+HARNESS_DOC_ROOTS="AGENTS.md README.md STACK.md plan/TODO.md plan/README.md context docs"
 HARNESS_LAYERS="team harness-framework decisions project"
 HARNESS_NESTED_LAYER="project"
 
 # ── 预算 ─────────────────────────────────────────────────────────
-HARNESS_BUDGETS="AGENTS.md:13000 TODO.md:160000"
+# 旧入口曾达 12998 字节，只剩 2 字节余量；改为按任务加载，防止专项手册回流。
+HARNESS_BUDGETS="AGENTS.md:8000 plan/TODO.md:160000"
 
 # ── 进度源 ───────────────────────────────────────────────────────
-HARNESS_PROGRESS_FILE="TODO.md"
+HARNESS_PROGRESS_FILE="plan/TODO.md"
 HARNESS_PROGRESS_SCOPE="repo"
-HARNESS_PROGRESS_ALLOW=".scratch/* .impeccable/* */.impeccable/* */node_modules/*"
+# 根表冻结，由 verify-context.sh 校验原始摘要，不能继续在旧表推进任务。
+HARNESS_PROGRESS_ALLOW="TODO.md .scratch/* .impeccable/* */.impeccable/* */node_modules/*"
 HARNESS_PROGRESS_BASELINE="scripts/context-progress-baseline.txt"
 
 # ── Skill 约定 ───────────────────────────────────────────────────

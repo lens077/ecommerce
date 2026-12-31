@@ -99,6 +99,25 @@ components:
 
 # Design System: 灯市(纸灯工坊)
 
+## Next 游戏商城 · PalCommerce
+
+本分支首页定位为帕鲁游戏商城。界面以 PalCommerce 原站为参考，保留「物品／帕鲁／特殊形态」主分组及原商城分类标签和顺序。归档分类，以及原页面隐藏的 `blueprint`、`proof`、`uncategorized`，不在商城筛选中补回。游戏资料库单独提供物品与帕鲁查阅，资料分类不等同于商城分类。
+
+新 UI 使用深绿底、银绿色操作、统一图标位和紧凑筛选；手机上缩为两列或单列。参考站的积分账户、签到、绑定和发货面板不冒充已接通能力。历史商品以原口径展示积分、支持展开详情，不能兑换。资料与商城的不同数据来源、运行和验收见 [Next 应用说明](frontend/apps/consumer-next/README.md)。
+
+## 上一版 Next 公开首页 · 森林绿主题（保留作回退参考）
+
+本分支的 `consumer-next` 首页面向商品发现，优先采用本节。原纸灯主题继续用于未迁移的页面与 SPA。保留灯市品牌，用原创纸灯插图连接品牌与 PalCommerce 的绿色视觉语言。样式只作用于首页容器，不改共享令牌。
+
+- 画布 `#f5f6f2`，卡片白色，边线 `#dfe6df`，主操作 `#305f4b`，正文 `#202f29`。焦点用琥珀色描边。卡片配色仅作视觉区分，不表示稀有度、售价或库存。
+- 桌面内容最大宽 1356 px。首行是欢迎区与本页最近搜索，目录在下。900 px 以下两列，360 px 以下单列。窄屏保留搜索、语言切换及原账户入口。
+- 入口只保留一个搜索框。未搜索时明确标注「试试这些关键词」。线稿代表搜索动作，不是 SKU 图片或可售承诺。结果卡展示服务返回的名称、编码、图片和参考起价，点击进入原商品详情。
+- 加载时显示骨架与读屏提示，失败时可重试，空结果不展示样例商品。支持键盘焦点、减少动态效果和损坏图片回退。
+
+详情页延续同一组绿色背景、纸灯插图和圆角规格卡。展示商品名、编码和服务返回的规格价格，顶部提供返回对应语言目录的链接。异常时显示面向顾客的提示；库存与交易条件需要独立验收。
+
+详见 [Next 首页数据与验收边界](frontend/apps/consumer-next/README.md)及[样式实现](frontend/apps/consumer-next/src/home/storefront-catalog.module.css)。
+
 <!-- 本文件由 Impeccable documenter 依据已建成的代码与渲染(ground truth)记录,
      非规划文档。方向契约见 frontend/apps/consumer/index.html body 首注释
      (THESIS/OWN-WORLD/STORY/FIRST VIEWPORT/FORM, seed ee8c0618, form=Akari 纸灯工坊)。

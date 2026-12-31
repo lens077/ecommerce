@@ -8,7 +8,6 @@
     "brand": "电商管理后台",
     "nav": {
       "dashboard": "数据看板",
-      "merchants": "商家管理",
       "orders": "订单管理",
       "products": "商品审核",
       "users": "用户管理",
@@ -20,7 +19,7 @@
     "version": "平台版本 v{{version}}"
   },
   "header": {
-    "searchPlaceholder": "搜索商家、订单、商品...",
+    "searchPlaceholder": "搜索订单、商品…",
     "notifications": "通知",
     "settings": "设置",
     "avatarInitial": "管"
@@ -39,52 +38,19 @@
     "stats": {
       "todayOrders": "今日订单",
       "todaySales": "今日销售额",
-      "activeUsers": "活跃用户",
-      "totalMerchants": "商家总数"
+      "activeUsers": "活跃用户"
     },
     "recentOrders": "近期订单",
     "table": {
       "orderNo": "订单号",
-      "merchant": "商家",
       "customer": "客户",
       "amount": "金额",
       "status": "状态"
-    },
-    "pendingMerchants": "待审核商家",
-    "pendingBadge": "待审核"
-  },
-  "merchants": {
-    "title": "商家管理",
-    "searchPlaceholder": "搜索商家名称...",
-    "tabs": {
-      "all": "全部商家",
-      "active": "营业中",
-      "pending": "待审核",
-      "suspended": "已暂停"
-    },
-    "status": {
-      "active": "营业中",
-      "pending": "待审核",
-      "suspended": "已暂停"
-    },
-    "table": {
-      "info": "商家信息",
-      "category": "类目",
-      "owner": "负责人",
-      "contact": "联系方式",
-      "status": "状态",
-      "joinTime": "入驻时间",
-      "actions": "操作"
-    },
-    "action": {
-      "view": "查看详情",
-      "approve": "通过审核",
-      "reject": "驳回申请"
     }
   },
   "orders": {
     "title": "订单管理",
-    "searchPlaceholder": "搜索订单号/商家/客户...",
+    "searchPlaceholder": "搜索订单号、客户…",
     "tabs": {
       "all": "全部",
       "pending": "待处理",
@@ -102,7 +68,6 @@
     },
     "table": {
       "info": "订单信息",
-      "merchant": "商家",
       "customer": "客户",
       "amount": "订单金额",
       "status": "状态",
@@ -129,7 +94,6 @@
     },
     "table": {
       "info": "商品信息",
-      "merchant": "商家",
       "category": "类目",
       "price": "价格",
       "stock": "库存",
@@ -185,8 +149,7 @@
     "stats": {
       "sales": "销售额",
       "orders": "订单数",
-      "visitors": "访客数",
-      "merchants": "商家数"
+      "visitors": "访客数"
     },
     "salesTrend": "销售趋势",
     "categoryShare": "类目占比",

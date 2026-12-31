@@ -51,7 +51,6 @@ const TIME_RANGES = ["today", "last7d", "last30d", "all"] as const;
 
 const COLUMNS = [
   "orders.table.info",
-  "orders.table.merchant",
   "orders.table.customer",
   "orders.table.amount",
   "orders.table.status",
@@ -68,7 +67,6 @@ function OrdersPage() {
   const orders = [
     {
       id: "ORD001",
-      merchant: "优品数码",
       customer: "张先生",
       amount: 2999,
       status: "pending",
@@ -76,7 +74,6 @@ function OrdersPage() {
     },
     {
       id: "ORD002",
-      merchant: "苹果旗舰店",
       customer: "李女士",
       amount: 9999,
       status: "paid",
@@ -84,7 +81,6 @@ function OrdersPage() {
     },
     {
       id: "ORD003",
-      merchant: "小米专营店",
       customer: "王先生",
       amount: 599,
       status: "shipped",
@@ -92,7 +88,6 @@ function OrdersPage() {
     },
     {
       id: "ORD004",
-      merchant: "华为官方",
       customer: "赵女士",
       amount: 1299,
       status: "completed",
@@ -100,7 +95,6 @@ function OrdersPage() {
     },
     {
       id: "ORD005",
-      merchant: "优品数码",
       customer: "刘先生",
       amount: 3799,
       status: "refunding",
@@ -195,11 +189,6 @@ function OrdersPage() {
                       <TableCell>
                         <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary" }}>
                           {order.id}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                          {order.merchant}
                         </Typography>
                       </TableCell>
                       <TableCell>

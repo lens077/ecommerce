@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Proto 契约
 
-写或改 `backend/api/**/*.proto` 之前，先读 `docs/design/<service>/`，再看 `TODO.md` 与同域已有 proto / sqlc schema。设计文档没写清的字段，问，不要猜。完整规范：`context/team/proto-design.md`。
+写或改 `backend/api/**/*.proto` 之前，先读 `docs/design/<service>/`，再看 `plan/TODO.md` 与同域已有 proto / sqlc schema。设计文档没写清的字段，问，不要猜。完整规范：`context/team/proto-design.md`。
 
 不允许字段裸奔。校验来源优先级：设计文档 → DB 列宽 → 同域同类字段 → 问用户。不要拍脑袋填上限。
 
