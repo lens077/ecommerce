@@ -66,12 +66,12 @@ jobs:
       # pnpm 版本只认 frontend/package.json 的 packageManager 字段（单一真相源，与
       # GitLab frontend-gate / frontend.yml 的做法一致），不用 corepack。
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           package_json_file: frontend/package.json
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           # 与 frontend/package.json engines(>=26.0.0) 对齐；Node 24 + tinypool 在 vp fmt
           # 后的 worker 清理阶段会无限 reject（见 .gitlab-ci.yml frontend-gate 注释）。
