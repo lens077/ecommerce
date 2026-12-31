@@ -10,8 +10,12 @@
     "profile": "Profile",
     "searchPlaceholder": "Search products...",
     "searchResults": "Search results",
+    "search": "Search",
+    "searching": "Searching…",
     "searchResultCount": "({{count}} found)",
     "sold": "Sold {{count}}",
+    "searchError": "Search failed",
+    "searchRetry": "Retry",
     "searchEmpty": "No matching products"
   },
   "footer": {

@@ -107,6 +107,13 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   },
 }));
 
+type SearchState =
+  | { phase: "idle" }
+  | { phase: "loading"; showPanel: boolean }
+  | { phase: "success"; products: Product[] }
+  | { phase: "empty" }
+  | { phase: "error" };
+
 export default function PrimarySearchAppBar() {
   // ⚠️ 用订阅式的 useAuthState()，不要调 isLoggedIn()。
   // 后者是普通函数：令牌改为**内存态**后（防 XSS，见 utils/tokenStore.ts），
@@ -125,15 +132,52 @@ export default function PrimarySearchAppBar() {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [mobileMoreAnchorEl, setMobileMoreAnchorEl] = React.useState<null | HTMLElement>(null);
   const [searchInput, setSearchInput] = React.useState("");
-  const [searchResults, setSearchResults] = React.useState<Product[]>([]);
-  const [showSearchResults, setShowSearchResults] = React.useState(false);
-  const [isSearching, setIsSearching] = React.useState(false);
+  const [searchState, setSearchState] = React.useState<SearchState>({ phase: "idle" });
+  const searchResults = searchState.phase === "success" ? searchState.products : [];
+  const isSearching = searchState.phase === "loading";
+  const showSearchResults =
+    searchState.phase !== "idle" && (searchState.phase !== "loading" || searchState.showPanel);
+  const searchAnnouncement =
+    searchState.phase === "idle"
+      ? ""
+      : searchState.phase === "loading"
+        ? t("appBar.searching")
+        : searchState.phase === "error"
+          ? t("appBar.searchError")
+          : searchState.phase === "empty"
+            ? t("appBar.searchEmpty")
+            : t("appBar.searchResultCount", { count: searchResults.length });
   const abortControllerRef = React.useRef<AbortController | null>(null);
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const searchRootRef = React.useRef<HTMLDivElement>(null);
+  const searchResultsRef = React.useRef<HTMLDivElement>(null);
   const lastSearchTimeRef = React.useRef<number>(0);
   const DEBOUNCE_DELAY = 500; // 限流延迟时间
 
   const isMenuOpen = Boolean(anchorEl);
   const isMobileMenuOpen = Boolean(mobileMoreAnchorEl);
+
+  /** INT-S：关闭面板必须连带中止在途请求，否则迟到响应会把面板重新拉起来。 */
+  const closeSearchResults = React.useCallback(() => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setSearchState({ phase: "idle" });
+  }, []);
+
+  React.useEffect(() => () => abortControllerRef.current?.abort(), []);
+
+  // 点外关闭：不移动焦点（焦点留在用户点击的落点），只收起面板。
+  React.useEffect(() => {
+    if (!showSearchResults) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (searchRootRef.current?.contains(target)) return;
+      if (searchResultsRef.current?.contains(target)) return;
+      closeSearchResults();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [showSearchResults, closeSearchResults]);
 
   const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -177,7 +221,7 @@ export default function PrimarySearchAppBar() {
     if (!searchInput.trim()) return;
 
     const now = Date.now();
-    if (now - lastSearchTimeRef.current < DEBOUNCE_DELAY) {
+    if (searchState.phase !== "error" && now - lastSearchTimeRef.current < DEBOUNCE_DELAY) {
       console.log("搜索过于频繁，请稍后再试");
       return;
     }
@@ -193,7 +237,7 @@ export default function PrimarySearchAppBar() {
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
 
-    setIsSearching(true);
+    setSearchState({ phase: "loading", showPanel: showSearchResults });
 
     // 搜索是公开接口，走免鉴权 transport。自带节流与 abort，不进查询缓存，
     // 所以用 callUnaryMethod 直接调而不是 useQuery
@@ -204,27 +248,25 @@ export default function PrimarySearchAppBar() {
       { signal: abortController.signal },
     )
       .then((response) => {
-        setSearchResults(response.products || []);
-        setShowSearchResults(true);
+        if (abortController.signal.aborted) return;
+        const products = response.products || [];
+        setSearchState(products.length ? { phase: "success", products } : { phase: "empty" });
       })
       .catch((error) => {
+        if (abortController.signal.aborted) return;
         console.error("搜索失败:", error);
-        setSearchResults([]);
-        setShowSearchResults(true);
+        setSearchState({ phase: "error" });
       })
       .finally(() => {
-        setIsSearching(false);
+        if (abortControllerRef.current === abortController) abortControllerRef.current = null;
       });
   };
 
   const handleSearchResultClick = (product: Product) => {
-    console.log("点击搜索结果:", product);
-    // 导航到商品详情页
+    // 导航已提交：关闭面板不得撤销导航（INT-S Navigating 语义）。
     void navigate({ to: "/product/$spuCode", params: { spuCode: product.spuCode } });
-    // 清空搜索状态
     setSearchInput("");
-    setSearchResults([]);
-    setShowSearchResults(false);
+    closeSearchResults();
   };
 
   const menuId = "primary-search-account-menu";
@@ -350,7 +392,7 @@ export default function PrimarySearchAppBar() {
               {t("meta.title")}
             </Typography>
           </Box>
-          <SearchContainer>
+          <SearchContainer ref={searchRootRef}>
             <Search
               sx={{
                 backgroundColor: lantern.paperAsh,
@@ -369,6 +411,7 @@ export default function PrimarySearchAppBar() {
               }}
             >
               <StyledInputBase
+                inputRef={searchInputRef}
                 placeholder={t("appBar.searchPlaceholder")}
                 // data-copilot：智能助手的锚点（packages/copilot），改名要同步 src/copilot/actions.ts
                 inputProps={{ "aria-label": "search", "data-copilot": "appbar.search-input" }}
@@ -382,6 +425,16 @@ export default function PrimarySearchAppBar() {
                     e.preventDefault(); // 阻止任何默认行为(如换行或表单提交)
                     handleSearch(); // 直接复用点击搜索的逻辑
                   }
+                  // INT-S：Escape 关闭面板、回焦输入框、中止在途请求。
+                  if (
+                    e.key === "Escape" &&
+                    !e.nativeEvent.isComposing &&
+                    (showSearchResults || isSearching)
+                  ) {
+                    e.preventDefault();
+                    closeSearchResults();
+                    searchInputRef.current?.focus();
+                  }
                 }}
                 sx={{
                   "& input": {
@@ -393,7 +446,21 @@ export default function PrimarySearchAppBar() {
                 }}
               />
               <SearchIconWrapper
+                role="button"
+                tabIndex={0}
+                aria-label={t("appBar.search")}
                 onClick={handleSearch}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleSearch();
+                  }
+                  if (e.key === "Escape" && (showSearchResults || isSearching)) {
+                    e.preventDefault();
+                    closeSearchResults();
+                    searchInputRef.current?.focus();
+                  }
+                }}
                 sx={{
                   "&:hover": {
                     color: lantern.vermilion,
@@ -520,9 +587,36 @@ export default function PrimarySearchAppBar() {
           </Box>
         </Toolbar>
       </StyledAppBar>
+      <Typography
+        component="p"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        sx={{
+          position: "absolute",
+          width: "1px",
+          height: "1px",
+          padding: 0,
+          margin: "-1px",
+          overflow: "hidden",
+          clip: "rect(0 0 0 0)",
+          whiteSpace: "nowrap",
+          border: 0,
+        }}
+      >
+        {searchAnnouncement}
+      </Typography>
       {showSearchResults && (
         <SearchResults
+          ref={searchResultsRef}
           data-copilot="appbar.search-results"
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              closeSearchResults();
+              searchInputRef.current?.focus();
+            }
+          }}
           sx={{
             maxHeight: "70vh",
             overflowY: "auto",
@@ -532,15 +626,32 @@ export default function PrimarySearchAppBar() {
             <Typography variant="h6" component="h2" sx={{ fontWeight: 600 }}>
               {t("appBar.searchResults")}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t("appBar.searchResultCount", { count: searchResults.length })}
-            </Typography>
+            {(searchState.phase === "success" || searchState.phase === "empty") && (
+              <Typography variant="body2" color="text.secondary">
+                {t("appBar.searchResultCount", { count: searchResults.length })}
+              </Typography>
+            )}
           </Box>
           {isSearching ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress size={32} />
             </Box>
-          ) : searchResults.length > 0 ? (
+          ) : searchState.phase === "error" ? (
+            <Box sx={{ textAlign: "center", py: 4 }}>
+              <Typography variant="body1" sx={{ color: lantern.vermilion }}>
+                {t("appBar.searchError")}
+              </Typography>
+              <Button
+                onClick={() => {
+                  searchInputRef.current?.focus();
+                  handleSearch();
+                }}
+                sx={{ mt: 1, color: lantern.vermilion }}
+              >
+                {t("appBar.searchRetry")}
+              </Button>
+            </Box>
+          ) : searchState.phase === "success" ? (
             <Box
               sx={{
                 display: "grid",
@@ -551,8 +662,19 @@ export default function PrimarySearchAppBar() {
               {searchResults.map((product) => (
                 <Box
                   key={product.id}
+                  component="a"
+                  href={`/product/${encodeURIComponent(product.spuCode)}`}
                   data-copilot="appbar.search-result-item"
+                  onClick={(event) => {
+                    // SPA 导航：保留链接语义（可聚焦、Enter 激活、可复制地址），
+                    // 由路由接管点击，避免整页刷新。
+                    event.preventDefault();
+                    handleSearchResultClick(product);
+                  }}
                   sx={{
+                    display: "block",
+                    color: "inherit",
+                    textDecoration: "none",
                     border: `1px solid ${lantern.bamboo}`,
                     borderRadius: "10px",
                     backgroundColor: "#F9F3E6",
@@ -564,9 +686,11 @@ export default function PrimarySearchAppBar() {
                       boxShadow: "inset 0 0 30px rgba(255, 233, 184, 0.8)",
                       transform: "translateY(-2px)",
                     },
-                    cursor: "pointer",
+                    "&:focus-visible": {
+                      outline: `3px solid ${lantern.vermilion}`,
+                      outlineOffset: 2,
+                    },
                   }}
-                  onClick={() => handleSearchResultClick(product)}
                 >
                   <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                     <Avatar

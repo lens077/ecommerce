@@ -10,8 +10,12 @@
     "profile": "个人中心",
     "searchPlaceholder": "搜索商品...",
     "searchResults": "搜索结果",
+    "search": "搜索",
+    "searching": "搜索中…",
     "searchResultCount": "（{{count}} 个商品）",
     "sold": "已售 {{count}}",
+    "searchError": "搜索失败",
+    "searchRetry": "重试",
     "searchEmpty": "未找到相关商品"
   },
   "footer": {
