@@ -108,7 +108,10 @@ fi
 # 模板源码含 Go 模板语法,YAML 解析器读不了,所以只能查渲染后的产物。
 rendered="$(mktemp)"
 if ! helm template ecommerce ./helm --namespace ecommerce -f helm/values.yaml \
-      --set-string "global.postgresEgressCIDR=${placeholder_cidr}" >"$rendered" 2>/dev/null; then
+      --set-string "global.postgresEgressCIDR=${placeholder_cidr}" \
+      --set-string "global.edgeEgressCIDR=203.0.113.2/32" \
+      --set-string "global.dragonflyEgressCIDR=203.0.113.3/32" \
+      --set-string "global.elasticsearchEgressCIDR=203.0.113.4/32" >"$rendered" 2>/dev/null; then
   echo "❌ kyaml[渲染] 红:helm template 失败,先修渲染再谈格式"
   rc=1
 else

@@ -442,7 +442,6 @@ func TestDeploymentsUseConfigCenterSelector(t *testing.T) {
 		service := service
 		// base 即 pre 基线;prod 经 overlay 补丁,其结果由 parity 门禁对 helm 侧核对。
 		for _, environment := range []string{"pre"} {
-			environment := environment
 			t.Run("manifest/"+service+"/"+environment, func(t *testing.T) {
 				path := filepath.Join(servicesDir, service, "deploy", "base", "deployment.yaml")
 				data, err := os.ReadFile(path)
@@ -484,7 +483,7 @@ func TestWorkloadIdentityBaseline(t *testing.T) {
 	defer f.Close()
 
 	serviceAccounts := map[string]bool{}
-	var cnpCount int
+	var cnpNames []string
 	decoder := yaml.NewDecoder(f)
 	for {
 		var doc struct {
@@ -503,7 +502,7 @@ func TestWorkloadIdentityBaseline(t *testing.T) {
 		case "ServiceAccount":
 			serviceAccounts[doc.Metadata.Name] = true
 		case "CiliumNetworkPolicy":
-			cnpCount++
+			cnpNames = append(cnpNames, doc.Metadata.Name)
 		case "Role", "RoleBinding", "ClusterRole", "ClusterRoleBinding":
 			t.Errorf("zero-trust manifest grants RBAC via %s/%s; workloads currently need zero Kubernetes API permissions",
 				doc.Kind, doc.Metadata.Name)
@@ -527,8 +526,24 @@ func TestWorkloadIdentityBaseline(t *testing.T) {
 			t.Errorf("zero-trust manifest still declares retired ServiceAccount %q", name)
 		}
 	}
-	if cnpCount != 1 {
-		t.Errorf("zero-trust manifest has %d CiliumNetworkPolicy resources, want 1 canonical multi-rule policy", cnpCount)
+	// 2026-12-31: Dragonfly/Elasticsearch 迁出集群后新增 ecommerce-migrated-middleware-egress
+	// （只追加允许、enableDefaultDeny=false，不引入新的默认拒绝）；默认拒绝仍只有
+	// ecommerce-api-default-deny 这一条 canonical multi-rule policy。清单只允许这两条。
+	wantCNPs := map[string]bool{
+		"ecommerce-api-default-deny":           true,
+		"ecommerce-migrated-middleware-egress": true,
+	}
+	seenCNPs := map[string]bool{}
+	for _, name := range cnpNames {
+		if !wantCNPs[name] {
+			t.Errorf("zero-trust manifest has unexpected CiliumNetworkPolicy %q", name)
+		}
+		seenCNPs[name] = true
+	}
+	for name := range wantCNPs {
+		if !seenCNPs[name] {
+			t.Errorf("zero-trust manifest missing CiliumNetworkPolicy %q", name)
+		}
 	}
 
 	// e28296e2 把 consumer 拆成 base/pre/prod：pre 改为 Argo Rollout（Blue-Green），prod 仍是 Deployment。

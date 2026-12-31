@@ -103,11 +103,18 @@ need kubectl
 need yq
 [[ "${deploy_mode}" == "helm" ]] && need helm
 postgres_egress_cidr="$("${script_dir}/resolve-postgres-egress-cidr.sh")"
+# 2026-12-31: 迁出到云主机的中间件/边缘入口 CIDR（不入 Git，按 SSH 别名解析）。
+edge_egress_cidr="$("${script_dir}/resolve-ssh-alias-cidr.sh" node7)"
+dragonfly_egress_cidr="$("${script_dir}/resolve-ssh-alias-cidr.sh" node1)"
+elasticsearch_egress_cidr="$("${script_dir}/resolve-ssh-alias-cidr.sh" node5)"
 
 if [[ "${deploy_action}" == "delete" ]]; then
   echo "== helm 渲染并删除全部微服务（保留 namespace 与前置 Secret）"
   helm template ecommerce "${repo_root}/helm" --namespace "${namespace}" "${values_args[@]}" \
-    --set-string "global.postgresEgressCIDR=${postgres_egress_cidr}" |
+    --set-string "global.postgresEgressCIDR=${postgres_egress_cidr}" \
+    --set-string "global.edgeEgressCIDR=${edge_egress_cidr}" \
+    --set-string "global.dragonflyEgressCIDR=${dragonfly_egress_cidr}" \
+    --set-string "global.elasticsearchEgressCIDR=${elasticsearch_egress_cidr}" |
     yq 'select(.metadata.annotations."argocd.argoproj.io/hook" != "PreSync")' |
     "${kubectl_cmd[@]}" "${kubectl_delete_cmd[@]}" --ignore-not-found=true \
       --namespace "${namespace}" -f -
@@ -184,6 +191,9 @@ fi
 # Config Center selector 含机器 token，不能由仓库内容生成。部署入口只校验它存在，
 # 避免先滚掉健康 Pod，才发现新 Pod 因缺 selector 无法启动。
 config_source_secret="$(helm template ecommerce "${repo_root}/helm" "${values_args[@]}" --set-string global.postgresEgressCIDR=203.0.113.1/32 \
+  --set-string global.edgeEgressCIDR=203.0.113.2/32 \
+  --set-string global.dragonflyEgressCIDR=203.0.113.3/32 \
+  --set-string global.elasticsearchEgressCIDR=203.0.113.4/32 \
   --show-only charts/cart/templates/deployment.yaml | yq -r '.spec.template.spec.volumes[] | select(.name=="config-source") | .secret.secretName')"
 if ! "${kubectl_cmd[@]}" get secret "${config_source_secret}" -n "${namespace}" >/dev/null 2>&1; then
   echo "缺少 ${namespace}/${config_source_secret}；请先创建不入库的 Config Center selector Secret" >&2
@@ -207,7 +217,10 @@ fi
 
 echo "== helm 渲染并 apply（env=${deploy_env}；与 make k8s-${deploy_env}-all 的裸 manifest 等价）"
 helm_args=(template ecommerce "${repo_root}/helm" --namespace "${namespace}" "${values_args[@]}"
-  --set-string "global.postgresEgressCIDR=${postgres_egress_cidr}")
+  --set-string "global.postgresEgressCIDR=${postgres_egress_cidr}"
+  --set-string "global.edgeEgressCIDR=${edge_egress_cidr}"
+  --set-string "global.dragonflyEgressCIDR=${dragonfly_egress_cidr}"
+  --set-string "global.elasticsearchEgressCIDR=${elasticsearch_egress_cidr}")
 if [[ -n "${services}" ]]; then
   # 只开指定的几个：先把全部（含 frontend / consumer-next 两个前端子 chart）关掉，再逐个打开
   for s in $(yq -r 'keys | .[] | select(. != "global")' "${repo_root}/helm/values.yaml"); do
