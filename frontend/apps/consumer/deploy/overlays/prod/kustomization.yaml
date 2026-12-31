@@ -2,13 +2,8 @@
 {
   apiVersion: "kustomize.config.k8s.io/v1beta1",
   kind: "Kustomization",
-  resources: [
-    "../../base",
-    # 2026-12-04: prod 切 Argo Rollouts Blue-Green（与 pre 同构）；
-    # 原 deployment.yaml 保留备查，不再纳入渲染。
-    "rollout.yaml",
-    "preview-service.yaml",
-  ],
+  # prod 旧 SPA 已退役，保留源清单与镜像 pin 供显式回退；pre 不变。
+  resources: [],
   images: [{
     name: "ccr.ccs.tencentyun.com/sumery/ecommerce-frontend",
     newTag: "1.8.8",

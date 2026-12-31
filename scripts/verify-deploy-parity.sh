@@ -15,6 +15,7 @@
 #                 + frontend/apps/consumer-next/deploy/base
 #           prod = kubectl kustomize backend/services/*/deploy/overlays/prod
 #                 + application-vpa.yml + frontend/apps/{consumer,consumer-next}/deploy/overlays/prod
+#                   （旧 consumer prod overlay 为空，保留回退 pin，仍纳入 parity 验证）
 #           + helm/files/ 里两条路径共用的 zero-trust / otel-auth(经同一条 helm 命令渲染,
 #             用来保证「共享清单确实在 helm 里被渲染出来」)
 # 任一侧多一个对象、少一个对象、任何字段不同 → 红。
@@ -75,8 +76,7 @@ render_env() { # render_env <env>  → ${workdir}/<env>/{helm,raw}.yaml
     done
     if [[ "${env}" == "prod" ]]; then
       printf -- '---\n'
-      # 2026-12-04: prod frontend 也切到 Rollout；VPA target 兼容性未验证，
-      # 与 pre 侧一致排除 ecommerce-frontend-vpa（helm 侧 rollouts.vpaEnabled=false）。
+      # prod legacy 已退役，不渲染旧 VPA；pre legacy Rollout 仍关闭 VPA。
       yq eval-all 'select(.metadata.name != "ecommerce-frontend-vpa")' application-vpa.yml
       for app in consumer consumer-next; do
         printf -- '\n---\n'

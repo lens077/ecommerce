@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression checks for architecture validation and paired release edits (offline)."""
 import importlib.util
+import json
 import shutil
 import subprocess
 import tempfile
@@ -115,13 +116,108 @@ class ReleaseTests(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             path = root / 'helm/values-prod.yaml'
-            # values 是 KYAML；frontend 已有 replicaCount，直接改值才能制造可观察的渲染漂移。
+            # Legacy frontend is retired in prod; drift an active Next Deployment instead.
             path.write_text(path.read_text().replace(
-                '    replicaCount: 1,\n', '    replicaCount: 7,\n', 1))
+                '  consumer-next: {\n', '  consumer-next: {\n    replicaCount: 7,\n', 1))
             result = subprocess.run(['bash', 'scripts/verify-deploy-parity.sh', 'prod'], cwd=root,
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             self.assertIn('replicas', result.stdout)
+
+    def test_prod_only_legacy_retirement_preserves_next_and_http_redirect(self):
+        for environment in ('pre', 'prod'):
+            with self.subTest(environment=environment):
+                args = [
+                    'helm', 'template', 'ecommerce', 'helm', '-n', 'ecommerce',
+                    '-f', 'helm/values.yaml',
+                    '--set-string', 'global.postgresEgressCIDR=203.0.113.1/32',
+                    '--set-string', 'global.edgeEgressCIDR=203.0.113.2/32',
+                    '--set-string', 'global.dragonflyEgressCIDR=203.0.113.3/32',
+                    '--set-string', 'global.elasticsearchEgressCIDR=203.0.113.4/32',
+                ]
+                if environment == 'prod':
+                    args += ['-f', 'helm/values-prod.yaml']
+                rendered = subprocess.check_output(args, cwd=promote.ROOT, text=True)
+                output = subprocess.check_output(
+                    ['yq', 'ea', '-o=json', '-I=0', 'select(.kind != null)', '-'],
+                    input=rendered, text=True,
+                )
+                objects = [json.loads(line) for line in output.splitlines() if line]
+                index = {(o['kind'], o['metadata']['name']): o for o in objects}
+                self.assertEqual(len(objects), len(index), "Duplicate resource ownership")
+                for service in promote.inventory():
+                    self.assertIn(('Deployment', f'ecommerce-{service}-deploy'), index)
+                self.assertIn(('Deployment', 'consumer-next'), index)
+                self.assertIn(('Service', 'consumer-next-service'), index)
+                legacy = [
+                    ('Rollout', 'ecommerce-frontend-deploy'),
+                    ('ConfigMap', 'ecommerce-frontend-config'),
+                    ('Service', 'ecommerce-frontend-service'),
+                    ('Service', 'ecommerce-frontend-preview-service'),
+                    ('HTTPRoute', 'ecommerce-frontend'),
+                ]
+                for key in legacy:
+                    self.assertEqual(key in index, environment == 'pre', key)
+                self.assertNotIn(('Deployment', 'ecommerce-frontend-deploy'), index)
+                route = index[('HTTPRoute', 'consumer-next-public')]['spec']
+                self.assertEqual(set(route['hostnames']), {'shop.dev.test', 'shop.apikv.com'})
+                self.assertEqual(route['parentRefs'][0]['sectionName'], 'https')
+                rule = route['rules'][0]
+                self.assertEqual(rule['backendRefs'][0]['name'], 'consumer-next-service')
+                self.assertEqual(rule['backendRefs'][0]['port'], 3004)
+                paths = {(m['path']['type'], m['path']['value']) for m in rule['matches']}
+                self.assertEqual(paths, {
+                    ('Exact', '/'), ('PathPrefix', '/zh'), ('PathPrefix', '/en'),
+                    ('PathPrefix', '/_next'), ('PathPrefix', '/api'),
+                    ('Exact', '/icon.svg'), ('PathPrefix', '/pal-catalog/icons'),
+                    ('Exact', '/pal-catalog/library.json'),
+                })
+                self.assertIn(
+                    {'name': 'Strict-Transport-Security', 'value': 'max-age=31536000'},
+                    rule['filters'][0]['responseHeaderModifier']['set'],
+                )
+                # Match order from Gateway API: Exact beats PathPrefix; the longest
+                # matching prefix beats the legacy root catch-all in pre.
+                def https_backend(path):
+                    matches = []
+                    for obj in objects:
+                        if obj['kind'] != 'HTTPRoute':
+                            continue
+                        spec = obj['spec']
+                        if 'shop.apikv.com' not in spec.get('hostnames', []):
+                            continue
+                        if not any(p.get('sectionName') == 'https' for p in spec['parentRefs']):
+                            continue
+                        for route_rule in spec['rules']:
+                            for match in route_rule.get('matches', []):
+                                mode, value = match['path']['type'], match['path']['value']
+                                exact = mode == 'Exact' and path == value
+                                prefix = mode == 'PathPrefix' and (
+                                    value == '/' or path == value or path.startswith(value + '/'))
+                                if exact or prefix:
+                                    matches.append((exact, len(value), route_rule['backendRefs'][0]['name']))
+                    if not matches:
+                        return None
+                    best = max(matches)
+                    self.assertEqual(sum(m[:2] == best[:2] for m in matches), 1,
+                                     f"ambiguous match: {path}")
+                    return best[2]
+                for path in ('/', '/zh', '/en/product/example', '/zh/catalog-api/categories',
+                             '/_next/static/example.js', '/api/product.v1.ProductService/GetProductDetail',
+                             '/icon.svg', '/pal-catalog/icons/items/example.webp',
+                             '/pal-catalog/library.json'):
+                    self.assertEqual(https_backend(path), 'consumer-next-service', path)
+                for path in ('/cart', '/checkout', '/orders', '/profile', '/assets/legacy.js', '/apix'):
+                    self.assertEqual(https_backend(path), 'ecommerce-frontend-service'
+                                     if environment == 'pre' else None, path)
+                # Preserve the existing LAN HTTP redirect identity across chart ownership change.
+                redirect = index[('HTTPRoute', 'ecommerce-frontend-redirect')]['spec']
+                self.assertEqual(set(redirect['hostnames']), set(route['hostnames']))
+                self.assertEqual(redirect['parentRefs'][0]['sectionName'], 'http')
+                redirect_rule = redirect['rules'][0]
+                self.assertEqual(redirect_rule['matches'][0]['path'], {'type': 'PathPrefix', 'value': '/'})
+                self.assertEqual(redirect_rule['filters'][0]['requestRedirect'],
+                                 {'scheme': 'https', 'port': 443, 'statusCode': 301})
 
     def test_every_image_line_of_a_manifest_moves_together(self):
         """consumer-next 的 init 容器与主容器共用同一镜像(2026-09-15 起两处 image:),

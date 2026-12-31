@@ -41,3 +41,9 @@ go test -short ./services/product/...
 5. 确认目标 revision、源/目标指标、回退点；然后 `catalogctl activate --database <目标库名> --revision <候选UUID> --expect <现行UUID或none>`。锁内检查旧指针及回读 SHA 后切换；空服务返回 unavailable。仅允许 Product 运行身份读新表、迁移/导入身份按需写，不为上线向外开放数据库。
 6. 上线前为 Control Tower 单独核对且仅开放 product.v1.ProductService 下上述三条**精确读 RPC**，同步服务矩阵；本批未更改认证。用未登录访问新读路径、再验原敏感路径仍拒绝。先兼容发布 Product、确认候选读链，最后发布 Next 与两个静态资源路由。主域、两种语言、真实数据库独有 UUID、分页、详情、PNG/WebP/JSON MIME、5xx、回退皆需公共链路回读。
 7. 回退优先 CAS 切回已知旧 revision，并按需恢复旧 Next/Product 镜像与路由。首次发布无上版指针时先恢复原客户端、网关与后端发行物，标明它展示历史资料；不冒充实时目录。新增表保留；迁移 Down 拒绝自动删表。即使数据可删除，也不要把降级代码等同于删除测试库或旧 SPU/SKU。
+
+### 生产旧 SPA 退役与回退
+
+- 仅生产下线旧 `ecommerce-frontend`；pre 保留源、镜像与 Rollout。旧购物车、结算、订单、账户等页面在生产不再提供；不以旧 SPA 或首页伪装这些功能。Next 的中英文目录、详情与静态图标、同源 `/api` 保留，HTTP→HTTPS 301 原资源改由 Next 持有，HTTPS 保留 HSTS。
+- 顺序：先部署并通过公网 Next 目录和详情验收，再应用 Next 的两条 HTTPRoute（从其 prod overlay 渲染，仅选 HTTPRoute）；验证两 host 的 HTTPS 路由及 301、`/api`、SVG 图标。最后合并生产 `frontend.enabled=false`（旧裸 prod overlay 空），由 GitOps prune 旧 HTTPS catch-all、Rollout 与 Service。若 Argo 控制器未能同步，正常 apply 不会 prune：只删除确认为旧站的 `ecommerce-frontend` HTTPS HTTPRoute，再将同名旧 Rollout `ecommerce-frontend-deploy` 缩至 0；不删除 Next redirect、Service、PDB 或十个后端。回读旧路由无、旧 Pod 数 0，同时公网各明确路径正常，未支持旧路径返回非成功状态。
+- 回退不删旧镜像或源码。按前一已验收 Git 版本恢复旧生产 overlay 与 Helm enabled，先恢复并验证旧 Rollout/Service 就绪，再恢复旧 HTTPS catch-all；Next 的 HTTP redirect 所有权保持唯一。仅在 Next 自身回退时恢复对应 Next 镜像 digest，不把旧 SPA 与 Next 上一镜像混为一谈。渲染门禁 `scripts/verify-deploy-parity.sh` 需验证 pre/prod 同构。
