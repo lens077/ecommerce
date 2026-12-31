@@ -14,7 +14,7 @@
   }],
   images: [{
     name: "ccr.ccs.tencentyun.com/sumery/product",
-    newTag: "1.8.1",
-    digest: "sha256:28d9313758555cdfbdbd66d3c041079910a4622e9eb892135228b641ea7fc022",
+    newTag: "1.8.5",
+    digest: "sha256:0cf5199309c9092b6b6c535ae8d6686be2da7542c2b81221a109bc86f58a88bd",
   }],
 }
