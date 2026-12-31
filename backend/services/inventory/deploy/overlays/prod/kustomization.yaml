@@ -14,7 +14,7 @@
   }],
   images: [{
     name: "ccr.ccs.tencentyun.com/sumery/inventory",
-    newTag: "1.8.1",
-    digest: "sha256:41ea056448fad131ca85bd8916dfa8052e118bae7af625e23bc81cf9bf59c7bb",
+    newTag: "1.8.8",
+    digest: "sha256:59a771e67095d02aee7129449fa8fd905b4acb69ea99c772183cbb4dacad67ba",
   }],
 }

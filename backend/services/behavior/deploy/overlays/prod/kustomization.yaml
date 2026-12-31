@@ -14,7 +14,7 @@
   }],
   images: [{
     name: "ccr.ccs.tencentyun.com/sumery/behavior",
-    newTag: "1.8.1",
-    digest: "sha256:4b5361d97f8b1541813814912bb23a0a22e9cfbdf8c99fe983308c2bd6afc00e",
+    newTag: "1.8.8",
+    digest: "sha256:7dd2176e068dba3438dce0ecc9726f4f6957ddeb352dd38922c22e2274855df8",
   }],
 }

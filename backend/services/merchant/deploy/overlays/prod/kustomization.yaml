@@ -14,7 +14,7 @@
   }],
   images: [{
     name: "ccr.ccs.tencentyun.com/sumery/merchant",
-    newTag: "1.8.1",
-    digest: "sha256:4d7d1108e817083fb69ff41705887b86a5f8a37ef881dfa38bff49e75f526250",
+    newTag: "1.8.8",
+    digest: "sha256:20dec0dced382df8eb614e333efca68757660d8bdac2f01cc0add1ee13d9d9b4",
   }],
 }
