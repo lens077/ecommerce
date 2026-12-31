@@ -49,6 +49,7 @@ jobs:
         run: |
           python3 scripts/test-promote-release.py
           python3 scripts/test-frontend-release.py
+          python3 scripts/test-prod-deploy.py
           python3 scripts/test-db-migrations.py
 
       - name: Detect
