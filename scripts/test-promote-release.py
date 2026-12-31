@@ -36,6 +36,18 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn('>> docs/progress-archive/', workflow)
         self.assertNotIn('git add docs/progress-archive/', workflow)
 
+    def test_release_build_matrix_matches_promotable_local_services(self):
+        workflow = (promote.ROOT / '.github/workflows/backend.yml').read_text()
+        query = re.search(r"ALL_SERVICES=\$\(yq -r '([^']+)' \.service-matrix\.yaml\)", workflow)
+        self.assertIsNotNone(query)
+        selected = subprocess.check_output(
+            ['yq', '-r', query.group(1), str(promote.ROOT / '.service-matrix.yaml')],
+            text=True).splitlines()
+        self.assertEqual(set(selected), set(promote.inventory()))
+        self.assertEqual(len(selected), len(set(selected)))
+        for service in selected:
+            self.assertTrue((promote.ROOT / 'backend/services' / service / 'Dockerfile').is_file())
+
     def test_both_environments_plan_services_and_migration_without_writing(self):
         services = promote.inventory()
         charts = [*services, 'frontend', 'consumer-next', 'dbmigrate']

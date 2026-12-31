@@ -10,13 +10,17 @@ option go_package = "github.com/lens077/ecommerce/backend/api/product/v1;product
 
 // 商品服务：读取商品（SPU/SKU）详情。
 //
-// 当前只有一个读接口，写侧（商品创建/改价）尚未开放。
+// 既有人民币 SPU 详情与公开积分目录分别建模；不开放写接口。
 service ProductService {
   // GetProductDetail 按 SPU 编码取商品详情。
   //
   // 属 anonymous_paths：商品详情页对未登录访客开放，无需 JWT。
   // 返回的是 SPU 及其下全部 SKU，一次取完，避免详情页再逐 SKU 查询
   rpc GetProductDetail(GetProductDetailRequest) returns (GetProductDetailResponse) {}
+  rpc ListCatalogCategories(ListCatalogCategoriesRequest) returns (ListCatalogCategoriesResponse) {}
+  rpc ListCatalogProducts(ListCatalogProductsRequest) returns (ListCatalogProductsResponse) {}
+  rpc GetCatalogProduct(GetCatalogProductRequest) returns (GetCatalogProductResponse) {}
+
 }
 
 // 商品详情请求
@@ -133,3 +137,33 @@ enum SPUStatus {
 //  google.protobuf.Timestamp created_at = 11;
 //  google.protobuf.Timestamp updated_at = 12;
 //}
+
+// Revision IDs pin a published snapshot. Unpublished candidates never become readable.
+message ListCatalogCategoriesRequest {}
+message CatalogCategory { string code = 1; string name = 2; }
+message ListCatalogCategoriesResponse { string revision = 1; repeated CatalogCategory categories = 2; }
+message ListCatalogProductsRequest {
+  string revision = 1;
+  string group = 2;
+  string category_code = 3;
+  string query = 4;
+  string sort = 5;
+  int32 offset = 6;
+  int32 limit = 7;
+}
+message CatalogProduct {
+  string listing_id = 1;
+  string category_code = 2;
+  string game_code = 3;
+  string name = 4;
+  string description = 5;
+  string rarity = 6;
+  string kind = 7;
+  string icon_path = 8;
+  int64 points = 9;
+  bool display_only = 10;
+  int32 source_version = 11;
+}
+message ListCatalogProductsResponse { string revision = 1; repeated CatalogProduct products = 2; int32 total = 3; }
+message GetCatalogProductRequest { string revision = 1; string listing_id = 2; }
+message GetCatalogProductResponse { string revision = 1; CatalogProduct product = 2; }

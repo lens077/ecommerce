@@ -287,6 +287,16 @@
           type: "PathPrefix",
           value: "/_next",
         },
+      }, {
+        path: {
+          type: "PathPrefix",
+          value: "/pal-catalog/icons",
+        },
+      }, {
+        path: {
+          type: "Exact",
+          value: "/pal-catalog/library.json",
+        },
       }],
       filters: [{
         type: "ResponseHeaderModifier",

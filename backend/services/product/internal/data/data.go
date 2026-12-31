@@ -25,6 +25,7 @@ var Module = fx.Module("data",
 	fx.Provide(
 		NewData,
 		NewProductRepo,
+		NewStorefrontReader,
 		NewGorseClient,
 		NewItemSyncConfig,
 		NewCatalogRepo,

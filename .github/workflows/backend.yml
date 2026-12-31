@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           # 服务清单查表，不手抄（config 空壳等例外天然不在 matrix 里）
-          ALL_SERVICES=$(yq -r '.services | keys | .[]' .service-matrix.yaml)
+          ALL_SERVICES=$(yq -r '.services | to_entries | map(select(.value.out_of_repo != true) | .key) | .[]' .service-matrix.yaml)
 
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             [[ "$REF_TYPE" != tag ]] || { echo "Dispatch only on a branch; release tags use push events" >&2; exit 1; }

@@ -61,7 +61,7 @@ affects:
 
 基础设施端点由同级 kubernetes 仓库的配置收集脚本生成；命令在该仓执行，不是本仓脚本。默认 `dev` 策略为 `remote-dev`；LAN 才显式选 `gateway`。收集脚本会写配置，不能当只读诊断执行。
 
-业务服务由本地忽略文件 `configs/source.dev.yaml` 或部署挂载的 selector 自举，从 Config Center 拉取 Bootstrap。selector 缺失、token 无效或 key 不存在时启动失败；Consul KV 不是回退来源。`dev/pre/prod` 是配置选择器维度，不能仅凭命名空间或镜像标签猜测。仓库部署层是 pre/prod，prod 的 Config Center 选择见 [生产发布手册](../../docs/PRODUCTION-RELEASE.md)。
+业务服务由本地忽略文件 `configs/source.dev.yaml` 或部署挂载的 selector 自举，从 Config Center 拉取 Bootstrap。selector 缺失、token 无效或 key 不存在时启动失败；Consul KV 不是回退来源。`dev/pre/prod` 是配置选择器维度，不能仅凭命名空间或镜像标签猜测。仓库部署层是 pre/prod，prod 的 Config Center 选择见 [生产发布手册](../../docs/PRODUCTION-RELEASE.md)。数据库迁移前读取对应环境服务的 Bootstrap 数据库名，与该环境迁移 Secret 的连接目标逐一核对，并用只读 `current_database()` 验证；不能把另一个库的迁移成功当成业务库已就绪。
 
 当前 adapter 使用 `go-connect-kit/config` 的默认 `LoadOptions{}`：未知键由 strict mapstructure 拒绝，required 约束由 proto + Protovalidate 校验。**可选段缺失**仍可能关闭功能；不能再套用「所有未知键静默忽略」的旧结论。热更新只说明接收了新配置，不代表每个客户端已重建，见 [热更新边界](../project/ecommerce/config/experience/config-hot-reload-boundaries.md)。
 

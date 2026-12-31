@@ -138,6 +138,46 @@ func AllProductsSpusStatusEnumValues() []ProductsSpusStatusEnum {
 	}
 }
 
+type ProductsCatalogCategory struct {
+	RevisionID       uuid.UUID
+	SourceCategoryID uuid.UUID
+	Code             string
+	Name             string
+	SortOrder        int32
+}
+
+type ProductsCatalogCurrent struct {
+	Channel     string
+	RevisionID  uuid.UUID
+	ActivatedAt time.Time
+}
+
+type ProductsCatalogListing struct {
+	RevisionID       uuid.UUID
+	ListingID        uuid.UUID
+	SourceCategoryID uuid.UUID
+	GameCode         string
+	Name             string
+	Description      string
+	Rarity           string
+	Kind             string
+	IconPath         string
+	SourceVersion    int32
+	PricePoints      int64
+	DisplayOnly      bool
+}
+
+type ProductsCatalogRevision struct {
+	RevisionID      uuid.UUID
+	SourceSystem    string
+	ExportID        string
+	CanonicalSha256 string
+	CapturedAt      time.Time
+	CreatedAt       time.Time
+	CategoryCount   int32
+	ListingCount    int32
+}
+
 type ProductsSaleDetail struct {
 	ID          int64
 	OrderNo     string

@@ -15,7 +15,7 @@ require (
 	github.com/elastic/go-elasticsearch/v9 v9.5.3
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/lens077/control-tower v0.4.2
+	github.com/lens077/control-tower v0.4.4
 	github.com/lens077/go-connect-kit v1.2.0
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/redis/go-redis/v9 v9.24.0

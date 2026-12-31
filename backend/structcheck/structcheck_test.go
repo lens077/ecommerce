@@ -380,7 +380,7 @@ func serviceFromDirectHost(host string, m serviceMatrix) (string, bool) {
 	return name, ok
 }
 
-// matrix 的 anonymous_paths 与路由模板的 anonymous 必须是同一个集合(单一真相源双向核对)。
+// matrix 的公共 anonymous_paths 加上显式 pre-only 路径，必须与对应路由模板精确一致。
 func TestGatewayAnonymousMatchesMatrix(t *testing.T) {
 	data, err := os.ReadFile(matrixPath)
 	if err != nil {
@@ -388,7 +388,8 @@ func TestGatewayAnonymousMatchesMatrix(t *testing.T) {
 	}
 	var doc struct {
 		Gateway struct {
-			AnonymousPaths []string `yaml:"anonymous_paths"`
+			AnonymousPaths        []string `yaml:"anonymous_paths"`
+			AnonymousPathsPreOnly []string `yaml:"anonymous_paths_pre_only"`
 		} `yaml:"gateway"`
 	}
 	if err := yaml.Unmarshal(data, &doc); err != nil {
@@ -397,11 +398,30 @@ func TestGatewayAnonymousMatchesMatrix(t *testing.T) {
 	if len(doc.Gateway.AnonymousPaths) == 0 {
 		t.Fatal("matrix gateway.anonymous_paths 为空")
 	}
-	want := map[string]bool{}
+	common := map[string]bool{}
 	for _, p := range doc.Gateway.AnonymousPaths {
-		want[p] = true
+		if common[p] {
+			t.Errorf("duplicate common anonymous path %q", p)
+		}
+		common[p] = true
+	}
+	preOnly := map[string]bool{}
+	for _, p := range doc.Gateway.AnonymousPathsPreOnly {
+		if common[p] || preOnly[p] {
+			t.Errorf("duplicate pre-only anonymous path %q", p)
+		}
+		preOnly[p] = true
 	}
 	for _, env := range ctroutes.Envs() {
+		want := make(map[string]bool, len(common)+len(preOnly))
+		for p := range common {
+			want[p] = true
+		}
+		if env == "pre" {
+			for p := range preOnly {
+				want[p] = true
+			}
+		}
 		parsed, err := ctroutes.Parse(env)
 		if err != nil {
 			t.Fatal(err)
@@ -430,8 +450,9 @@ func TestGatewayGuestMatchesMatrix(t *testing.T) {
 	}
 	var doc struct {
 		Gateway struct {
-			AnonymousPaths []string `yaml:"anonymous_paths"`
-			GuestPaths     []string `yaml:"guest_paths"`
+			AnonymousPaths        []string `yaml:"anonymous_paths"`
+			AnonymousPathsPreOnly []string `yaml:"anonymous_paths_pre_only"`
+			GuestPaths            []string `yaml:"guest_paths"`
 		} `yaml:"gateway"`
 	}
 	if err := yaml.Unmarshal(data, &doc); err != nil {
@@ -443,7 +464,7 @@ func TestGatewayGuestMatchesMatrix(t *testing.T) {
 
 	// A 与 B 语义互斥:同一路径同时出现两边,网关 Build 会报错,这里提前拦住。
 	anon := map[string]bool{}
-	for _, p := range doc.Gateway.AnonymousPaths {
+	for _, p := range append(doc.Gateway.AnonymousPaths, doc.Gateway.AnonymousPathsPreOnly...) {
 		anon[p] = true
 	}
 	want := map[string]bool{}
@@ -485,9 +506,10 @@ func TestGatewayOptionalAuthMatchesMatrix(t *testing.T) {
 	}
 	var doc struct {
 		Gateway struct {
-			AnonymousPaths    []string `yaml:"anonymous_paths"`
-			GuestPaths        []string `yaml:"guest_paths"`
-			OptionalAuthPaths []string `yaml:"optional_auth_paths"`
+			AnonymousPaths        []string `yaml:"anonymous_paths"`
+			AnonymousPathsPreOnly []string `yaml:"anonymous_paths_pre_only"`
+			GuestPaths            []string `yaml:"guest_paths"`
+			OptionalAuthPaths     []string `yaml:"optional_auth_paths"`
 		} `yaml:"gateway"`
 	}
 	if err := yaml.Unmarshal(data, &doc); err != nil {
@@ -498,7 +520,7 @@ func TestGatewayOptionalAuthMatchesMatrix(t *testing.T) {
 	}
 
 	other := map[string]string{}
-	for _, p := range doc.Gateway.AnonymousPaths {
+	for _, p := range append(doc.Gateway.AnonymousPaths, doc.Gateway.AnonymousPathsPreOnly...) {
 		other[p] = "anonymous_paths"
 	}
 	for _, p := range doc.Gateway.GuestPaths {
