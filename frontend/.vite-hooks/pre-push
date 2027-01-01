@@ -16,6 +16,10 @@ zero=0000000000000000000000000000000000000000
 needs_check=0
 while read -r local_ref local_sha _remote_ref _remote_sha; do
   [ -z "$local_ref" ] && continue
+  # Enforce delivery route before any SKIP_VERIFY branch. Classify full commits,
+  # not the currently checked out files or Conventional Commit labels.
+  printf "%s %s %s %s\n" "$local_ref" "$local_sha" "$_remote_ref" "$_remote_sha" |
+    python3 "$root/scripts/verify-delivery-route.py" pre-push --remote-name "${1-}" --remote-url "${2-}" || exit 1
   [ "$local_sha" = "$zero" ] && continue
   case "$local_ref" in refs/tags/*) continue ;; esac
   needs_check=1

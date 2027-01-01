@@ -118,7 +118,10 @@ def main():
     parser.add_argument('--environment', choices=['pre', 'prod'], required=True)
     parser.add_argument('--version', required=True)
     parser.add_argument('--check', action='store_true', help='verify registry and edit plan without writing')
+    parser.add_argument('--receipt', type=Path, help='write verified digest receipt after successful parity (CI temporary file)')
     args = parser.parse_args()
+    if args.check and args.receipt:
+        parser.error('--receipt requires successful write and parity, not --check')
     if not SEMVER.fullmatch(args.version):
         parser.error('version must be canonical X.Y.Z; sha/emergency tags cannot be promoted')
     services = inventory()
@@ -151,6 +154,9 @@ def main():
         for path, text in originals.items():
             path.write_text(text)
         raise
+    if args.receipt:
+        args.receipt.write_text(json.dumps({'environment': args.environment, 'version': args.version,
+                                            'services': services, 'digests': digests}, sort_keys=True) + '\n')
     print('Both manifests updated and parity verified; review the diff before commit/deploy.')
 
 

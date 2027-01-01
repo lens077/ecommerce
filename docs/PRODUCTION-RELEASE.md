@@ -25,14 +25,31 @@ prod 清单不是现网全量快照：不会包含 live 注解、手工直连路
 
 ## 发布流程
 
-前置条件：代码和 Dockerfile 修改已提交；TCR 凭据与 `MANIFEST_PUSH_TOKEN` 已在 GitHub Secrets 配好。只有获得发布授权后才推 tag。
+前置条件：代码和 Dockerfile 修改已提交；TCR 凭据与 `MANIFEST_PUSH_TOKEN` 已在 GitHub Secrets 配好；后者使用限定 Ecommerce 仓库的 Contents / Pull requests 写权限，不使用管理员绕过 main。只有获得发布授权后才推 tag。
 
 1. 选用新的裸 semver tag `X.Y.Z`，推送到 `github` 远端。不复用旧版本或应急 SHA 标签。
 2. `backend.yml` 对发布 tag 构建全部十个后端，包含 search，不因路径差异跳过服务。手动 dispatch 保留后端按服务构建能力。
 3. 同一入口调用 `frontend-release.yml`：consumer 与 consumer-next 分别在 `ubuntu-24.04` 和 `ubuntu-24.04-arm` 原生构建，不安装 QEMU。
 4. 各前端平台制品以 digest 推送；检查镜像配置中的 Linux 架构，合并后检查 index 同时含 amd64、arm64。已有版本或 SHA 标签指向不同 digest 时，拒绝覆盖。
-5. 同一入口构建 `dbmigrate`，复用后端扫描、签名和 SBOM；全部十三个制品成功后，CI 校验双架构 index，将版本与 digest 同时回写 pre 的 Helm 和裸清单并运行 parity。prod 不随发布自动升级；手动 dispatch 只构建，不晋级应用或迁移清单。
+5. 同一入口构建 `dbmigrate`，复用后端扫描、签名和 SBOM；全部十三个制品成功后，CI 校验双架构 index，将版本与 digest 同时写入 pre 的 Helm 和裸清单，运行 parity 后才生成验收回执和普通 PR `release/manifests-vX.Y.Z`。候选分支更新只做 fast-forward，不覆盖人工修改、旧版本不自动降级；同版重跑复用候选 PR。必须通过 PR CI 与独立准入后合并；本发版任务不推 main、GitLab 或生产。prod 不随发布自动升级；手动 dispatch 只构建，不晋级应用或迁移清单。
 6. 部署入口先运行迁移 Job，只有 `Complete=True` 才 apply 新工作负载。原生 Helm/Argo 使用 hook，裸入口调用同一模板。失败保留 Job，停止发布，不自动回滚 schema。Secret、种子生命周期和审计保留见 [dbmigrate](../backend/tools/dbmigrate/README.md#集群发布门禁)。
+
+### 合并后精确版本同步
+
+镜像成功、生成 PR 和合并是不同阶段。发布者先核查真实 PR 的 head、已通过 CI/独立准入的 SHA、merge commit 与目标 main，再确认 GitLab 的当前分支和 ArgoCD 数据源。只有另获源同步授权且确认为同一合并 SHA，才做下列非强制快进；不得直接将 release 候选、未经合并的 tag commit 或工作树版本写到 GitLab。
+
+```bash
+# 下面 MERGED_SHA 来自已验收合并 PR 的 mergeCommit.oid，不是预览分支 head。
+gh pr view <PR编号> -R lens077/ecommerce --json state,headRefOid,mergeCommit,statusCheckRollup
+git fetch github main
+test "$(git rev-parse github/main)" = "$MERGED_SHA"  # 若 main 已前进，重新核对授权的目标
+git fetch origin main
+git merge-base --is-ancestor origin/main "$MERGED_SHA"  # 分叉则停止
+git push origin "$MERGED_SHA:refs/heads/main"            # 仅在明确授权后执行，不用 force
+git ls-remote origin refs/heads/main
+```
+
+如果 Argo 控制器停用、GitLab 与真实生产清单未对齐或同步会覆盖现场状态，不启动/恢复自动同步；先做只读差异审计并由用户决定。Git 分支准入不等价于实际部署。
 
 `frontend.yml` 仍是定时登录 smoke，与镜像发布分工独立。前端流程本次补齐的是构建、平台校验和清单接线，不代表它已经具有后端的全部 Trivy/Cosign/SBOM 供应链步骤。GitHub 实际构建、TCR 发布和线上新版本验收必须在首次发布后记录；本地 actionlint 不能替代这些验收。
 

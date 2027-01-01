@@ -6,12 +6,12 @@
 #   - 构建完成后由唯一的 update-manifests job 一次性回写镜像 tag —— **两份都写**：
 #     helm/values.yaml 与 backend/services/<svc>/deploy/base/deployment.yaml（=pre；prod 在 overlays/prod 显式钉）
 #     （2026-09-06 前只写 helm，而集群 apply 的是裸 manifest，发版 tag 从未到达集群），
-#     避免矩阵并发推 main 冲突
+#     避免矩阵并发生成更新清单候选
 #
 # 需要的 secrets：
 #   TCR_USERNAME / TCR_PASSWORD  腾讯云容器镜像服务（ccr.ccs.tencentyun.com）
-#   MANIFEST_PUSH_TOKEN          admin PAT——main 有分支保护（required check +
-#                                code owner review），默认 GITHUB_TOKEN 推不动
+#   MANIFEST_PUSH_TOKEN          限定仓库 Contents / Pull requests write，非管理员绕过凭据；
+#                                GitHub 默认 GITHUB_TOKEN 创建的 push/PR 不触发普通 CI
 name: Backend CI
 
 # 触发（2026-08-20 起）：仅发布 tag 触发（semver X.Y.Z，裸格式不带 v——旧 v1.3.x 系冻结不匹配）。
@@ -48,6 +48,7 @@ jobs:
       - name: Release regression checks
         run: |
           python3 scripts/test-promote-release.py
+          python3 scripts/test-release-manifest-pr.py
           python3 scripts/test-frontend-release.py
           python3 scripts/test-prod-deploy.py
           python3 scripts/test-db-migrations.py
@@ -145,7 +146,7 @@ jobs:
   # 镜像 tag 回写：两份部署真相源（helm/values.yaml 顶层键的 image.tag，与
   # backend/services/<svc>/deploy/base/deployment.yaml 的 image:）必须同步写，
   # 写完先跑 scripts/verify-deploy-parity.sh 证明两边仍等价再提交。
-  # 回写提交带 [skip ci]，本 workflow 只由 tag 触发，回写不会再触发自己。
+  # 只生成并更新普通 PR。发布本 workflow 只由 tag 触发；候选 PR 仍正常触发现有代码门禁。
   update-manifests:
     name: update deploy manifests (helm + raw)
     needs: [detect, ci, frontend, migrations]
@@ -160,6 +161,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
+          fetch-depth: 0
           token: ${{ secrets.MANIFEST_PUSH_TOKEN }}
 
       - name: Set up Buildx
@@ -180,53 +182,25 @@ jobs:
           set -euo pipefail
           # Partial manual builds cannot advance application images independently
           # of the matching migration artifact. Only complete releases promote.
-          python3 scripts/promote-release.py --environment pre --version "$VERSION"
+          python3 scripts/promote-release.py --environment pre --version "$VERSION" --receipt "$RUNNER_TEMP/release-manifest-receipt.json"
           git diff --stat
 
       # 回写后两份必须仍然等价；不等价说明有人只改了一边，此时宁可不提交
       - name: Deploy parity after bump
         run: scripts/verify-deploy-parity.sh
 
-      - name: Commit and push
+      - name: Publish ordinary release manifest PR
         env:
-          SERVICES: ${{ needs.detect.outputs.services }}
-          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          GH_TOKEN: ${{ secrets.MANIFEST_PUSH_TOKEN }}
+          VERSION: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ github.sha }}
+          RELEASE_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          TAG="${VERSION:-sha-${GITHUB_SHA::7}}"
-          SVC_LIST=$(jq -r 'join(",")' <<<"$SERVICES")
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add helm/values.yaml backend/services/*/deploy/base/deployment.yaml \
-            frontend/apps/consumer/deploy/pre/rollout.yaml \
-            frontend/apps/consumer-next/deploy/base/consumer-next.yaml
-          # 发版记录由不可变 tag、Actions run 与本次清单提交共同承载。
-          # TODO.md 只记剩余工作，已删除的 docs/progress-archive/ 不得重建。
-          git diff --cached --quiet && { echo "无变化，跳过提交"; exit 0; }
-          git commit -m "ci: 更新 ${SVC_LIST} 镜像 tag 至 ${TAG} [skip ci]"
-          # 与后续 push 竞争时 rebase 重试；本文件只会追加改动，冲突概率极低
-          for i in 1 2 3; do
-            git push && break
-            [[ $i -eq 3 ]] && { echo "push 重试 3 次失败" >&2; exit 1; }
-            git pull --rebase
-          done
+          python3 scripts/release-manifest-pr.py --version "$VERSION" \
+            --source-sha "$SOURCE_SHA" --run-id "$RELEASE_RUN_ID" \
+            --receipt "$RUNNER_TEMP/release-manifest-receipt.json"
 
-      # ArgoCD 的 source 是 GitLab main（argocd-app.yml），而本 job 回写的是 GitHub main；
-      # GitLab 免费版没有 pull mirror，不推过去 ArgoCD 永远看不到新 tag（2026-09-24 查实）。
-      # 只做 fast-forward：GitLab 若领先说明有人只推了 GitLab，让 job 红比静默分叉好。
-      # 需要 GitLab Project Access Token（scope 仅 write_repository）存为 secret GITLAB_PUSH_TOKEN。
-      - name: Push manifests to GitLab (ArgoCD source)
-        env:
-          GITLAB_PUSH_TOKEN: ${{ secrets.GITLAB_PUSH_TOKEN }}
-        run: |
-          set -euo pipefail
-          # token 未配前（TODO.md「GitOps 接管」）只告警不红：镜像与 GitHub main 已就位，缺的只是 GitLab 同步。
-          [[ -n "$GITLAB_PUSH_TOKEN" ]] || { echo "::warning title=GitLab 未同步::缺 secret GITLAB_PUSH_TOKEN，GitLab main 未更新，ArgoCD 看不到本次 tag；手动 git push origin main 对齐"; exit 0; }
-          git remote add gitlab "https://oauth2:${GITLAB_PUSH_TOKEN}@gitlab.com/sumery/ecommerce.git"
-          git fetch -q gitlab main
-          if ! git merge-base --is-ancestor gitlab/main HEAD; then
-            echo "GitLab main 有 GitHub 没有的提交，拒绝推送；先把两边手动对齐" >&2
-            git log --oneline HEAD..gitlab/main | head -20 >&2
-            exit 1
-          fi
-          git push gitlab HEAD:main
+      # This run stops at candidate publication. GitHub main and GitLab main are
+      # synchronized only after the exact PR is admitted and merged, as a
+      # separately authorized non-force fast-forward operation.
