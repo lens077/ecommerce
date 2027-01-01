@@ -86,7 +86,7 @@
   },
   consumer-next: {
     image: {
-      tag: "sha-630dd19@sha256:64824f87743adc41aadccbfc573d8443ed8922148eab8273d174605c2b790a8a",
+      tag: "sha-32f3071@sha256:7182e682e7b81b6a2a9cd42083e771492195c0bb0412ccfe7d4e2e191a866ea5",
     },
     publicURL: "https://shop.apikv.com",
   },
