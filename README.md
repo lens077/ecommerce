@@ -206,7 +206,7 @@ commit messages are validated by commitlint in the frontend workspace, configure
 Issues and pull requests are welcome.
 
 - **Read [`AGENTS.md`](AGENTS.md) before you start**: hard rules + acceptance anchors are the foundation of collaboration in this repo.
-- **Change flow**: fork → branch → change → run the acceptance anchors from `AGENTS.md` that match your change type → open a PR; the default entry point is `scripts/verify-quick.sh`.
+- **Change flow**: behavior, UI, configuration, tests and policy changes require a PR and successful applicable CI. Authorized ordinary documentation and verified non-test Go comment edits may use the independent documentation route: candidate branch → applicable CI → independent exact-SHA approval → fast-forward main. See [delivery rules](context/team/git-commit.md); the default validation entry point is `scripts/verify-quick.sh`.
 - **Check the source of truth before changing, don't rely on memory**: tech stack and layering constraints in [`STACK.md`](STACK.md), service topology in
   [`.service-matrix.yaml`](.service-matrix.yaml), architecture design in [`docs/design/`](docs/design/README.md);
   update the matching source of truth for your change type (progress → [Task center](plan/TODO.md), topology → matrix, design → `docs/design/`).

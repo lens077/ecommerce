@@ -208,7 +208,7 @@ pnpm ready    # vp fmt && vp lint && vp run -r test && vp run -r build，提 PR 
 欢迎通过 issue 反馈问题、通过 Pull Request 参与改进。
 
 - **动手前先读 [`AGENTS.md`](AGENTS.md)**：硬规则 + 验收锚点，是本仓协作的地基。
-- **改动流程**：fork → 建分支 → 修改 → 按改动类型跑通 `AGENTS.md` 的验收锚点 → 提 PR；默认入口是 `scripts/verify-quick.sh`。
+- **改动流程**：功能、UI、配置、测试和门禁改动须提交 PR 并通过相应 CI。已授权的普通文档与经过严格分类的非测试 Go 注释，可采用独立文档通道：候选分支 → CI → 独立精确 SHA 准入 → 快进 main。详见 [交付规范](context/team/git-commit.md)；默认验证入口为 `scripts/verify-quick.sh`。
 - **改动前查真相源，别凭记忆**：技术栈与分层约束看 [`STACK.md`](STACK.md)、服务拓扑看
   [`.service-matrix.yaml`](.service-matrix.yaml)、架构设计看 [`docs/design/`](docs/design/README.md)；
   按改动类型更新对应真相源（进度 → [任务中心](plan/TODO.md)，拓扑 → matrix，设计 → `docs/design/`）。
