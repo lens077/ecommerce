@@ -151,3 +151,5 @@ scripts/verify-quick.sh              # 以上都在里面
 但 Go 模板的 `if` 只看空与非空,非空字符串 `"false"` 恒为真——一旦有人加条件渲染就会静默走错分支。
 同时在 `_ecommerce.tpl` 里发现上面那两笔已付学费(`defaultMode` 八进制、`updateMode: Off`)。
 用户据此拍板:布尔改回布尔,部署清单全量转 KYAML,并加阻断式门禁。
+
+发布清单候选的 digest 回执仅在镜像校验与 parity 成功后写入 runner 临时目录；不增加 KYAML 字段。候选 PR 的所有清单必须与原 `plan_changes` 的字节级结果一致，不能用 PR 分支上的临时脚本替代校验。

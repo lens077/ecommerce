@@ -84,3 +84,5 @@ GitHub/GitLab 轻门禁显式传事件 base，不偷偷退到 `HEAD~1`；事件 
 **强制边界在托管平台**：本地 hook 可被 `--no-verify` 跳过。要阻止不合规合入，须在实际接收变更的远端要求 `verify-context`/`context-gate` 成功，限制绕过与直推，并审查门禁脚本和 `doc-sync/affects` 范围的改动。仓库接线不等于这些仓外保护已经配置；本轮未修改或验证远端分支保护。
 
 Web 门禁验收读取对应分支和提交的 `web-public-artifacts` job 记录。没有可用 runner 时记 UNKNOWN。发布后从生产路由复核实际的 HTTPS 安全头与版本。
+
+交付准入与部署是不同事实：context-gate 的 main push 回执检查只是事后审计，独立状态检查才是选定的远端准入路径（正式启用需单独验收）；release tag 任务建立普通清单 PR，GitLab 源同步仅在精确合并 SHA 经另行授权后快进。不能从分支绿灯推断 Argo 已同步或运行态已更新。

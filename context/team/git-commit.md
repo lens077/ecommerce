@@ -178,9 +178,11 @@ pnpm exec commitlint --from HEAD~7 --to HEAD   # 回放校验既有提交
 
 ## 分支策略
 
-项目历史**全部直接提交到 `main`**（git user: lens），不走分支 / PR 流程。
+旧习惯直接提交 main 已被 2027-01-01 的交付规则取代。纯文档与可严格证明的简单注释可直推 main；功能、UI、配置、安全、构建、CI、行为与不确定改动必须通过 PR。不能以 commit type、改动行数或文件后缀代替判定。
 
-遵循这个既有习惯，**除非用户明确要求开分支**。
+实际分类入口为 `scripts/verify-delivery-route.py`，pre-push 在 SKIP_VERIFY 之前执行；逐个比较 main 更新中的首次父链提交，行为改动再回退也不作纯文档处理。仅人类文档白名单（不含 Agent/领域契约、机器生成文档或元数据变更）及非测试 Go 文件函数体内普通短行注释替换可直推；未建立可靠语言语义验证的注释（包括 JSX、CSS、模板）仍走 PR。Go 测试文件（包括 Example 输出断言）、build/compiler/lint/cgo 指令、二进制、文件模式和未知情况不得放行。
+
+Vite+ 的已安装钩子是本地防错，不能防 `--no-verify`；旧 worktree 可能没有生成 `frontend/.vite-hooks/_/pre-push`。先确认它存在且确实调用 tracked pre-push（`cd frontend && pnpm install` 安装）；不要修改共享 hooksPath 或覆盖已有额外钩子。GitHub context-gate 对 main push 事后读 GitHub API 的合并 PR 回执（精确 SHA、已合并、base=main、仓库一致），不信任提交文字；这不是服务端条件拒绝。用户已选定独立准入身份方案：普通文档走候选分支轻量 CI、专用受信 App 仅签发精确 SHA 的状态检查；行为改动必须实际经过对应 PR CI。App 不持有 Contents 写入、合并、分支管理或绕过权限。正式分支规则须独立启用并验收，未完成前不得宣称远端强制。发布机器人只提交普通清单 PR，不设置一般性豁免。
 
 ## 提交分组
 
@@ -292,7 +294,7 @@ scripts/verify-release-local.sh    # 按 tag 以来的改动,用 CI 同样的 Do
 | 远端 | 触发 | 跑什么 | 不跑什么 |
 |---|---|---|---|
 | origin（GitLab，`.gitlab-ci.yml`） | 每次分支 push / MR | `context-gate` + 本地锚点原样搬进去的 `backend-gate`（go build/vet/test -short）与 `frontend-gate`（`pnpm ready`） | 任何产制品、推镜像、回写清单的动作；**tag 不建流水线** |
-| github（GitHub Actions） | 仅发布 tag | 多架构镜像 → Trivy → Cosign → SBOM → 清单回写，外加 supply-chain / deploy-consistency | 分支 push 的代码门禁（`context-gate.yml` 是唯一 per-push 例外） |
+| github（GitHub Actions） | 发布 tag、分支 push / PR | tag 构建多架构镜像、Trivy、Cosign、SBOM 与清单候选 PR；按范围触发 backend/frontend gate，context-gate 无条件触发 | 自动合并清单 PR、直接推 main 或同步 GitLab/集群 |
 
 **GitLab 门禁跑在集群内自建 runner（2026-09-24 起）。** gitlab.com 共享 runner 的计算分钟用完后，项目关闭了共享 runner，全部 job 由集群 `gitlab-runner` ns 里的 Kubernetes executor runner `k8s` 执行，部署见 `infrastructure/gitlab-runner/README.md`。曾先放在 node2 的 Docker runner，2C/1.6G 编译 Go 重度换页、撞 1h 超时，已撤掉。集群到 `proxy.golang.org` 不通，`.gitlab-ci.yml` 的 `GOPROXY` 因此是 `https://goproxy.cn|direct`（`|` 而非逗号，理由见文件内注释）。runner 离线时 GitLab job 会一直 pending。
 
@@ -307,10 +309,4 @@ GitHub Code scanning、buildx 缓存走 `type=gha`、public 仓在标准 runner 
 必须保持「不推、不回写」（等价 GitHub 的 `push-image: false`），否则不可变 tag 会被写两次、
 Cosign 签两次、SBOM 记两个 digest。
 
-**回写必须落到 GitLab（2026-09-24 起）。** ArgoCD 的 source 是 GitLab main（`argocd-app.yml`），
-而 `update-manifests` 回写的是 GitHub main；GitLab 免费版没有 pull mirror，两边不会自动同步——
-不推过去，ArgoCD 永远看不到新 tag，发版等于没发。所以 `update-manifests` 最后一步把回写提交
-fast-forward 推到 GitLab（secret `GITLAB_PUSH_TOKEN` = GitLab Project Access Token `argocd-manifest-push-20260924`，
-scope 仅 `write_repository`，到期 2027-09-24；轮换用 `glab token create … --scope write_repository | gh secret set GITLAB_PUSH_TOKEN`）。GitLab 若领先 GitHub 会直接让 job 红，不静默分叉——那说明有人只推了
-origin，先手动 `git push github main` 对齐。回写提交带 `[skip ci]`，推到 GitLab 不会再跑门禁。
-日常人工 push 仍是两个远端都推，这条只兜 CI 那一次。
+**已合并清单的源同步与发布分离。** ArgoCD 的 source 配置指向 GitLab main；GitHub tag 任务本身只构建、验证十三个制品，生成 pre 清单普通 PR。既有回写直接推 main/GitLab 的方式不再符合准入规则。候选 PR 通过实际 CI、独立准入、按授权合并后，按 [生产发布手册](../../docs/PRODUCTION-RELEASE.md#合并后精确版本同步) 另行核查并同步精确 merge SHA；本地钩子仅对 canonical GitLab origin 查询 GitHub 当前 main 和逐条真实合并回执，精确吻合才放行行为提交。只允许快进，GitLab 分叉或实际 GitOps 未对齐立即停止。发布版本和 digest 固定，旧 tag 重跑不自动降级。原 `GITLAB_PUSH_TOKEN` 不再由 tag job 使用；未来受信镜像身份单独裁决，不用普通 Maintainer 权限绕过。

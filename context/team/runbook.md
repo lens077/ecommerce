@@ -188,7 +188,7 @@ pnpm hygiene          # knip(未用依赖/导出/重复导出/catalog 条目)+ p
    - emoji 可选,写了必须与 type 相符(白名单唯一真相源是 `frontend/commitlint.config.mjs`);
    - subject 末尾**不加标点**,控制在 50 字符内。
 4. **自检提交信息**(可选):`cd frontend && echo "feat(cart): 示例" | pnpm exec commitlint`
-5. **提交**:`git commit`。项目历史全部**直接提交 `main`**,不走分支/PR,除非用户明确要求开分支。
+5. **提交**:`git commit`。仅经交付分类门禁确认的纯文档、简单注释可直接进入 `main`；其余改动走 PR。参见 [分支策略](git-commit.md#分支策略)。
 
 ⚠️ **push main 不触发发布镜像**，不等于没有 CI：GitLab push/MR 跑代码门禁；GitHub 分支/PR 也跑轻量 `context-gate`，发布链才只由 tag 触发。Git 差异门禁的比较范围、准确理由与边界见 [live-facts.md](live-facts.md)。发布手顺见 [git-commit.md](git-commit.md) 的「发布 tag 与 CI 触发」。
 
