@@ -47,3 +47,20 @@ go test -short ./services/product/...
 - 仅生产下线旧 `ecommerce-frontend`；pre 保留源、镜像与 Rollout。旧购物车、结算、订单、账户等页面在生产不再提供；不以旧 SPA 或首页伪装这些功能。Next 的中英文目录、详情与静态图标、同源 `/api` 保留，HTTP→HTTPS 301 原资源改由 Next 持有，HTTPS 保留 HSTS。
 - 顺序：先部署并通过公网 Next 目录和详情验收，再应用 Next 的两条 HTTPRoute（从其 prod overlay 渲染，仅选 HTTPRoute）；验证两 host 的 HTTPS 路由及 301、`/api`、SVG 图标。最后合并生产 `frontend.enabled=false`（旧裸 prod overlay 空），由 GitOps prune 旧 HTTPS catch-all、Rollout 与 Service。若 Argo 控制器未能同步，正常 apply 不会 prune：只删除确认为旧站的 `ecommerce-frontend` HTTPS HTTPRoute，再将同名旧 Rollout `ecommerce-frontend-deploy` 缩至 0；不删除 Next redirect、Service、PDB 或十个后端。回读旧路由无、旧 Pod 数 0，同时公网各明确路径正常，未支持旧路径返回非成功状态。
 - 回退不删旧镜像或源码。按前一已验收 Git 版本恢复旧生产 overlay 与 Helm enabled，先恢复并验证旧 Rollout/Service 就绪，再恢复旧 HTTPS catch-all；Next 的 HTTP redirect 所有权保持唯一。仅在 Next 自身回退时恢复对应 Next 镜像 digest，不把旧 SPA 与 Next 上一镜像混为一谈。渲染门禁 `scripts/verify-deploy-parity.sh` 需验证 pre/prod 同构。
+
+
+### R01 统一目录（用户已审阅通过；当前为待发布实现）
+
+保留已发布 Product Go RPC、版本及整数价格，不迁移数据库、不改接口。Next BFF 以活动目录 revision 和 repository `library.json` 的内容 SHA256 生成复合版本：取完整的、同 revision 原生 100 条分页，验证 total/ID/长度；按「item/pal + 原 game_code」精确匹配，独立 listing UUID 全保留；同编码多资料或多商品显式记入歧义统计。只显示发布记录的价格，资料不臆造价格。已有商品分类保留；资料分类补充设计图/讨伐证明；帕鲁明确普通、稀有、特殊→Boss（普通、狂暴化的、油田）或塔主（塔主、塔主Boss、困难塔主Boss）。塔主下属原名保留；PREDATOR 的中文展示名由原「掠食Boss」改为用户确认的「狂暴化的」（英文 Enraged），源名称和编码不变且旧名仍可搜索。没有可靠形态证据的资料（包括 NPC）不推测，所有未分类叶节点统一显示「其他」。显式特殊形态但不能细分者进入特殊形态→其他。版本变更丢弃旧页并重新读取，错误不缓存、不回退静态店铺数据。
+
+以用户授权的已发布 1380 条只读快照及仓库 3073 条资料（2329物品、744帕鲁）核验：1015 精确匹配、2058 仅资料、365 仅商品、3438 张统一卡，重复 ID 0、歧义 join 0。已分类漂移 1：`item:Homeward` 已发布 material 对应资料 accessory，保留已发布口径。物品其他 87、帕鲁其他 427、显式特殊形态其他 1（派克龙）；普通 Boss 286、狂暴化的 43、油田 6、塔主 15、塔主 Boss 14、困难塔主 Boss 15。此为该快照对账，不承诺未来活跃版数量不变。
+
+BFF 单实例仅保留当前复合版本索引，同版并发共享扫描，检测版本变动返回409；过滤、名称/整数积分快速排序在整索引完成后取 24 条，积分不转浮点、资料排在有积分项之后。默认目录顺序按分类，在各自原始顺序下混排发布与资料，使合并目录可见双方来源。客户端 sentinel 追加、abort+generation 隔离过期响应；视窗内容延迟绘制，详情按统一 key 同版读取。图像从现有仓库资源构建 160/320 WebP，文件名为实际内容 SHA256，仅哈希图设置 `public,max-age=31536000,immutable`；固定旧URL可校验，API `no-store`，未找到图片显示占位。
+
+验收（稳定 Node 22、锁定依赖、Playwright Chromium）：
+
+- 在 `frontend/apps/consumer-next` 执行 `pnpm test`、`pnpm verify:catalog-icons`、`pnpm build`；严格网关边界继续用 `verify:catalog-boundary` 验证。
+- 全量对账可显式指定用户授权的只读快照：`CATALOG_RECONCILE_PUBLISHED_PATH=/absolute/path/to/products.json pnpm verify:unified-catalog`。同变量运行 `verify:storefront` 用本机严格 RPC 替身验证完整数据、原生分页、复合版本与 UI，不能冒充生产公网测试。
+- 正式 standalone 测试：先构建并按 Dockerfile 布局提供 public 与静态资产，再以 `UNIFIED_STANDALONE=1` 运行 `verify:storefront`（捕获快照或原私有 Unix socket Go 测试）；后端真实处理链可按上节 `TestIsolatedStorefront` 执行，无生产写入。图像 HTTP/CDP 用 `verify:catalog-cache` 指向本机孤立服务；生产 CDN 的实际响应/回源需在授权发布后核验，不能由本地缓存结果推断。
+
+此变更不修改 Go、网关、数据库或生产部署；回退仅恢复上一已验收 Next 镜像，旧目录 API 契约保留。

@@ -3,17 +3,21 @@
   "version": "0.0.0-poc",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3004",
-    "build": "next build",
+    "dev": "node scripts/build-catalog-icons.mjs && next dev -p 3004",
+    "build": "node scripts/build-catalog-icons.mjs && next build",
     "start": "next start -p 3004",
-    "test": "node -e \"console.log('consumer-next: runtime POC checks are documented in the report')\"",
+    "test": "node --experimental-strip-types scripts/verify-unified-catalog.mjs",
     "generate": "buf generate ../../../backend --template buf.gen.yaml --path ../../../backend/api/product/v1/product.proto --path ../../../backend/api/search/v1/search.proto",
     "font:text": "node --experimental-strip-types scripts/home-font-text.ts",
     "mock:gateway": "node scripts/mock-gateway.mjs",
     "verify:runtime": "node scripts/verify-runtime.mjs",
     "verify:storefront": "node scripts/verify-storefront.mjs",
     "verify:catalog-boundary": "node scripts/verify-catalog-boundary.mjs",
-    "verify:browser": "pnpm build && node scripts/verify-browser.mjs"
+    "verify:browser": "pnpm build && node scripts/verify-browser.mjs",
+    "build:catalog-icons": "node scripts/build-catalog-icons.mjs",
+    "verify:unified-catalog": "node --experimental-strip-types scripts/verify-unified-catalog.mjs",
+    "verify:catalog-icons": "node --experimental-strip-types scripts/verify-catalog-icons.mjs",
+    "verify:catalog-cache": "node --experimental-strip-types scripts/verify-catalog-cache.mjs"
   },
   "dependencies": {
     "@bufbuild/protobuf": "catalog:",

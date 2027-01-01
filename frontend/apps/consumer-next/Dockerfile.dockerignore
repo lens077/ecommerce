@@ -5,3 +5,6 @@ node_modules
 **/*.log
 .git
 .cache
+
+# Never send host-generated thumbnails: rebuild from the source assets in Docker.
+apps/consumer-next/public/pal-catalog/icons/hashed/

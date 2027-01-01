@@ -865,7 +865,9 @@ cfg.GetServiceAddr("inventory-service") // 从 K8s DNS 解析
 
 ### 11.1 当前技术栈（保留）
 
-`consumer-next` 中英文首页静态生成页面骨架；商城通过同源 `/[lang]/catalog-api/{categories,products,product}` 读取 Product 服务发布的只读目录，原积分及目录版本语义见 [自营积分目录](design/platform/published-catalog.md)。独立游戏资料库仍读取本地原始物品和帕鲁资料；目录不接入兑换、支付、身份绑定或发货。
+`consumer-next` 中英文首页静态生成页面骨架；R01 统一目录通过同源 `/[lang]/unified-catalog-api/{meta,page,detail}` 合并 Product 发布记录和构建内的 `library.json`，只以「物品/帕鲁 + 原始 game_code」精确匹配。价格与唯一 listing ID 仍来自原发布记录，资料独有条目明确标为仅资料；各类未归类项归入「其他」，保留特殊帕鲁原始形态与名称。新 BFF 用活动发布 revision 与资料文件内容 SHA256 组成版本，按原生 RPC 100 条分页完整核对并缓存索引，再全局过滤、排序和分页。浏览器按 24 条滚动追加；切换版本（409）丢弃旧结果重新读取，不以过时价格或静态店铺 JSON 兜底。原 `/[lang]/catalog-api/{categories,products,product}` 契约保留，Go/Proto/数据库无改动；目录不接入兑换、支付、身份绑定或发货。详见 [自营积分目录](design/platform/published-catalog.md)。
+
+图像在构建时生成 160/320 两档等比缩略图，内容哈希路径使用一年 immutable 缓存，旧非哈希路径可重新校验；列表 lazy decode、固定图像区域、content-visibility 减少重排，未找到源图使用占位。普通 CI 单测运行 `pnpm test`（统一目录纯模型）；`pnpm verify:catalog-icons` 验证图像生成内容，真实生产形态的 Next/Go 与浏览器验收见运行手册。
 
 目录 API 的匿名 unary JSON 上游调用使用 Node fetch-based Connect transport，由运行时按实际字节生成 `Content-Length`。网关请求边界守门拒绝 chunked/不确定长度请求；不伪造长度、不放宽策略，并保持匿名 scope、5 秒超时、原错误映射。原商品详情 SSR transport 独立保留。 2027-01-01 用户批准一次性 Consumer Next 独立热修复：以已通过 PR #18 的提交 `630dd198fa917c3af0f62d8c64ad0992cebcb150` 构建双架构不可变 `sha-630dd19` 镜像并钉定 OCI index digest。仅替换该部署与 Helm/裸清单引用，后端仍为 1.8.8；不改变日常完整语义版本发布门禁。回归命令：在 `frontend/apps/consumer-next` 执行 `pnpm verify:catalog-boundary`；已构建 standalone 后可用 `CATALOG_BOUNDARY_STANDALONE=1 pnpm verify:catalog-boundary` 在本机严格网关替身上验证三 RPC、UTF-8 搜索/分页、详情、错误和超时。
 
