@@ -100,7 +100,7 @@
         # 镜像里的预渲染产物由 init 容器先拷进 emptyDir,再挂到同一路径,读写都在卷上。
         initContainers: [{
           name: "seed-next-app",
-          image: "ccr.ccs.tencentyun.com/sumery/consumer-next:sha-630dd19@sha256:64824f87743adc41aadccbfc573d8443ed8922148eab8273d174605c2b790a8a",
+          image: "ccr.ccs.tencentyun.com/sumery/consumer-next:sha-32f3071@sha256:7182e682e7b81b6a2a9cd42083e771492195c0bb0412ccfe7d4e2e191a866ea5",
           # 用 cp -R 不用 -a:emptyDir 挂载点属 root,uid 1001 无权改它的 mtime,-a 保留时间戳会在根目录上失败
           # (1.7.7 线上 CrashLoop 实测:`cp: preserving times for '/seed/.': Operation not permitted`)
           command: [
@@ -134,7 +134,7 @@
         }],
         containers: [{
           name: "consumer-next",
-          image: "ccr.ccs.tencentyun.com/sumery/consumer-next:sha-630dd19@sha256:64824f87743adc41aadccbfc573d8443ed8922148eab8273d174605c2b790a8a",
+          image: "ccr.ccs.tencentyun.com/sumery/consumer-next:sha-32f3071@sha256:7182e682e7b81b6a2a9cd42083e771492195c0bb0412ccfe7d4e2e191a866ea5",
           securityContext: {
             allowPrivilegeEscalation: false,
             readOnlyRootFilesystem: true,
