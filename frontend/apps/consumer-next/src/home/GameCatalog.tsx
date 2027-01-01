@@ -4,6 +4,7 @@ import styles from "./game-catalog.module.css";
 import {
   bossCategories,
   catalogLabel,
+  catalogDisplayName,
   itemCategories,
   palCategories,
   specialCategories,
@@ -382,7 +383,7 @@ export function GameCatalog({ lang }: { lang: string }) {
                   <h3>{en ? "Reference information" : "资料信息"}</h3>
                   {detail.references.map((r, i) => (
                     <div key={i} className={styles.referenceDetail}>
-                      <strong>{r.name}</strong>
+                      <strong>{catalogDisplayName(detail.leaf, r.name)}</strong>
                       {r.tag && <p>{r.tag}</p>}
                       {r.level !== undefined && (
                         <p>

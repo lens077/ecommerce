@@ -114,6 +114,12 @@ assert.deepEqual(
   filter({ group: "pal", category: "special", form: "boss", sub: "rage" }).map((r) => r.listing.id),
   ["p1"],
 );
+const rageQuery = { group: "pal", category: "special", form: "boss", sub: "rage" };
+const renamed = filter(rageQuery)[0];
+assert.equal(renamed.name, "foo(狂暴化的)");
+assert.equal(renamed.listing.name, "foo(掠食Boss)");
+assert.equal(renamed.code, "PREDATOR_foo");
+assert.deepEqual(filter({ ...rageQuery, q: "掠食Boss" }), filter({ ...rageQuery, q: "狂暴化的" }));
 assert.equal(filter({ group: "pal", category: "special", form: "tower" }).length, 4);
 assert.throws(() => reconcileCatalog(library, [published[0], published[0]]), /duplicate/);
 console.log(
@@ -145,5 +151,19 @@ if (process.env.CATALOG_RECONCILE_PUBLISHED_PATH) {
     ).flat();
     assert.deepEqual(paged, all);
   }
+  const enraged = queryCatalog(full.rows, { ...base, ...rageQuery });
+  assert.equal(enraged.length, 43);
+  assert.ok(
+    enraged.every(
+      (row) =>
+        row.name.includes("狂暴化的") &&
+        !row.name.includes("掠食") &&
+        row.listing.name.includes("掠食Boss") &&
+        row.code.startsWith("PREDATOR_"),
+    ),
+  );
+  assert.deepEqual(queryCatalog(full.rows, { ...base, ...rageQuery, q: "掠食Boss" }), enraged);
+  assert.deepEqual(queryCatalog(full.rows, { ...base, ...rageQuery, q: "狂暴化的" }), enraged);
+  console.log("PASS all 43 Enraged names, code/source unchanged, old/new naming search compatible");
   console.log("RECONCILIATION", JSON.stringify(full.audit));
 }

@@ -33,7 +33,7 @@ export const specialCategories = [
 ] as const;
 export const bossCategories = [
   ["boss_normal", "普通 Boss", "Ordinary Boss"],
-  ["rage", "掠食Boss", "Predator Boss"],
+  ["rage", "狂暴化的", "Enraged"],
   ["oil", "油田Boss", "Oil rig Boss"],
 ] as const;
 export const towerCategories = [
@@ -182,7 +182,7 @@ function explicitSpecial(
   if (name.includes("困难塔主Boss")) return "tower_hard";
   if (/塔主(?:小弟)?Boss/.test(name)) return "tower_boss";
   if (name.includes("塔主")) return "tower_normal";
-  if (name.includes("掠食") || code.startsWith("PREDATOR_")) return "rage";
+  if (/掠食|狂暴化/.test(name) || code.startsWith("PREDATOR_")) return "rage";
   if (name.includes("油田Boss") || (publishedSpecial && code.endsWith("_Oilrig"))) return "oil";
   if (name.includes("Boss") || (publishedSpecial && /^boss_/i.test(code))) return "boss_normal";
   return publishedSpecial ? "special_other" : undefined;
@@ -210,6 +210,9 @@ function classifyReferencePal(ref: ItemReference): CatalogLeaf {
   return explicitSpecial(ref.name, ref.code, false) ?? "otherpal";
 }
 // The source contains ampersand entities in a few tower names; render as text, never HTML.
+/** R01 user-selected form terminology; underlying source names and IDs stay intact. */
+export const catalogDisplayName = (leaf: CatalogLeaf, source: string) =>
+  leaf === "rage" ? source.replace(/掠食(?:Boss)?/g, "狂暴化的") : source;
 const displayName = (s: string) =>
   s
     .replace(/&amp;/g, "&")
@@ -254,7 +257,7 @@ export function reconcileCatalog(library: CatalogLibrary, published: PublishedCa
       group,
       leaf,
       code: entry.code,
-      name: entry.name,
+      name: catalogDisplayName(leaf, entry.name),
       icon: entry.icon || reference.find((r) => r.icon)?.icon || "",
       rarity: entry.rarity,
       listing: entry,
@@ -287,7 +290,7 @@ export function reconcileCatalog(library: CatalogLibrary, published: PublishedCa
       group,
       leaf,
       code: doc.code,
-      name: doc.name,
+      name: catalogDisplayName(leaf, doc.name),
       icon: docs.find((d) => d.icon)?.icon ?? "",
       rarity: group === "item" && typeof doc.rarity === "string" ? doc.rarity : "",
       listing: null,
@@ -344,7 +347,10 @@ export function queryCatalog(rows: UnifiedCatalogRow[], q: CatalogQuery): Unifie
     }
     return (
       !term ||
-      contains([r.name, r.code, ...r.references.flatMap((d) => [d.name, d.code, d.tag])], term)
+      contains(
+        [r.name, r.code, r.listing?.name, ...r.references.flatMap((d) => [d.name, d.code, d.tag])],
+        term,
+      )
     );
   });
   if (q.sort === "default") {

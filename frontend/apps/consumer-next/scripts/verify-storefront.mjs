@@ -269,8 +269,29 @@ try {
     else await expect(cards.first()).toContainText("隔离商品 034");
     await forms.getByRole("button", { name: "Boss", exact: true }).click();
     const sub = area.getByRole("group", { name: en ? "Form types" : "细分类" });
-    await sub.getByRole("button", { name: en ? "Predator Boss" : "掠食Boss", exact: true }).click();
-    if (snapshot) await expect(status).toContainText("43");
+    await sub.getByRole("button", { name: en ? "Enraged" : "狂暴化的", exact: true }).click();
+    if (snapshot) {
+      await expect(status).toContainText("43");
+      // Validate the actual rendered headings for the complete 43-entry subtype,
+      // not only its aggregate count. Scroll the second native UI batch into view.
+      await expect(cards).toHaveCount(24);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(cards).toHaveCount(43);
+      const names = await cards.getByRole("heading").allTextContents();
+      assert.ok(names.every((name) => name.includes("狂暴化的") && !name.includes("掠食")));
+      // On desktop explicitly open every detail and confirm the renamed heading;
+      // the immutable listing/code still comes from the same source revision.
+      if (width === 1440) {
+        for (let i = 0; i < names.length; i++) {
+          await cards.nth(i).getByRole("button").click();
+          const dialog = page.getByRole("dialog");
+          await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(names[i]);
+          await expect(dialog.locator("code")).toContainText("PREDATOR_");
+          await dialog.getByRole("button", { name: en ? "Close" : "关闭", exact: true }).click();
+          await expect(dialog).not.toBeVisible();
+        }
+      }
+    }
     if (out && snapshot)
       await page.screenshot({
         path: path.join(out, `unified-predator-${lang}-${width}-${colorScheme}.png`),
