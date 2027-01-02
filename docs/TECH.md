@@ -56,6 +56,8 @@ affects:
 
 2027-01-01 交付路线更新：GitHub tag 流水线产出和验证十三个完整发布制品，`promote-release.py` 同时生成 pre Helm/裸清单、运行 parity 后才发布普通候选 PR（同版幂等、不自动降级、不直写 main/GitLab）。实际 PR CI 与独立准入是合并前置；context-gate 对 main push 的精确已合并回执审计仅为补充，不等同远端强制。独立检查 App 不具备代码写入与保护规则绕过权限，正式部署与回读另行验证。源同步仅在获授权的精确合并 SHA 上做非强制快进，详见 [生产发布手册](PRODUCTION-RELEASE.md#合并后精确版本同步)。
 
+提交前，`scripts/verify-quick.sh` 会依次执行 KYAML 格式检查、Helm 与裸清单等价检查、晋级脚本回归。三项都会跑完，任一失败，部署清单检查即失败。`Deploy consistency` 在版本标签或手动触发时，用八种成败组合验证这条规则。
+
 发布镜像构建前与部署一致性工作流使用同一组四类离线回归：镜像晋级、前端发布、生产显式 context 与 dry-run、数据库迁移失败阻断。部署测试固定 SSH 库存别名的文档地址，不读取个人 SSH 配置或访问真实集群。
 
 Web 公开产物门禁接在 GitHub 前端建置与 Pages 发布工作流，并用于前端镜像。GitLab 定义独立的 `web-public-artifacts`，在前端变更的 push/MR 上构建 consumer 与 consumer-next 并检查对浏览器公开的目录。托管工作流的实际执行与生产证据按 [运行事实](../context/team/live-facts.md) 核验。
